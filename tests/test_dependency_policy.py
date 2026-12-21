@@ -106,7 +106,8 @@ _LICENSE_EXCEPTIONS = {
         "MPL-2.0 — hard transitive dependency of the approved base deps "
         "httpx / httpcore (Q89); MPL-2.0 is file-level copyleft and certifi "
         "ships data-only CA bundles, so it is unavoidable without dropping "
-        "httpx. FLAGGED for initiator confirmation (see "
+        "httpx. Approved by the initiator on 2026-12-22 (certifi is an "
+        "extremely basic, OS-adjacent package; full rationale in "
         "harness/weekly/2026W52.md)."
     ),
 }
