@@ -27,6 +27,8 @@ jobs:
           python-version: "3.11"
 
       - name: Sync dependencies
+        # default-groups (pyproject [tool.uv]) = dev + differential：本 job 是
+        # 「完整门禁」，差分测试（Q92 上游锚点）在这里跑。
         run: uv sync --frozen --group dev
 
       - name: Ruff lint
@@ -59,7 +61,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Sync dependencies
-        run: uv sync --frozen --group dev
+        # 矩阵聚焦 freechain 自身行为跨平台 / 跨版本：不装 differential 组，
+        # 差分模块经 importorskip 整体 skip（Q86）；上游锚点由 checks job 验证。
+        run: uv sync --frozen --no-default-groups --group dev
 
       - name: Pytest
         run: uv run --frozen pytest
