@@ -377,7 +377,7 @@ def create_agent(
     if not isinstance(model, BaseChatModel):
         raise TypeError(
             "create_agent 'model' must be a freechain BaseChatModel instance; "
-            "string model identifiers need init_chat_model (planned for M2)"
+            "string model identifiers need init_chat_model"
         )
 
     middleware_list = list(middleware)

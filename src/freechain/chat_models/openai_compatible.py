@@ -129,6 +129,11 @@ class OpenAIChatModel(BaseChatModel):
 
     # -- request plumbing ---------------------------------------------------
 
+    @property
+    def base_url(self) -> str:
+        """The configured API base URL (Q62 presets / explicit override)."""
+        return self._base_url
+
     def _chat_url(self) -> str:
         return f"{self._base_url.rstrip('/')}/chat/completions"
 

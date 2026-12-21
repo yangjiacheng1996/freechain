@@ -30,6 +30,14 @@ from .errors import (
 from .fake import FakeChatModel
 from .openai_compatible import DEFAULT_BASE_URL, OpenAIChatModel
 from .profile import ModelProfile, StructuredOutputMethod
+from .registry import (
+    PROVIDER_PRESETS,
+    ProviderPreset,
+    init_chat_model,
+    list_providers,
+    register_chat_model,
+    unregister_chat_model,
+)
 from .structured import StructuredOutputModel, StructuredOutputResult
 
 __all__ = [
@@ -40,6 +48,13 @@ __all__ = [
     # OpenAI-compatible HTTP adapter (zero SDK, Q63)
     "DEFAULT_BASE_URL",
     "OpenAIChatModel",
+    # registry / init_chat_model (Q60-Q62)
+    "PROVIDER_PRESETS",
+    "ProviderPreset",
+    "init_chat_model",
+    "list_providers",
+    "register_chat_model",
+    "unregister_chat_model",
     # capability profile (Q70)
     "ModelProfile",
     "StructuredOutputMethod",
