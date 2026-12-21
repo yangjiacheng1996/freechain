@@ -7,7 +7,7 @@ name = "freechain"
 version = "0.0.1"
 description = "Zero-account, zero-license-key LangChain replacement — framework layer on top of the FreeGraph runtime kernel."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "杨家成" }]
@@ -25,16 +25,24 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
     "Typing :: Typed",
 ]
 
-# 唯一必装依赖：上游图运行内核 freegraph（已发布于 PyPI）。
-dependencies = ["freegraph>=0.0.1"]
+# 基础运行时依赖（AGENTS.md Q85 / Q87 / Q89 / Q38）：
+# - freegraph：图运行内核（Runtime 层）；
+# - pydantic：消息 / 工具 schema / structured output 的校验与序列化；
+# - httpx / anyio：异步调用、SSE / 流式 HTTP 与 OpenAI-compatible 适配器。
+dependencies = [
+    "freegraph>=0.0.6,<0.1",
+    "pydantic>=2,<3",
+    "httpx>=0.27,<1",
+    "anyio>=4,<5",
+]
 
 [project.urls]
 Homepage = "https://github.com/yangjiacheng1996/freechain"
