@@ -70,6 +70,11 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
 
+[tool.uv]
+# 默认安装 dev + differential 组：差分测试（Q92）是标准开发门禁的一部分；
+# 隔离环境（仅基础包）下差分用例整体 skip 而非失败（Q86）。
+default-groups = ["dev", "differential"]
+
 [tool.ruff]
 target-version = "py311"
 line-length = 100
@@ -83,6 +88,13 @@ python_version = "3.11"
 files = ["src", "tests"]
 strict = true
 warn_unreachable = true
+
+# 差分测试（Q92）导入的上游模块：允许未安装（隔离环境 skip 路径），
+# 且不向上游内部报错（锚点行为由 tests/differential 断言，不由 mypy 把关）。
+[[tool.mypy.overrides]]
+module = ["langchain.*", "langchain_core.*", "langgraph.*", "langsmith.*"]
+ignore_missing_imports = true
+follow_imports = "silent"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/freechain"]
