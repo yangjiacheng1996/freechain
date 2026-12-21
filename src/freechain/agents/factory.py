@@ -33,6 +33,7 @@ from freechain.messages import AIMessage, BaseMessage, SystemMessage
 from freechain.tools import Tool
 from freechain.tools.node import make_tool_node
 
+from .goal import DefaultGoalReviewer, GoalReviewer, make_goal_node
 from .middleware import AgentMiddleware, ModelRequest, Runtime
 from .state import AgentState
 
@@ -41,6 +42,7 @@ __all__ = ["create_agent"]
 #: Node names in the default / middleware topologies.
 MODEL_NODE = "model"
 TOOLS_NODE = "tools"
+GOAL_NODE = "goal"
 BEFORE_AGENT_NODE = "before_agent"
 BEFORE_MODEL_NODE = "before_model"
 AFTER_MODEL_NODE = "after_model"
@@ -112,6 +114,9 @@ def create_agent(
     *,
     system_prompt: str | SystemMessage | None = None,
     middleware: Sequence[AgentMiddleware] = (),
+    goal_reviewer: GoalReviewer | None = None,
+    objective: str | None = None,
+    max_rounds: int = 8,
     state_schema: type | None = None,
     context_schema: type | None = None,
     checkpointer: Checkpointer | None = None,
@@ -135,6 +140,10 @@ def create_agent(
             message list on every model call (not stored in state).
         middleware: middleware instances (Q77).  Node-track lifecycle hooks
             become graph steps; ``wrap_model_call`` wraps model calls.
+        goal_reviewer: the Goal plugin reviewer (Q71-Q73).  Defaults to the
+            conservative :class:`~freechain.agents.goal.DefaultGoalReviewer`.
+        objective: the goal objective; defaults to the first user message.
+        max_rounds: guardrail bounding continuation rounds in one run (Q71).
         state_schema: state schema override; defaults to :class:`AgentState`.
         context_schema: runtime context schema (Q33), forwarded to the graph.
         checkpointer: freegraph checkpointer for persistence / memory.
@@ -193,6 +202,20 @@ def create_agent(
     if has_tools:
         builder.add_node(TOOLS_NODE, make_tool_node(tool_list))
 
+    # The Goal plugin is mandatory (Q71): it reviews at the idle boundary (when
+    # the model tries to finish) and routes via Command — continue loops back,
+    # done/blocked/paused/wait finish.
+    builder.add_node(
+        GOAL_NODE,
+        make_goal_node(
+            goal_reviewer if goal_reviewer is not None else DefaultGoalReviewer(),
+            objective=objective,
+            max_rounds=max_rounds,
+            loop_target=BEFORE_MODEL_NODE if has_middleware else MODEL_NODE,
+            finish_target=AFTER_AGENT_NODE if has_middleware else END,
+        ),
+    )
+
     if has_middleware:
         builder.add_node(
             BEFORE_AGENT_NODE,
@@ -228,23 +251,23 @@ def create_agent(
         if has_tools:
             builder.add_conditional_edges(
                 AFTER_MODEL_NODE,
-                _make_route(TOOLS_NODE, AFTER_AGENT_NODE),
-                [TOOLS_NODE, AFTER_AGENT_NODE],
+                _make_route(TOOLS_NODE, GOAL_NODE),
+                [TOOLS_NODE, GOAL_NODE],
             )
             builder.add_edge(TOOLS_NODE, BEFORE_MODEL_NODE)
         else:
-            builder.add_edge(AFTER_MODEL_NODE, AFTER_AGENT_NODE)
+            builder.add_edge(AFTER_MODEL_NODE, GOAL_NODE)
     else:
         builder.add_edge(START, MODEL_NODE)
         if has_tools:
             builder.add_conditional_edges(
                 MODEL_NODE,
-                _make_route(TOOLS_NODE, END),
-                [TOOLS_NODE, END],
+                _make_route(TOOLS_NODE, GOAL_NODE),
+                [TOOLS_NODE, GOAL_NODE],
             )
             builder.add_edge(TOOLS_NODE, MODEL_NODE)
         else:
-            builder.add_edge(MODEL_NODE, END)
+            builder.add_edge(MODEL_NODE, GOAL_NODE)
 
     return builder.compile(
         checkpointer=checkpointer,
