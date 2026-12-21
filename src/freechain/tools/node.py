@@ -1,22 +1,21 @@
-"""The tool protocol node (AGENTS.md Q53).
+"""The tool protocol node (AGENTS.md Q53-Q56).
 
 freechain follows the freegraph ``harness/demo/target.py`` shape: one
 **tool node** dispatches an ``AIMessage``'s ``tool_calls`` by name, invokes the
 matching :class:`~freechain.tools.base.Tool`, and appends ``ToolMessage``
 results.  The node owns argument validation (via the tool schema), error
-handling (Q55), and unknown-tool reporting (Q56); it does **not** compile one
-node per tool.
+handling (Q55), unknown-tool reporting (Q56), ``wrap_tool_call`` middleware
+wrapping (Q78), and injected runtime values (Q52).
 
-Return-value handling (Q54) in this slice:
+Return-value handling (Q54):
 
 * ``str`` / JSON-serializable object / multimodal list -> ``ToolMessage``;
 * an already-built ``ToolMessage`` -> passed through (``tool_call_id`` re-bound
   to the dispatching call);
-* a freegraph ``Command`` -> its dict ``update`` is merged into the state
-  update; ``goto`` routing is applied by the agent loop (M1 slice 4);
-* ``return_direct`` is carried on the :class:`Tool` for the agent loop to read.
-
-Injected arguments (Q52) and streaming chunk aggregation are follow-ups.
+* a freegraph ``Command`` -> its ``update`` is applied and its ``goto`` is
+  propagated as the node's routing command;
+* a tool with ``return_direct=True`` causes the node to route to
+  ``stop_target`` (END / after_agent) after the tool call(s) finish.
 """
 
 from __future__ import annotations
@@ -24,13 +23,23 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any
 
-from freegraph.contracts import Command
+from freegraph.contracts import Command, RunConfig, Runtime
 
-from freechain.messages import ToolMessage
+from freechain.messages import BaseMessage, ToolMessage
 
-from .base import Tool, ToolException, serialize_tool_output
+from .base import Tool, ToolCallRequest, ToolException, serialize_tool_output
+from .injection import ToolRuntime
 
-__all__ = ["build_tools_by_name", "make_tool_node", "make_atool_node"]
+__all__ = [
+    "build_tools_by_name",
+    "make_atool_node",
+    "make_tool_node",
+]
+
+SyncToolHandler = Callable[[ToolCallRequest], ToolMessage | Command[Any]]
+SyncToolWrapFactory = Callable[[SyncToolHandler], SyncToolHandler]
+AsyncToolHandler = Callable[[ToolCallRequest], Awaitable[ToolMessage | Command[Any]]]
+AsyncToolWrapFactory = Callable[[AsyncToolHandler], AsyncToolHandler]
 
 
 def build_tools_by_name(tools: Sequence[Tool]) -> dict[str, Tool]:
@@ -61,21 +70,14 @@ def _field(tool_call: Any, key: str, default: Any = None) -> Any:
     return getattr(tool_call, key, default)
 
 
-def _resolve(
-    tool_call: Any, tools_by_name: Mapping[str, Tool]
-) -> tuple[Tool | None, str, dict[str, Any]]:
-    """Validate one tool call and look up its tool.
-
-    Returns ``(tool_or_None, tool_call_id, args)``.  Raises ``ValueError`` if
-    the call lacks a valid ``id``.  A ``None`` tool means "unknown tool name".
-    """
-    name = _field(tool_call, "name")
-    tool_call_id = _field(tool_call, "id")
-    args = _field(tool_call, "args", {})
-    if not isinstance(tool_call_id, str) or not tool_call_id:
-        raise ValueError(f"tool call is missing a valid 'id': {tool_call!r}")
-    tool = tools_by_name.get(name) if isinstance(name, str) else None
-    return tool, tool_call_id, (args if isinstance(args, dict) else {})
+def _tool_call_dict(raw_tool_call: Any) -> dict[str, Any]:
+    if isinstance(raw_tool_call, Mapping):
+        return dict(raw_tool_call)
+    return {
+        "id": getattr(raw_tool_call, "id", None),
+        "name": getattr(raw_tool_call, "name", None),
+        "args": getattr(raw_tool_call, "args", {}),
+    }
 
 
 def _unknown_tool_message(
@@ -92,40 +94,93 @@ def _error_message(tool_call_id: str, exc: BaseException) -> ToolMessage:
     return ToolMessage(content=_error_content(exc), tool_call_id=tool_call_id, status="error")
 
 
-def _finalize(tool_call_id: str, output: Any) -> tuple[list[ToolMessage], dict[str, Any]]:
-    """Convert raw tool output into ``(messages, extra state update)``."""
-    if isinstance(output, Command):
-        return _command_to_update(output)
-    if isinstance(output, ToolMessage):
-        output.tool_call_id = tool_call_id  # re-bind to the dispatching call
-        return [output], {}
-    return (
-        [ToolMessage(content=serialize_tool_output(output), tool_call_id=tool_call_id)],
-        {},
+def _make_tool_runtime(
+    state: Mapping[str, Any], runtime: Runtime | None, tool_call_id: str
+) -> ToolRuntime:
+    inv_runtime = runtime if runtime is not None else Runtime()
+    execution_info = getattr(inv_runtime, "execution_info", None)
+    thread_id = getattr(execution_info, "thread_id", None) if execution_info is not None else None
+    context = getattr(inv_runtime, "context", None)
+    config = RunConfig(thread_id=thread_id, context=context)
+    return ToolRuntime(
+        state=state,
+        context=context,
+        config=config,
+        store=getattr(inv_runtime, "store", None),
+        stream_writer=getattr(inv_runtime, "stream_writer", None),
+        tool_call_id=tool_call_id,
+        execution_info=execution_info,
+        previous=getattr(inv_runtime, "previous", None),
     )
 
 
-def _command_to_update(command: Command[Any]) -> tuple[list[ToolMessage], dict[str, Any]]:
-    """Merge a tool-returned ``Command``'s dict update into a state update.
+def _finalize_output(tool_call_id: str, output: Any) -> ToolMessage | Command[Any]:
+    if isinstance(output, Command):
+        return output
+    if isinstance(output, ToolMessage):
+        output.tool_call_id = tool_call_id  # re-bind to the dispatching call
+        return output
+    return ToolMessage(content=serialize_tool_output(output), tool_call_id=tool_call_id)
 
-    ``goto`` routing is intentionally not applied here; the agent loop (M1
-    slice 4) consumes it.
-    """
-    update = command.update
-    if not isinstance(update, Mapping):
-        return [], {}
-    messages: list[ToolMessage] = []
+
+def _command_items(update: Any) -> list[tuple[str, Any]]:
+    if isinstance(update, Mapping):
+        return list(update.items())
+    if isinstance(update, Sequence) and not isinstance(update, (str, bytes)):
+        items: list[tuple[str, Any]] = []
+        for entry in update:
+            if isinstance(entry, tuple) and len(entry) == 2:
+                key, value = entry
+                if isinstance(key, str):
+                    items.append((key, value))
+        return items
+    return []
+
+
+def _command_goto(command: Command[Any]) -> Any:
+    goto = command.goto
+    if goto is None:
+        return None
+    if isinstance(goto, str):
+        return goto or None
+    if isinstance(goto, Sequence) and not isinstance(goto, (str, bytes)) and len(goto) == 0:
+        return None
+    return goto
+
+
+def _command_parts(
+    command: Command[Any],
+) -> tuple[list[BaseMessage], dict[str, Any], Any | None]:
+    messages: list[BaseMessage] = []
     extra: dict[str, Any] = {}
-    for key, value in update.items():
+    for key, value in _command_items(command.update):
         if (
             key == "messages"
             and isinstance(value, Sequence)
             and not isinstance(value, (str, bytes))
         ):
-            messages.extend(item for item in value if isinstance(item, ToolMessage))
+            messages.extend(item for item in value if isinstance(item, BaseMessage))
         else:
             extra[key] = value
-    return messages, extra
+    return messages, extra, _command_goto(command)
+
+
+def _accumulate_result(
+    result: ToolMessage | Command[Any],
+    messages: list[BaseMessage],
+    extra: dict[str, Any],
+) -> Any | None:
+    if isinstance(result, Command):
+        cmd_messages, cmd_extra, goto = _command_parts(result)
+        messages.extend(cmd_messages)
+        extra.update(cmd_extra)
+        return goto
+    if not isinstance(result, ToolMessage):
+        raise TypeError(
+            f"tool handler must return ToolMessage or Command, got {type(result).__name__}"
+        )
+    messages.append(result)
+    return None
 
 
 def _last_tool_calls(messages: Any) -> list[Any]:
@@ -136,46 +191,124 @@ def _last_tool_calls(messages: Any) -> list[Any]:
     return list(tool_calls) if tool_calls else []
 
 
-def _finish(result_messages: list[ToolMessage], extra: dict[str, Any]) -> dict[str, Any]:
+def _finish_command(
+    result_messages: list[BaseMessage],
+    extra: dict[str, Any],
+    *,
+    goto: Any,
+) -> Command[Any] | dict[str, Any]:
     update: dict[str, Any] = {"messages": result_messages}
     update.update(extra)
+    has_update = bool(result_messages) or bool(extra)
+    if goto is not None:
+        if has_update:
+            return Command(goto=goto, update=update)
+        return Command(goto=goto)
     return update
+
+
+def _build_sync_base_handler(
+    tools_by_name: Mapping[str, Tool],
+    holder: dict[str, Any],
+) -> SyncToolHandler:
+    def handler(request: ToolCallRequest) -> ToolMessage | Command[Any]:
+        tool_call = request.tool_call
+        name = _field(tool_call, "name")
+        tool_call_id = _field(tool_call, "id")
+        args = _field(tool_call, "args", {})
+        if not isinstance(tool_call_id, str) or not tool_call_id:
+            raise ValueError(f"tool call is missing a valid 'id': {tool_call!r}")
+        tool = tools_by_name.get(name) if isinstance(name, str) else None
+        if tool is None:
+            return _unknown_tool_message(tool_call, tools_by_name, tool_call_id)
+        tool_runtime = _make_tool_runtime(request.state, request.runtime, tool_call_id)
+        output = tool.invoke(args if isinstance(args, dict) else {}, runtime=tool_runtime)
+        holder["executed"] = True
+        if tool.return_direct:
+            holder["return_direct"] = True
+        return _finalize_output(tool_call_id, output)
+
+    return handler
+
+
+def _build_async_base_handler(
+    tools_by_name: Mapping[str, Tool],
+    holder: dict[str, Any],
+) -> AsyncToolHandler:
+    async def handler(request: ToolCallRequest) -> ToolMessage | Command[Any]:
+        tool_call = request.tool_call
+        name = _field(tool_call, "name")
+        tool_call_id = _field(tool_call, "id")
+        args = _field(tool_call, "args", {})
+        if not isinstance(tool_call_id, str) or not tool_call_id:
+            raise ValueError(f"tool call is missing a valid 'id': {tool_call!r}")
+        tool = tools_by_name.get(name) if isinstance(name, str) else None
+        if tool is None:
+            return _unknown_tool_message(tool_call, tools_by_name, tool_call_id)
+        tool_runtime = _make_tool_runtime(request.state, request.runtime, tool_call_id)
+        output = await tool.ainvoke(args if isinstance(args, dict) else {}, runtime=tool_runtime)
+        holder["executed"] = True
+        if tool.return_direct:
+            holder["return_direct"] = True
+        return _finalize_output(tool_call_id, output)
+
+    return handler
 
 
 def make_tool_node(
     tools: Sequence[Tool],
     *,
     strict: bool = False,
-) -> Callable[[Mapping[str, Any]], dict[str, Any]]:
+    stop_target: str = "__end__",
+    loop_target: str | None = None,
+    wrap_tool_call: SyncToolWrapFactory | None = None,
+) -> Callable[..., Any]:
     """Build a synchronous tool node from a list of tools.
 
     The returned node reads ``state["messages"][-1].tool_calls``, dispatches
-    each call, and returns a state update.  With ``strict=True`` tool errors
-    propagate instead of becoming error ``ToolMessage``s (Q55).
+    each call, and returns a state update (or a freegraph ``Command`` when a
+    tool returned ``goto`` or triggered ``return_direct``).  With
+    ``strict=True`` tool errors propagate instead of becoming error
+    ``ToolMessage``s (Q55).  ``wrap_tool_call`` is a middleware wrapper factory
+    applied around each individual tool call (first registered = outermost).
     """
     tools_by_name = build_tools_by_name(tools)
 
-    def tool_node(state: Mapping[str, Any]) -> dict[str, Any]:
-        result_messages: list[ToolMessage] = []
+    def tool_node(state: Mapping[str, Any], runtime: Runtime | None = None) -> Any:
+        result_messages: list[BaseMessage] = []
         extra: dict[str, Any] = {}
-        for tool_call in _last_tool_calls(state["messages"]):
-            tool, tool_call_id, args = _resolve(tool_call, tools_by_name)
-            if tool is None:
-                result_messages.append(
-                    _unknown_tool_message(tool_call, tools_by_name, tool_call_id)
-                )
-                continue
+        explicit_goto: Any | None = None
+        return_direct_triggered = False
+        inv_runtime = runtime if runtime is not None else Runtime()
+
+        for raw_tool_call in _last_tool_calls(state["messages"]):
+            tool_call = _tool_call_dict(raw_tool_call)
+            tool_call_id = tool_call.get("id")
+            if not isinstance(tool_call_id, str) or not tool_call_id:
+                raise ValueError(f"tool call is missing a valid 'id': {tool_call!r}")
+            holder: dict[str, Any] = {}
+            request = ToolCallRequest(tool_call=tool_call, state=state, runtime=inv_runtime)
+            base_handler = _build_sync_base_handler(tools_by_name, holder)
+            handler = wrap_tool_call(base_handler) if wrap_tool_call is not None else base_handler
             try:
-                output = tool.invoke(args)
+                result = handler(request)
             except Exception as exc:  # noqa: BLE001 - reported to the model
                 if strict:
                     raise
                 result_messages.append(_error_message(tool_call_id, exc))
                 continue
-            messages, upd = _finalize(tool_call_id, output)
-            result_messages.extend(messages)
-            extra.update(upd)
-        return _finish(result_messages, extra)
+            if holder.get("return_direct"):
+                return_direct_triggered = True
+            goto = _accumulate_result(result, result_messages, extra)
+            if goto is not None:
+                explicit_goto = goto
+
+        final_goto = explicit_goto
+        if final_goto is None and return_direct_triggered:
+            final_goto = stop_target
+        if final_goto is None and loop_target is not None:
+            final_goto = loop_target
+        return _finish_command(result_messages, extra, goto=final_goto)
 
     return tool_node
 
@@ -184,33 +317,50 @@ def make_atool_node(
     tools: Sequence[Tool],
     *,
     strict: bool = False,
-) -> Callable[[Mapping[str, Any]], Awaitable[dict[str, Any]]]:
+    stop_target: str = "__end__",
+    loop_target: str | None = None,
+    wrap_tool_call: AsyncToolWrapFactory | None = None,
+) -> Callable[..., Awaitable[Any]]:
     """Build an asynchronous tool node from a list of tools.
 
     Mirrors :func:`make_tool_node` but awaits coroutine tools via ``ainvoke``.
     """
     tools_by_name = build_tools_by_name(tools)
 
-    async def atool_node(state: Mapping[str, Any]) -> dict[str, Any]:
-        result_messages: list[ToolMessage] = []
+    async def atool_node(state: Mapping[str, Any], runtime: Runtime | None = None) -> Any:
+        result_messages: list[BaseMessage] = []
         extra: dict[str, Any] = {}
-        for tool_call in _last_tool_calls(state["messages"]):
-            tool, tool_call_id, args = _resolve(tool_call, tools_by_name)
-            if tool is None:
-                result_messages.append(
-                    _unknown_tool_message(tool_call, tools_by_name, tool_call_id)
-                )
-                continue
+        explicit_goto: Any | None = None
+        return_direct_triggered = False
+        inv_runtime = runtime if runtime is not None else Runtime()
+
+        for raw_tool_call in _last_tool_calls(state["messages"]):
+            tool_call = _tool_call_dict(raw_tool_call)
+            tool_call_id = tool_call.get("id")
+            if not isinstance(tool_call_id, str) or not tool_call_id:
+                raise ValueError(f"tool call is missing a valid 'id': {tool_call!r}")
+            holder: dict[str, Any] = {}
+            request = ToolCallRequest(tool_call=tool_call, state=state, runtime=inv_runtime)
+            base_handler = _build_async_base_handler(tools_by_name, holder)
+            handler = wrap_tool_call(base_handler) if wrap_tool_call is not None else base_handler
             try:
-                output = await tool.ainvoke(args)
+                result = await handler(request)
             except Exception as exc:  # noqa: BLE001 - reported to the model
                 if strict:
                     raise
                 result_messages.append(_error_message(tool_call_id, exc))
                 continue
-            messages, upd = _finalize(tool_call_id, output)
-            result_messages.extend(messages)
-            extra.update(upd)
-        return _finish(result_messages, extra)
+            if holder.get("return_direct"):
+                return_direct_triggered = True
+            goto = _accumulate_result(result, result_messages, extra)
+            if goto is not None:
+                explicit_goto = goto
+
+        final_goto = explicit_goto
+        if final_goto is None and return_direct_triggered:
+            final_goto = stop_target
+        if final_goto is None and loop_target is not None:
+            final_goto = loop_target
+        return _finish_command(result_messages, extra, goto=final_goto)
 
     return atool_node

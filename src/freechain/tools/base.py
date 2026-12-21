@@ -6,23 +6,26 @@ It is deliberately **not** a deep ``BaseTool`` class hierarchy — external tool
 sources (MCP, Skills, vendor function schemas) adapt into this same contract.
 
 ``@tool`` (Q49) turns a plain Python function into a :class:`Tool`, inferring
-name / description / argument schema from the function.  This slice supports
-synchronous and asynchronous tool functions; injected arguments (Q52) and
-external-protocol adapters are follow-ups.
+name / description / argument schema from the function.  Synchronous and
+asynchronous tool functions are supported; explicitly marked arguments are
+injected at call time (Q52) and excluded from the model-visible schema.
 """
 
 from __future__ import annotations
 
 import inspect
 import json
-from collections.abc import Callable
-from typing import Any, TypeVar, overload
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from typing import Any, TypeVar, get_type_hints, overload
 
+from freegraph.contracts import Runtime
 from pydantic import BaseModel
 
+from .injection import ToolRuntime, injected_param_kind
 from .schema import build_args_schema
 
-__all__ = ["Tool", "ToolException", "tool"]
+__all__ = ["Tool", "ToolCallRequest", "ToolException", "tool"]
 
 _F = TypeVar("_F", bound=Callable[..., Any])
 
@@ -35,6 +38,15 @@ class ToolException(Exception):
     tool / validation error) into a structured error ``ToolMessage``; in strict
     mode serious errors propagate instead.
     """
+
+
+@dataclass
+class ToolCallRequest:
+    """The request a ``wrap_tool_call`` middleware intercepts (Q78)."""
+
+    tool_call: dict[str, Any]
+    state: Mapping[str, Any]
+    runtime: Runtime = field(default_factory=Runtime)
 
 
 class Tool:
@@ -75,24 +87,93 @@ class Tool:
             args_schema if args_schema is not None else build_args_schema(self.name, func)
         )
         self.return_direct = return_direct
+        self._injected_params = self._detect_injected_params(func)
+
+    @staticmethod
+    def _detect_injected_params(func: Callable[..., Any]) -> dict[str, str]:
+        """Map injected parameter names to their injection kind (Q52)."""
+        try:
+            hints: dict[str, Any] = get_type_hints(func, include_extras=True)
+        except Exception:  # pragma: no cover - defensive: unresolvable forward refs
+            hints = {}
+        signature = inspect.signature(func)
+        injected: dict[str, str] = {}
+        for pname, param in signature.parameters.items():
+            if pname in ("self", "cls") or param.kind in (
+                param.VAR_POSITIONAL,
+                param.VAR_KEYWORD,
+            ):
+                continue
+            detection = hints.get(
+                pname,
+                param.annotation if param.annotation is not inspect.Parameter.empty else Any,
+            )
+            kind = injected_param_kind(detection, pname)
+            if kind is None:
+                continue
+            if kind == "unsupported":
+                raise ValueError(
+                    f"Tool parameter '{pname}' is marked InjectedToolArg but has no "
+                    "supported injector; use a specific marker (InjectedToolCallId / "
+                    "InjectedState / InjectedContext / InjectedConfig / InjectedStore / "
+                    "InjectedStreamWriter), ToolRuntime, or one of the known injectable "
+                    "parameter names"
+                )
+            injected[pname] = kind
+        return injected
+
+    def _injected_kwargs(self, runtime: ToolRuntime | None) -> dict[str, Any]:
+        if not self._injected_params:
+            return {}
+        rt = runtime if runtime is not None else ToolRuntime()
+        kwargs: dict[str, Any] = {}
+        for pname, kind in self._injected_params.items():
+            if kind == "runtime":
+                kwargs[pname] = rt
+            elif kind == "tool_call_id":
+                if rt.tool_call_id is None:
+                    raise ValueError(
+                        f"Tool '{self.name}' parameter '{pname}' requires tool_call_id "
+                        "injection; invoke the tool through the tool node"
+                    )
+                kwargs[pname] = rt.tool_call_id
+            elif kind == "state":
+                kwargs[pname] = rt.state
+            elif kind == "context":
+                kwargs[pname] = rt.context
+            elif kind == "config":
+                kwargs[pname] = rt.config
+            elif kind == "store":
+                kwargs[pname] = rt.store
+            elif kind == "stream_writer":
+                kwargs[pname] = rt.stream_writer
+            else:  # pragma: no cover - guarded at construction
+                raise ValueError(f"unsupported injection kind '{kind}'")
+        return kwargs
 
     # -- invocation ---------------------------------------------------------
 
-    def invoke(self, args: dict[str, Any] | None = None) -> Any:
+    def invoke(
+        self, args: dict[str, Any] | None = None, *, runtime: ToolRuntime | None = None
+    ) -> Any:
         """Validate ``args`` against the schema and call the tool synchronously."""
         validated = self._validate(args)
+        injected = self._injected_kwargs(runtime)
         if inspect.iscoroutinefunction(self.func):
             raise TypeError(
                 f"Tool '{self.name}' is asynchronous; use 'ainvoke' instead of 'invoke'"
             )
-        return self.func(**validated)
+        return self.func(**validated, **injected)
 
-    async def ainvoke(self, args: dict[str, Any] | None = None) -> Any:
+    async def ainvoke(
+        self, args: dict[str, Any] | None = None, *, runtime: ToolRuntime | None = None
+    ) -> Any:
         """Validate ``args`` and call the tool, awaiting coroutine functions."""
         validated = self._validate(args)
+        injected = self._injected_kwargs(runtime)
         if inspect.iscoroutinefunction(self.func):
-            return await self.func(**validated)
-        return self.func(**validated)
+            return await self.func(**validated, **injected)
+        return self.func(**validated, **injected)
 
     def _validate(self, args: dict[str, Any] | None) -> dict[str, Any]:
         payload: dict[str, Any] = {} if args is None else dict(args)

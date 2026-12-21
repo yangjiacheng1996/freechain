@@ -7,11 +7,16 @@ answer, all on a freegraph compiled graph with a fake model.
 
 from __future__ import annotations
 
-from typing import Annotated, TypedDict
+import json
+from collections.abc import Mapping
+from typing import Annotated, Any, TypedDict
 
+import anyio
 import pytest
+from freegraph.contracts import Command
+from freegraph.graph import END
 
-from freechain.agents import AgentState, create_agent
+from freechain.agents import AgentMiddleware, AgentState, Runtime, create_agent
 from freechain.chat_models import FakeChatModel
 from freechain.messages import (
     AIMessage,
@@ -21,7 +26,13 @@ from freechain.messages import (
     ToolMessage,
     add_messages,
 )
-from freechain.tools import tool
+from freechain.tools import (
+    InjectedContext,
+    InjectedState,
+    InjectedToolCallId,
+    ToolRuntime,
+    tool,
+)
 
 
 @tool
@@ -194,3 +205,172 @@ def test_agent_is_streamable() -> None:
     chunks = list(agent.stream({"messages": [HumanMessage("hi")]}))
     # freegraph emits stream events for the graph execution
     assert chunks
+
+
+# ---------------------------------------------------------------------------
+# P0 hardening: return_direct, Command.goto, strict, async tools, injection
+# ---------------------------------------------------------------------------
+
+
+def test_return_direct_tool_stops_loop() -> None:
+    @tool(return_direct=True)
+    def final_tool() -> str:
+        """Return final answer."""
+        return "FINAL"
+
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "final_tool", "args": {}}],
+            ),
+            AIMessage(content="SHOULD NOT RUN"),
+        ]
+    )
+    agent = create_agent(model, [final_tool])
+    result = agent.invoke({"messages": [HumanMessage("go")]})
+    assert len(model.calls) == 1
+    assert result["messages"][-1].content == "FINAL"
+    assert not any(
+        isinstance(m, AIMessage) and m.content == "SHOULD NOT RUN" for m in result["messages"]
+    )
+
+
+def test_tool_command_goto_routes_directly() -> None:
+    @tool
+    def jumper() -> Command[Any]:
+        """Jump to END."""
+        return Command(
+            goto=END,
+            update={"messages": [ToolMessage(content="bye", tool_call_id="c1")]},
+        )
+
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "jumper", "args": {}}],
+            ),
+            AIMessage(content="SHOULD NOT RUN"),
+        ]
+    )
+    agent = create_agent(model, [jumper])
+    result = agent.invoke({"messages": [HumanMessage("go")]})
+    assert len(model.calls) == 1
+    assert result["messages"][-1].content == "bye"
+
+
+def test_strict_tool_errors_propagates() -> None:
+    @tool
+    def boom() -> str:
+        """Boom."""
+        raise ValueError("bad tool")
+
+    model = FakeChatModel(
+        [AIMessage(content="", tool_calls=[{"id": "c1", "name": "boom", "args": {}}])]
+    )
+    agent = create_agent(model, [boom], strict_tool_errors=True)
+    with pytest.raises(ValueError, match="bad tool"):
+        agent.invoke({"messages": [HumanMessage("go")]})
+
+
+def test_async_tool_runs_through_async_agent() -> None:
+    @tool
+    async def double(x: int) -> int:
+        """Double."""
+        return x * 2
+
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "double", "args": {"x": 5}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    agent = create_agent(model, [double])
+
+    async def run() -> dict[str, Any]:
+        return await agent.ainvoke({"messages": [HumanMessage("go")]})
+
+    result = anyio.run(run)
+    tool_msg = next(m for m in result["messages"] if isinstance(m, ToolMessage))
+    assert tool_msg.content == "10"
+    assert result["messages"][-1].content == "done"
+
+
+def test_async_agent_with_sync_middleware_hooks() -> None:
+    events: list[str] = []
+
+    class SyncRecorder(AgentMiddleware):
+        def before_model(self, state: Mapping[str, Any], runtime: Runtime) -> dict[str, Any] | None:
+            events.append("before_model")
+            return None
+
+    @tool
+    async def adouble(x: int) -> int:
+        """Double."""
+        return x * 2
+
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "adouble", "args": {"x": 2}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    agent = create_agent(model, [adouble], middleware=[SyncRecorder()])
+
+    async def run() -> dict[str, Any]:
+        return await agent.ainvoke({"messages": [HumanMessage("go")]})
+
+    result = anyio.run(run)
+    assert len(events) == 2
+    assert result["messages"][-1].content == "done"
+
+
+def test_agent_injects_context_and_tool_runtime() -> None:
+    @tool
+    def info(
+        x: int,
+        runtime: ToolRuntime,
+        tool_call_id: Annotated[str, InjectedToolCallId],
+        state: Annotated[Any, InjectedState],
+        context: Annotated[Any, InjectedContext],
+    ) -> str:
+        """Collect injected values."""
+        return json.dumps(
+            {
+                "x": x,
+                "tid": tool_call_id,
+                "ctx": context,
+                "rt_ctx": runtime.context,
+                "nmsg": len(state["messages"]),
+            }
+        )
+
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "call9", "name": "info", "args": {"x": 7}}],
+            ),
+            AIMessage(content="ok"),
+        ]
+    )
+    agent = create_agent(model, [info])
+    result = agent.invoke(
+        {"messages": [HumanMessage("go")]},
+        context={"user": "alice"},
+    )
+    tool_msg = next(m for m in result["messages"] if isinstance(m, ToolMessage))
+    assert isinstance(tool_msg.content, str)
+    payload = json.loads(tool_msg.content)
+    assert payload["x"] == 7
+    assert payload["tid"] == "call9"
+    assert payload["ctx"] == {"user": "alice"}
+    assert payload["rt_ctx"] == {"user": "alice"}
+    assert payload["nmsg"] == 2

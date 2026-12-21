@@ -1,4 +1,4 @@
-"""``create_agent`` — the freechain agent factory (AGENTS.md Q74-Q77).
+"""``create_agent`` — the freechain agent factory (AGENTS.md Q71-Q79).
 
 ``create_agent`` assembles a ReAct agent on top of a freegraph ``StateGraph``
 and returns the compiled graph.  The default topology is::
@@ -10,31 +10,38 @@ With middleware present, the node-track hooks become explicit graph steps::
     START -> before_agent -> before_model -> model -> after_model
               -> (tool_calls? -> tools -> before_model | after_agent) -> END
 
-The ``model`` node calls the chat model and appends the ``AIMessage``; the
-``tools`` node is the freechain tool-protocol node.  ``wrap_model_call``
-middleware wraps the model invocation (first registered = outermost).
+The mandatory Goal node reviews at the idle boundary.
 
-This M1 slice provides the core loop, the middleware dual-track (node track +
-``wrap_model_call``), and the Q75 passthrough parameters that map onto
-``StateGraph.compile``.  The mandatory Goal plugin (Q71-Q73) and
-``wrap_tool_call`` wiring land in the next slices.
+Middleware extras: node-track hooks, ``wrap_model_call`` / ``wrap_tool_call``,
+``dynamic_prompt``, injected/filtered tools, and merged ``state_schema`` fields
+are all wired here.  When any tool or middleware hook is asynchronous the
+factory builds async graph nodes; use ``ainvoke`` / ``astream`` for that agent.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from typing import Any
+import inspect
+from collections.abc import Awaitable, Callable, Mapping, Sequence
+from typing import Any, TypedDict, get_type_hints
 
-from freegraph.contracts import Checkpointer, CompiledGraph, Store
+from freegraph.contracts import Checkpointer, CompiledGraph, Runtime, Store
 from freegraph.graph import END, START, StateGraph
 
 from freechain.chat_models import BaseChatModel
 from freechain.messages import AIMessage, BaseMessage, SystemMessage
 from freechain.tools import Tool
-from freechain.tools.node import make_tool_node
+from freechain.tools.node import (
+    AsyncToolHandler,
+    AsyncToolWrapFactory,
+    SyncToolHandler,
+    SyncToolWrapFactory,
+    build_tools_by_name,
+    make_atool_node,
+    make_tool_node,
+)
 
 from .goal import DefaultGoalReviewer, GoalReviewer, make_goal_node
-from .middleware import AgentMiddleware, ModelRequest, Runtime
+from .middleware import AgentMiddleware, ModelRequest
 from .state import AgentState
 
 __all__ = ["create_agent"]
@@ -48,13 +55,19 @@ BEFORE_MODEL_NODE = "before_model"
 AFTER_MODEL_NODE = "after_model"
 AFTER_AGENT_NODE = "after_agent"
 
+_ASYNC_HOOK_NAMES = (
+    "abefore_agent",
+    "abefore_model",
+    "aafter_model",
+    "aafter_agent",
+    "awrap_model_call",
+    "awrap_tool_call",
+    "adynamic_prompt",
+)
+
 
 def _merge_updates(base: dict[str, Any], extra: dict[str, Any]) -> dict[str, Any]:
-    """Combine two state updates: concatenate lists, otherwise last-write-wins.
-
-    The result is a single update dict; freegraph then applies each key's
-    reducer (e.g. ``add_messages``) when merging into the state.
-    """
+    """Combine two state updates: concatenate lists, otherwise last-write-wins."""
     merged = dict(base)
     for key, value in extra.items():
         if key in merged and isinstance(merged[key], list) and isinstance(value, list):
@@ -64,30 +77,94 @@ def _merge_updates(base: dict[str, Any], extra: dict[str, Any]) -> dict[str, Any
     return merged
 
 
+def _schema_annotations(schema: type) -> dict[str, Any]:
+    try:
+        return dict(get_type_hints(schema, include_extras=True))
+    except Exception:  # pragma: no cover - defensive: unresolvable forward refs
+        return dict(getattr(schema, "__annotations__", {}))
+
+
+def _merge_state_schemas(base: type, middleware: Sequence[AgentMiddleware]) -> type:
+    """Merge middleware ``state_schema`` fields into the agent state schema."""
+    extras = [
+        schema for mw in middleware if (schema := getattr(mw, "state_schema", None)) is not None
+    ]
+    if not extras:
+        return base
+    fields: dict[str, Any] = dict(_schema_annotations(base))
+    for schema in extras:
+        for key, annotation in _schema_annotations(schema).items():
+            if key in fields and fields[key] != annotation:
+                raise ValueError(
+                    f"conflicting state_schema field '{key}' between the agent state "
+                    f"schema and middleware schema {schema.__name__!r}"
+                )
+            fields[key] = annotation
+    name = f"{getattr(base, '__name__', 'AgentState')}WithMiddleware"
+    return TypedDict(name, fields)  # type: ignore[operator, no-any-return]
+
+
 def _apply_lifecycle(
     middleware: Sequence[AgentMiddleware],
     hook_name: str,
-    state: dict[str, Any],
+    state: Mapping[str, Any],
     runtime: Runtime,
     *,
     reverse: bool,
 ) -> dict[str, Any]:
-    """Run one lifecycle hook across middleware, merging their updates.
-
-    ``before_*`` hooks run in registration order; ``after_*`` in reverse
-    registration order (Q79).
-    """
     update: dict[str, Any] = {}
     items = reversed(middleware) if reverse else middleware
     for mw in items:
-        hook = getattr(mw, hook_name)
-        result = hook(state, runtime)
+        result = getattr(mw, hook_name)(state, runtime)
         if result:
             update = _merge_updates(update, result)
     return update
 
 
-def _wrap_one(
+async def _apply_lifecycle_async(
+    middleware: Sequence[AgentMiddleware],
+    hook_name: str,
+    state: Mapping[str, Any],
+    runtime: Runtime,
+    *,
+    reverse: bool,
+) -> dict[str, Any]:
+    update: dict[str, Any] = {}
+    items = reversed(middleware) if reverse else middleware
+    for mw in items:
+        result = await getattr(mw, "a" + hook_name)(state, runtime)
+        if result:
+            update = _merge_updates(update, result)
+    return update
+
+
+def _collect_dynamic_prompts(
+    middleware: Sequence[AgentMiddleware],
+    state: Mapping[str, Any],
+    runtime: Runtime,
+) -> list[SystemMessage]:
+    prompts: list[SystemMessage] = []
+    for mw in middleware:
+        prompt = mw.dynamic_prompt(state, runtime)
+        if prompt is not None:
+            prompts.append(prompt if isinstance(prompt, SystemMessage) else SystemMessage(prompt))
+    return prompts
+
+
+async def _collect_dynamic_prompts_async(
+    middleware: Sequence[AgentMiddleware],
+    state: Mapping[str, Any],
+    runtime: Runtime,
+) -> list[SystemMessage]:
+    prompts: list[SystemMessage] = []
+    for mw in middleware:
+        prompt = await mw.adynamic_prompt(state, runtime)
+        if prompt is not None:
+            prompts.append(prompt if isinstance(prompt, SystemMessage) else SystemMessage(prompt))
+    return prompts
+
+
+def _wrap_model_one(
     mw: AgentMiddleware,
     handler: Callable[[ModelRequest], AIMessage],
 ) -> Callable[[ModelRequest], AIMessage]:
@@ -97,15 +174,151 @@ def _wrap_one(
     return wrapped
 
 
+def _wrap_model_one_async(
+    mw: AgentMiddleware,
+    handler: Callable[[ModelRequest], Awaitable[AIMessage]],
+) -> Callable[[ModelRequest], Awaitable[AIMessage]]:
+    async def wrapped(request: ModelRequest) -> AIMessage:
+        return await mw.awrap_model_call(request, handler)
+
+    return wrapped
+
+
 def _build_model_handler(
     middleware: Sequence[AgentMiddleware],
     base_handler: Callable[[ModelRequest], AIMessage],
 ) -> Callable[[ModelRequest], AIMessage]:
-    """Nest ``wrap_model_call`` middleware; first registered = outermost."""
     handler = base_handler
     for mw in reversed(middleware):
-        handler = _wrap_one(mw, handler)
+        handler = _wrap_model_one(mw, handler)
     return handler
+
+
+def _build_model_handler_async(
+    middleware: Sequence[AgentMiddleware],
+    base_handler: Callable[[ModelRequest], Awaitable[AIMessage]],
+) -> Callable[[ModelRequest], Awaitable[AIMessage]]:
+    handler = base_handler
+    for mw in reversed(middleware):
+        handler = _wrap_model_one_async(mw, handler)
+    return handler
+
+
+def _wrap_tool_one(
+    mw: AgentMiddleware,
+    handler: SyncToolHandler,
+) -> SyncToolHandler:
+    def wrapped(request: Any) -> Any:
+        return mw.wrap_tool_call(request, handler)
+
+    return wrapped
+
+
+def _wrap_tool_one_async(
+    mw: AgentMiddleware,
+    handler: AsyncToolHandler,
+) -> AsyncToolHandler:
+    async def wrapped(request: Any) -> Any:
+        return await mw.awrap_tool_call(request, handler)
+
+    return wrapped
+
+
+def _build_tool_wrap_sync(
+    middleware: Sequence[AgentMiddleware],
+) -> SyncToolWrapFactory | None:
+    if not middleware:
+        return None
+
+    def factory(handler: SyncToolHandler) -> SyncToolHandler:
+        wrapped = handler
+        for mw in reversed(middleware):
+            wrapped = _wrap_tool_one(mw, wrapped)
+        return wrapped
+
+    return factory
+
+
+def _build_tool_wrap_async(
+    middleware: Sequence[AgentMiddleware],
+) -> AsyncToolWrapFactory | None:
+    if not middleware:
+        return None
+
+    def factory(handler: AsyncToolHandler) -> AsyncToolHandler:
+        wrapped = handler
+        for mw in reversed(middleware):
+            wrapped = _wrap_tool_one_async(mw, wrapped)
+        return wrapped
+
+    return factory
+
+
+def _middleware_overrides_async(mw: AgentMiddleware) -> bool:
+    cls = type(mw)
+    return any(
+        getattr(cls, name) is not getattr(AgentMiddleware, name) for name in _ASYNC_HOOK_NAMES
+    )
+
+
+def _tool_is_async(tool: Tool) -> bool:
+    return inspect.iscoroutinefunction(tool.func)
+
+
+def _validate_async_middleware(middleware: Sequence[AgentMiddleware]) -> None:
+    for mw in middleware:
+        cls = type(mw)
+        if (
+            cls.wrap_model_call is not AgentMiddleware.wrap_model_call
+            and cls.awrap_model_call is AgentMiddleware.awrap_model_call
+        ):
+            raise ValueError(
+                f"middleware {cls.__name__} overrides sync wrap_model_call but not "
+                "awrap_model_call; implement awrap_model_call to use it in an async agent"
+            )
+        if (
+            cls.wrap_tool_call is not AgentMiddleware.wrap_tool_call
+            and cls.awrap_tool_call is AgentMiddleware.awrap_tool_call
+        ):
+            raise ValueError(
+                f"middleware {cls.__name__} overrides sync wrap_tool_call but not "
+                "awrap_tool_call; implement awrap_tool_call to use it in an async agent"
+            )
+
+
+def _make_hook_nodes(
+    middleware: Sequence[AgentMiddleware], *, async_mode: bool
+) -> dict[str, Callable[..., Any]]:
+    hooks: dict[str, tuple[str, bool]] = {
+        BEFORE_AGENT_NODE: ("before_agent", False),
+        BEFORE_MODEL_NODE: ("before_model", False),
+        AFTER_MODEL_NODE: ("after_model", True),
+        AFTER_AGENT_NODE: ("after_agent", True),
+    }
+    nodes: dict[str, Callable[..., Any]] = {}
+    if async_mode:
+
+        def make_async(node_hook: str, rev: bool) -> Callable[..., Any]:
+            async def node(state: dict[str, Any], runtime: Runtime | None = None) -> Any:
+                rt = runtime if runtime is not None else Runtime()
+                return await _apply_lifecycle_async(middleware, node_hook, state, rt, reverse=rev)
+
+            return node
+
+        for node_name, (hook_name, rev) in hooks.items():
+            nodes[node_name] = make_async(hook_name, rev)
+    else:
+
+        def make_sync(node_hook: str, rev: bool) -> Callable[..., Any]:
+            def node(state: dict[str, Any], runtime: Runtime | None = None) -> Any:
+                rt = runtime if runtime is not None else Runtime()
+                return _apply_lifecycle(middleware, node_hook, state, rt, reverse=rev)
+
+            return node
+
+        for node_name, (hook_name, rev) in hooks.items():
+            nodes[node_name] = make_sync(hook_name, rev)
+    return nodes
 
 
 def create_agent(
@@ -117,6 +330,7 @@ def create_agent(
     goal_reviewer: GoalReviewer | None = None,
     objective: str | None = None,
     max_rounds: int = 8,
+    strict_tool_errors: bool = False,
     state_schema: type | None = None,
     context_schema: type | None = None,
     checkpointer: Checkpointer | None = None,
@@ -131,19 +345,15 @@ def create_agent(
     """Create a ReAct agent graph and return its compiled form.
 
     Args:
-        model: the chat model driving the loop (a freechain
-            :class:`~freechain.chat_models.BaseChatModel`; string identifiers
-            require ``init_chat_model``, planned for M2).
-        tools: tools available to the agent.  ``None`` / empty yields a
-            model-only agent (no tool-calling loop).
-        system_prompt: ``str`` or :class:`SystemMessage` prepended to the
-            message list on every model call (not stored in state).
-        middleware: middleware instances (Q77).  Node-track lifecycle hooks
-            become graph steps; ``wrap_model_call`` wraps model calls.
-        goal_reviewer: the Goal plugin reviewer (Q71-Q73).  Defaults to the
-            conservative :class:`~freechain.agents.goal.DefaultGoalReviewer`.
-        objective: the goal objective; defaults to the first user message.
-        max_rounds: guardrail bounding continuation rounds in one run (Q71).
+        model: the chat model driving the loop (freechain ``BaseChatModel``).
+        tools: tools for the agent; ``None`` / empty yields a model-only agent.
+        system_prompt: ``str`` or :class:`SystemMessage` prepended to model input.
+        middleware: middleware instances (Q77-Q79).
+        goal_reviewer: Goal plugin reviewer (Q71-Q73).
+        objective: goal objective; defaults to the first user message.
+        max_rounds: guardrail bounding continuation rounds (Q71).
+        strict_tool_errors: when ``True``, tool errors propagate instead of
+            becoming error ``ToolMessage``s (Q55).
         state_schema: state schema override; defaults to :class:`AgentState`.
         context_schema: runtime context schema (Q33), forwarded to the graph.
         checkpointer: freegraph checkpointer for persistence / memory.
@@ -156,7 +366,9 @@ def create_agent(
         transformers: state transformers (simplified passthrough).
 
     Returns:
-        The compiled freegraph graph, ready to ``invoke`` / ``stream``.
+        The compiled freegraph graph.  If any tool or middleware hook is
+        asynchronous the graph uses async nodes; invoke it with ``ainvoke`` /
+        ``astream``.
     """
     if not isinstance(model, BaseChatModel):
         raise TypeError(
@@ -164,8 +376,21 @@ def create_agent(
             "string model identifiers need init_chat_model (planned for M2)"
         )
 
-    tool_list = list(tools) if tools else []
     middleware_list = list(middleware)
+
+    tool_list = list(tools) if tools else []
+    for mw in middleware_list:
+        tool_list.extend(getattr(mw, "tools", ()) or ())
+    for mw in middleware_list:
+        tool_list = list(mw.filter_tools(tool_list))
+    for tool in tool_list:
+        if not isinstance(tool, Tool):
+            raise TypeError(
+                f"agent tools must be freechain Tool instances, got {type(tool).__name__}"
+            )
+    if tool_list:
+        build_tools_by_name(tool_list)
+
     active_model = model.bind_tools(tool_list) if tool_list else model
 
     system_message: SystemMessage | None
@@ -176,35 +401,94 @@ def create_agent(
     else:
         system_message = SystemMessage(system_prompt)
 
-    schema = state_schema if state_schema is not None else AgentState
+    schema = _merge_state_schemas(
+        state_schema if state_schema is not None else AgentState,
+        middleware_list,
+    )
     builder = StateGraph(schema, context_schema)
-
-    runtime = Runtime()
-
-    def base_model_handler(request: ModelRequest) -> AIMessage:
-        return active_model.invoke(request.messages)
-
-    model_handler = _build_model_handler(middleware_list, base_model_handler)
-
-    def model_node(state: dict[str, Any]) -> dict[str, Any]:
-        messages: list[BaseMessage] = list(state["messages"])
-        if system_message is not None:
-            messages = [system_message, *messages]
-        request = ModelRequest(messages=messages, state=state, runtime=runtime)
-        response = model_handler(request)
-        return {"messages": [response]}
-
-    builder.add_node(MODEL_NODE, model_node)
 
     has_tools = bool(tool_list)
     has_middleware = bool(middleware_list)
+    async_mode = any(_tool_is_async(tool) for tool in tool_list) or any(
+        _middleware_overrides_async(mw) for mw in middleware_list
+    )
+    if async_mode:
+        _validate_async_middleware(middleware_list)
+
+    finish_target = AFTER_AGENT_NODE if has_middleware else END
+    loop_target = BEFORE_MODEL_NODE if has_middleware else MODEL_NODE
+
+    if async_mode:
+
+        async def base_model_handler_async(request: ModelRequest) -> AIMessage:
+            return await active_model.ainvoke(request.messages)
+
+        async_model_handler = _build_model_handler_async(middleware_list, base_model_handler_async)
+
+        async def async_model_node(
+            state: dict[str, Any], runtime: Runtime | None = None
+        ) -> dict[str, Any]:
+            rt = runtime if runtime is not None else Runtime()
+            messages: list[BaseMessage] = list(state["messages"])
+            prompts: list[SystemMessage] = []
+            if system_message is not None:
+                prompts.append(system_message)
+            prompts.extend(await _collect_dynamic_prompts_async(middleware_list, state, rt))
+            if prompts:
+                messages = [*prompts, *messages]
+            request = ModelRequest(messages=messages, state=state, runtime=rt)
+            response = await async_model_handler(request)
+            return {"messages": [response]}
+
+        builder.add_node(MODEL_NODE, async_model_node)
+    else:
+
+        def base_model_handler(request: ModelRequest) -> AIMessage:
+            return active_model.invoke(request.messages)
+
+        model_handler = _build_model_handler(middleware_list, base_model_handler)
+
+        def sync_model_node(
+            state: dict[str, Any], runtime: Runtime | None = None
+        ) -> dict[str, Any]:
+            rt = runtime if runtime is not None else Runtime()
+            messages = list(state["messages"])
+            prompts: list[SystemMessage] = []
+            if system_message is not None:
+                prompts.append(system_message)
+            prompts.extend(_collect_dynamic_prompts(middleware_list, state, rt))
+            if prompts:
+                messages = [*prompts, *messages]
+            request = ModelRequest(messages=messages, state=state, runtime=rt)
+            response = model_handler(request)
+            return {"messages": [response]}
+
+        builder.add_node(MODEL_NODE, sync_model_node)
 
     if has_tools:
-        builder.add_node(TOOLS_NODE, make_tool_node(tool_list))
+        if async_mode:
+            builder.add_node(
+                TOOLS_NODE,
+                make_atool_node(
+                    tool_list,
+                    strict=strict_tool_errors,
+                    stop_target=finish_target,
+                    loop_target=loop_target,
+                    wrap_tool_call=_build_tool_wrap_async(middleware_list),
+                ),
+            )
+        else:
+            builder.add_node(
+                TOOLS_NODE,
+                make_tool_node(
+                    tool_list,
+                    strict=strict_tool_errors,
+                    stop_target=finish_target,
+                    loop_target=loop_target,
+                    wrap_tool_call=_build_tool_wrap_sync(middleware_list),
+                ),
+            )
 
-    # The Goal plugin is mandatory (Q71): it reviews at the idle boundary (when
-    # the model tries to finish) and routes via Command — continue loops back,
-    # done/blocked/paused/wait finish.
     builder.add_node(
         GOAL_NODE,
         make_goal_node(
@@ -212,35 +496,14 @@ def create_agent(
             objective=objective,
             max_rounds=max_rounds,
             loop_target=BEFORE_MODEL_NODE if has_middleware else MODEL_NODE,
-            finish_target=AFTER_AGENT_NODE if has_middleware else END,
+            finish_target=finish_target,
         ),
     )
 
     if has_middleware:
-        builder.add_node(
-            BEFORE_AGENT_NODE,
-            lambda state: _apply_lifecycle(
-                middleware_list, "before_agent", state, runtime, reverse=False
-            ),
-        )
-        builder.add_node(
-            BEFORE_MODEL_NODE,
-            lambda state: _apply_lifecycle(
-                middleware_list, "before_model", state, runtime, reverse=False
-            ),
-        )
-        builder.add_node(
-            AFTER_MODEL_NODE,
-            lambda state: _apply_lifecycle(
-                middleware_list, "after_model", state, runtime, reverse=True
-            ),
-        )
-        builder.add_node(
-            AFTER_AGENT_NODE,
-            lambda state: _apply_lifecycle(
-                middleware_list, "after_agent", state, runtime, reverse=True
-            ),
-        )
+        hook_nodes = _make_hook_nodes(middleware_list, async_mode=async_mode)
+        for node_name, node_fn in hook_nodes.items():
+            builder.add_node(node_name, node_fn)
 
     if has_middleware:
         builder.add_edge(START, BEFORE_AGENT_NODE)
@@ -254,7 +517,6 @@ def create_agent(
                 _make_route(TOOLS_NODE, GOAL_NODE),
                 [TOOLS_NODE, GOAL_NODE],
             )
-            builder.add_edge(TOOLS_NODE, BEFORE_MODEL_NODE)
         else:
             builder.add_edge(AFTER_MODEL_NODE, GOAL_NODE)
     else:
@@ -265,7 +527,6 @@ def create_agent(
                 _make_route(TOOLS_NODE, GOAL_NODE),
                 [TOOLS_NODE, GOAL_NODE],
             )
-            builder.add_edge(TOOLS_NODE, MODEL_NODE)
         else:
             builder.add_edge(MODEL_NODE, GOAL_NODE)
 

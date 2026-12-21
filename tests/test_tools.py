@@ -9,22 +9,32 @@ Command / return_direct), error-to-LLM handling, and the tool protocol node.
 from __future__ import annotations
 
 import asyncio
-from typing import Any
+from typing import Annotated, Any
 
 import pytest
-from freegraph.contracts import Command
+from freegraph.contracts import Command, Runtime
 from pydantic import BaseModel, ValidationError
 
 from freechain.messages import AIMessage, ToolMessage
 from freechain.tools import (
+    InjectedConfig,
+    InjectedContext,
+    InjectedState,
+    InjectedStore,
+    InjectedStreamWriter,
+    InjectedToolArg,
+    InjectedToolCallId,
     Tool,
+    ToolCallRequest,
     ToolException,
+    ToolRuntime,
     build_args_schema,
     build_tools_by_name,
     make_atool_node,
     make_tool_node,
     tool,
 )
+from freechain.tools.node import SyncToolHandler
 
 
 def _ai(*tool_calls: dict[str, object]) -> AIMessage:
@@ -435,6 +445,160 @@ def test_async_tool_node_error_handling() -> None:
 
 
 # ---------------------------------------------------------------------------
+# P0 hardening: tool injection (Q52), return_direct / Command.goto, wrapper
+# ---------------------------------------------------------------------------
+
+
+def test_injected_args_hidden_from_model_schema() -> None:
+    @tool
+    def fn(
+        x: int,
+        runtime: ToolRuntime,
+        tool_call_id: Annotated[str, InjectedToolCallId],
+        state: Annotated[Any, InjectedState],
+        context: Annotated[Any, InjectedContext],
+        config: Annotated[Any, InjectedConfig],
+        store: Annotated[Any, InjectedStore],
+        stream_writer: Annotated[Any, InjectedStreamWriter],
+    ) -> str:
+        """Doc."""
+        return "ok"
+
+    properties = fn.args_schema.model_json_schema().get("properties", {})
+    assert list(properties) == ["x"]
+
+
+def test_tool_invoke_injects_runtime_values() -> None:
+    @tool
+    def fn(
+        x: int,
+        runtime: ToolRuntime,
+        tool_call_id: Annotated[str, InjectedToolCallId],
+        state: Annotated[Any, InjectedState],
+        context: Annotated[Any, InjectedContext],
+        config: Annotated[Any, InjectedConfig],
+    ) -> dict[str, Any]:
+        """Doc."""
+        return {
+            "x": x,
+            "tid": tool_call_id,
+            "state": state,
+            "context": context,
+            "config": config,
+            "rt_ctx": runtime.context,
+        }
+
+    rt = ToolRuntime(state={"k": "v"}, context="CTX", config={"c": 1}, tool_call_id="call-1")
+    out = fn.invoke({"x": 3}, runtime=rt)
+    assert isinstance(out, dict)
+    assert out["x"] == 3
+    assert out["tid"] == "call-1"
+    assert out["state"] == {"k": "v"}
+    assert out["context"] == "CTX"
+    assert out["config"] == {"c": 1}
+    assert out["rt_ctx"] == "CTX"
+
+
+def test_tool_call_id_injection_requires_runtime_call_id() -> None:
+    @tool
+    def fn(tool_call_id: Annotated[str, InjectedToolCallId]) -> str:
+        """Doc."""
+        return tool_call_id
+
+    with pytest.raises(ValueError):
+        fn.invoke({})
+
+
+def test_generic_injected_tool_arg_resolves_by_known_name() -> None:
+    @tool
+    def fn(query: str, context: Annotated[Any, InjectedToolArg]) -> str:
+        """Doc."""
+        return f"{query}:{context}"
+
+    assert list(fn.args_schema.model_json_schema().get("properties", {})) == ["query"]
+    assert fn.invoke({"query": "q"}, runtime=ToolRuntime(context="C")) == "q:C"
+
+
+def test_generic_injected_tool_arg_unknown_name_raises() -> None:
+    with pytest.raises(ValueError):
+
+        @tool
+        def fn(x: int, mystery: Annotated[Any, InjectedToolArg]) -> int:
+            """Doc."""
+            return x
+
+
+def test_tool_node_return_direct_routes_to_stop_target() -> None:
+    @tool(return_direct=True)
+    def fn() -> str:
+        """Doc."""
+        return "FINAL"
+
+    node = make_tool_node([fn], stop_target="__end__", loop_target="model")
+    out = node({"messages": [_ai({"id": "c1", "name": "fn", "args": {}})]})
+    assert isinstance(out, Command)
+    assert out.goto == "__end__"
+    assert isinstance(out.update, dict)
+    assert out.update["messages"][0].content == "FINAL"
+
+
+def test_tool_node_propagates_command_goto() -> None:
+    @tool
+    def fn() -> Command[Any]:
+        """Doc."""
+        return Command(
+            goto="goal",
+            update={"messages": [ToolMessage(content="x", tool_call_id="c1")]},
+        )
+
+    node = make_tool_node([fn], loop_target="model")
+    out = node({"messages": [_ai({"id": "c1", "name": "fn", "args": {}})]})
+    assert isinstance(out, Command)
+    assert out.goto == "goal"
+    assert isinstance(out.update, dict)
+    assert out.update["messages"][0].content == "x"
+
+
+def test_tool_node_applies_wrap_tool_call_factory() -> None:
+    @tool
+    def add(a: int, b: int) -> int:
+        """Add."""
+        return a + b
+
+    def factory(handler: SyncToolHandler) -> SyncToolHandler:
+        def wrapped(request: ToolCallRequest) -> ToolMessage | Command[Any]:
+            request.tool_call = {**request.tool_call, "args": {"a": 5, "b": 6}}
+            return handler(request)
+
+        return wrapped
+
+    node = make_tool_node([add], wrap_tool_call=factory)
+    out = node({"messages": [_ai({"id": "c1", "name": "add", "args": {"a": 1, "b": 2}})]})
+    assert isinstance(out, dict)
+    assert out["messages"][0].content == "11"
+
+
+def test_tool_node_injects_runtime_context_state_and_tool_call_id() -> None:
+    @tool
+    def fn(
+        x: int,
+        tool_call_id: Annotated[str, InjectedToolCallId],
+        state: Annotated[Any, InjectedState],
+        context: Annotated[Any, InjectedContext],
+    ) -> str:
+        """Doc."""
+        return f"{x}|{tool_call_id}|{context}|{len(state['messages'])}"
+
+    node = make_tool_node([fn])
+    out = node(
+        {"messages": [_ai({"id": "c9", "name": "fn", "args": {"x": 4}})]},
+        runtime=Runtime(context="CTX"),
+    )
+    assert isinstance(out, dict)
+    assert out["messages"][0].content == "4|c9|CTX|1"
+
+
+# ---------------------------------------------------------------------------
 # import hygiene
 # ---------------------------------------------------------------------------
 
@@ -456,3 +620,21 @@ def test_importing_tools_does_not_load_forbidden_modules() -> None:
         text=True,
     )
     assert result.stdout.strip() == "", result.stdout
+
+
+def test_tool_node_passes_store_and_stream_writer() -> None:
+    @tool
+    def fn(
+        store: Annotated[Any, InjectedStore],
+        writer: Annotated[Any, InjectedStreamWriter],
+    ) -> str:
+        """Doc."""
+        return f"{store}|{callable(writer)}"
+
+    node = make_tool_node([fn])
+    out = node(
+        {"messages": [_ai({"id": "c1", "name": "fn", "args": {}})]},
+        runtime=Runtime(store="STORE", stream_writer=lambda _data: None),
+    )
+    assert isinstance(out, dict)
+    assert out["messages"][0].content == "STORE|True"

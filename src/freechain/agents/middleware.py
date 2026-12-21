@@ -7,44 +7,47 @@ LangChain v1 **dual-track** execution model:
   ``before_model``, ``after_model``, ``after_agent``) run as explicit graph
   steps around the model / agent, participating in execution order, streaming
   and persistence;
-* **wrapper track** — :meth:`AgentMiddleware.wrap_model_call` (and
-  ``wrap_tool_call``) wrap a call without adding a graph node, nested by
-  registration order (first registered = outermost).
+* **wrapper track** — :meth:`AgentMiddleware.wrap_model_call` and
+  :meth:`AgentMiddleware.wrap_tool_call` wrap a call without adding a graph
+  node, nested by registration order (first registered = outermost).
+
+Additional capabilities (Q78):
+
+* ``state_schema`` class attribute — a TypedDict whose fields are merged into
+  the agent's state schema at ``create_agent`` time;
+* ``tools`` class attribute + :meth:`filter_tools` — inject / filter tools;
+* :meth:`dynamic_prompt` — contribute dynamic system prompt(s) per model call;
+* async hook variants (``a``-prefixed) for async agents (async tools or async
+  middleware); the defaults delegate to the synchronous hooks for node-track
+  hooks.  A middleware overriding sync ``wrap_model_call`` / ``wrap_tool_call``
+  must also override ``awrap_model_call`` / ``awrap_tool_call`` to be used in
+  an async agent (``create_agent`` raises a clear error otherwise).
 
 Ordering (Q79): ``before_*`` run in registration order, ``after_*`` in reverse
-registration order, ``wrap_*`` nest outside-in.  Middleware may read/write
-serializable State and return control via explicit values; ordinary exceptions
-propagate unless a middleware catches them.
+registration order, ``wrap_*`` nest outside-in.  :class:`Runtime` is
+freegraph's public runtime carrier (``context`` / ``store`` / ``stream_writer``
+/ ``execution_info`` / ``previous`` / ``heartbeat``) injected by the graph.
 
-Scope note for this M1 slice: argument / runtime injection (Q52) is deferred,
-so :class:`Runtime` is a minimal placeholder (``context`` is modelled but not
-yet wired from the graph).  ``wrap_tool_call`` is part of the contract but its
-tool-node wiring lands in a follow-up slice.
+Exception / control rules (Q79): ordinary exceptions raised by hooks or
+wrappers propagate by default; a middleware may catch them, call a handler
+multiple times (retry), or return without calling the handler (short-circuit /
+replace the model or tool result).  Returned state updates are merged in
+registration/onion order; ``before_*``/``after_*`` hooks return an update dict
+or ``None``.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from freegraph.contracts import Command
+from freegraph.contracts import Command, Runtime
 
-from freechain.messages import AIMessage, BaseMessage, ToolMessage
+from freechain.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
+from freechain.tools.base import Tool, ToolCallRequest
 
 __all__ = ["AgentMiddleware", "ModelRequest", "Runtime", "ToolCallRequest"]
-
-
-@dataclass
-class Runtime:
-    """Minimal runtime info handed to middleware hooks.
-
-    Q52 injection (``context`` / ``store`` / ``stream_writer`` / execution
-    info) is deferred; for now only ``context`` is modelled and it is not yet
-    populated from the graph.
-    """
-
-    context: Any = None
 
 
 @dataclass
@@ -56,15 +59,6 @@ class ModelRequest:
     runtime: Runtime = field(default_factory=Runtime)
 
 
-@dataclass
-class ToolCallRequest:
-    """The request a ``wrap_tool_call`` middleware intercepts."""
-
-    tool_call: dict[str, Any]
-    state: Mapping[str, Any]
-    runtime: Runtime = field(default_factory=Runtime)
-
-
 class AgentMiddleware:
     """Base class for agent middleware; subclass and override hooks.
 
@@ -72,6 +66,18 @@ class AgentMiddleware:
     ``None``; wrapper hooks delegate straight to the handler), so a subclass
     only implements what it needs.
     """
+
+    #: Optional TypedDict whose fields are merged into the agent state schema.
+    state_schema: type | None = None
+
+    #: Optional tools injected into the agent (merged with ``create_agent``'s).
+    tools: Sequence[Tool] = ()
+
+    # -- capabilities -------------------------------------------------------
+
+    def filter_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:
+        """Filter (or reorder) the agent's tool list; default keeps all."""
+        return list(tools)
 
     # -- node track ---------------------------------------------------------
 
@@ -89,6 +95,12 @@ class AgentMiddleware:
 
     def after_agent(self, state: Mapping[str, Any], runtime: Runtime) -> dict[str, Any] | None:
         """Run once after the agent loop; return a state update or ``None``."""
+        return None
+
+    def dynamic_prompt(
+        self, state: Mapping[str, Any], runtime: Runtime
+    ) -> str | SystemMessage | None:
+        """Contribute a dynamic system prompt for the next model call."""
         return None
 
     # -- wrapper track ------------------------------------------------------
@@ -111,9 +123,48 @@ class AgentMiddleware:
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], ToolMessage | Command[Any]],
     ) -> ToolMessage | Command[Any]:
-        """Wrap a tool call.
-
-        Part of the contract, but the tool-node wiring lands in a follow-up
-        M1 slice; until then this default simply forwards to ``handler``.
-        """
+        """Wrap a tool call (retry / short-circuit / modify args or result)."""
         return handler(request)
+
+    # -- async node track ---------------------------------------------------
+
+    async def abefore_agent(
+        self, state: Mapping[str, Any], runtime: Runtime
+    ) -> dict[str, Any] | None:
+        return self.before_agent(state, runtime)
+
+    async def abefore_model(
+        self, state: Mapping[str, Any], runtime: Runtime
+    ) -> dict[str, Any] | None:
+        return self.before_model(state, runtime)
+
+    async def aafter_model(
+        self, state: Mapping[str, Any], runtime: Runtime
+    ) -> dict[str, Any] | None:
+        return self.after_model(state, runtime)
+
+    async def aafter_agent(
+        self, state: Mapping[str, Any], runtime: Runtime
+    ) -> dict[str, Any] | None:
+        return self.after_agent(state, runtime)
+
+    async def adynamic_prompt(
+        self, state: Mapping[str, Any], runtime: Runtime
+    ) -> str | SystemMessage | None:
+        return self.dynamic_prompt(state, runtime)
+
+    # -- async wrapper track ------------------------------------------------
+
+    async def awrap_model_call(
+        self,
+        request: ModelRequest,
+        handler: Callable[[ModelRequest], Awaitable[AIMessage]],
+    ) -> AIMessage:
+        return await handler(request)
+
+    async def awrap_tool_call(
+        self,
+        request: ToolCallRequest,
+        handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command[Any]]],
+    ) -> ToolMessage | Command[Any]:
+        return await handler(request)
