@@ -1,9 +1,11 @@
 """Default agent state schema (AGENTS.md Q34).
 
 ``AgentState`` is the minimal default state for a freechain agent: a
-``messages`` list reduced by freegraph's :func:`add_messages`.  It is
-structurally compatible with freegraph's ``MessagesState`` and is what
-:func:`freechain.agents.create_agent` uses unless a ``state_schema`` is given.
+``messages`` list reduced by freegraph's :func:`add_messages`, plus the
+standard ``structured_response`` slot populated when ``create_agent`` is given
+``response_format`` (Q70/Q75).  It is structurally compatible with freegraph's
+``MessagesState`` and is what :func:`freechain.agents.create_agent` uses unless
+a ``state_schema`` is given.
 
 Note: this module deliberately does **not** use ``from __future__ import
 annotations``.  freegraph resolves the ``Annotated[..., add_messages]`` reducer
@@ -12,7 +14,7 @@ time, not a string forward reference), mirroring freegraph's own
 ``MessagesState``.
 """
 
-from typing import Annotated, TypedDict
+from typing import Annotated, Any, TypedDict
 
 from freechain.messages import Message, add_messages
 
@@ -22,10 +24,12 @@ __all__ = ["AgentState"]
 class AgentState(TypedDict):
     """Minimal default agent state.
 
-    Currently just ``messages``.  Further standard keys (e.g.
-    ``structured_response``, ``todo``) and middleware-declared fields will be
-    added as the corresponding features land; user ``state_schema`` overrides
-    and middleware ``state_schema`` extensions compose on top of this.
+    Keys:
+
+    * ``messages`` — the reduced conversation history (``add_messages``);
+    * ``structured_response`` — parsed structured output when the agent is
+      created with ``response_format=...`` (otherwise never set).
     """
 
     messages: Annotated[list[Message], add_messages]
+    structured_response: Any

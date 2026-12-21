@@ -21,6 +21,7 @@ factory builds async graph nodes; use ``ainvoke`` / ``astream`` for that agent.
 from __future__ import annotations
 
 import inspect
+import json
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any, TypedDict, get_type_hints
 
@@ -28,6 +29,14 @@ from freegraph.contracts import Checkpointer, CompiledGraph, Runtime, Store
 from freegraph.graph import END, START, StateGraph
 
 from freechain.chat_models import BaseChatModel
+from freechain.chat_models.errors import StructuredOutputError
+from freechain.chat_models.profile import StructuredOutputMethod, select_structured_output_method
+from freechain.chat_models.structured import (
+    build_schema_tool,
+    parse_structured_json_text,
+    resolve_schema,
+    validate_structured_data,
+)
 from freechain.messages import AIMessage, BaseMessage, SystemMessage
 from freechain.tools import Tool
 from freechain.tools.node import (
@@ -102,6 +111,89 @@ def _merge_state_schemas(base: type, middleware: Sequence[AgentMiddleware]) -> t
             fields[key] = annotation
     name = f"{getattr(base, '__name__', 'AgentState')}WithMiddleware"
     return TypedDict(name, fields)  # type: ignore[operator, no-any-return]
+
+
+def _ensure_state_field(schema: type, name: str) -> type:
+    """Add a standard state field (``Any``) when a custom schema lacks it."""
+    fields = _schema_annotations(schema)
+    if name in fields:
+        return schema
+    fields[name] = Any
+    suffix = name.title().replace("_", "")
+    merged_name = f"{getattr(schema, '__name__', 'AgentState')}With{suffix}"
+    return TypedDict(merged_name, fields)  # type: ignore[operator, no-any-return]
+
+
+class _ResponseFormatSupport:
+    """Agent-side structured-output handling for ``create_agent(response_format=...)``.
+
+    ``tool_calling``: the schema is exposed as an extra tool; when the model
+    calls it the node parses + validates the arguments, stores
+    ``structured_response`` and replaces the message with a plain final
+    ``AIMessage`` so the idle-boundary Goal review still runs.
+
+    Provider-native (``json_schema`` / ``json_object``): the ``response_format``
+    payload is sent on every model call; the final text reply (no tool calls)
+    is parsed and validated into ``structured_response``.
+    """
+
+    def __init__(self, schema: Any, method: StructuredOutputMethod) -> None:
+        self.resolved = resolve_schema(schema)
+        self.method = method
+        self.tool: Tool | None = None
+        self.response_format: dict[str, Any] | None = None
+        if method == "tool_calling":
+            self.tool = build_schema_tool(self.resolved)
+        elif method == "json_schema":
+            self.response_format = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": self.resolved.name,
+                    "schema": self.resolved.json_schema,
+                    "strict": True,
+                },
+            }
+        else:
+            self.response_format = {"type": "json_object"}
+
+    def node_update(self, response: AIMessage) -> dict[str, Any]:
+        if self.tool is not None:
+            name = self.tool.name
+            call = next((tc for tc in response.tool_calls if tc.get("name") == name), None)
+            if call is None:
+                if not response.tool_calls:
+                    raise StructuredOutputError(
+                        f"model did not call the structured output tool {name!r}",
+                        raw_output=response,
+                        schema=self.resolved.json_schema,
+                    )
+                return {"messages": [response]}
+            args = call.get("args")
+            if isinstance(args, str):
+                try:
+                    args = json.loads(args)
+                except json.JSONDecodeError as exc:
+                    raise StructuredOutputError(
+                        f"structured output tool arguments are not valid JSON: {exc}",
+                        raw_output=args,
+                        schema=self.resolved.json_schema,
+                        validation_error=exc,
+                    ) from exc
+            parsed = validate_structured_data(self.resolved, args)
+            final = AIMessage(
+                content=json.dumps(args, ensure_ascii=False, default=str),
+                id=response.id,
+                additional_kwargs=dict(response.additional_kwargs),
+                response_metadata={
+                    **response.response_metadata,
+                    "structured_output_tool": name,
+                },
+            )
+            return {"messages": [final], "structured_response": parsed}
+        if response.tool_calls:
+            return {"messages": [response]}
+        parsed = parse_structured_json_text(self.resolved, response.text)
+        return {"messages": [response], "structured_response": parsed}
 
 
 def _apply_lifecycle(
@@ -327,6 +419,7 @@ def create_agent(
     *,
     system_prompt: str | SystemMessage | None = None,
     middleware: Sequence[AgentMiddleware] = (),
+    response_format: Any | None = None,
     goal_reviewer: GoalReviewer | None = None,
     objective: str | None = None,
     max_rounds: int = 8,
@@ -349,6 +442,12 @@ def create_agent(
         tools: tools for the agent; ``None`` / empty yields a model-only agent.
         system_prompt: ``str`` or :class:`SystemMessage` prepended to model input.
         middleware: middleware instances (Q77-Q79).
+        response_format: structured-output schema (Pydantic ``BaseModel``
+            subclass, ``TypedDict`` or JSON-schema dict).  The strategy is
+            auto-selected from the model profile (provider-native
+            ``json_schema`` / ``json_object`` or ``tool_calling``); the parsed
+            value is stored under the ``structured_response`` state key (Q70 /
+            Q75).
         goal_reviewer: Goal plugin reviewer (Q71-Q73).  Defaults to a
             model-based :class:`~freechain.agents.goal.ModelGoalReviewer`
             driving ``model`` (one extra review call per idle boundary); pass
@@ -392,6 +491,20 @@ def create_agent(
             raise TypeError(
                 f"agent tools must be freechain Tool instances, got {type(tool).__name__}"
             )
+
+    format_support: _ResponseFormatSupport | None = None
+    if response_format is not None:
+        method = select_structured_output_method(model.model_profile, None)
+        format_support = _ResponseFormatSupport(response_format, method)
+        if format_support.tool is not None:
+            schema_tool_name = format_support.tool.name
+            if any(tool.name == schema_tool_name for tool in tool_list):
+                raise ValueError(
+                    f"response_format schema tool name {schema_tool_name!r} collides "
+                    "with an agent tool of the same name"
+                )
+            tool_list.append(format_support.tool)
+
     if tool_list:
         build_tools_by_name(tool_list)
 
@@ -409,6 +522,8 @@ def create_agent(
         state_schema if state_schema is not None else AgentState,
         middleware_list,
     )
+    if format_support is not None:
+        schema = _ensure_state_field(schema, "structured_response")
     builder = StateGraph(schema, context_schema)
 
     has_tools = bool(tool_list)
@@ -422,10 +537,14 @@ def create_agent(
     finish_target = AFTER_AGENT_NODE if has_middleware else END
     loop_target = BEFORE_MODEL_NODE if has_middleware else MODEL_NODE
 
+    model_call_kwargs: dict[str, Any] = {}
+    if format_support is not None and format_support.response_format is not None:
+        model_call_kwargs["response_format"] = format_support.response_format
+
     if async_mode:
 
         async def base_model_handler_async(request: ModelRequest) -> AIMessage:
-            return await active_model.ainvoke(request.messages)
+            return await active_model.ainvoke(request.messages, **model_call_kwargs)
 
         async_model_handler = _build_model_handler_async(middleware_list, base_model_handler_async)
 
@@ -442,13 +561,15 @@ def create_agent(
                 messages = [*prompts, *messages]
             request = ModelRequest(messages=messages, state=state, runtime=rt)
             response = await async_model_handler(request)
+            if format_support is not None:
+                return format_support.node_update(response)
             return {"messages": [response]}
 
         builder.add_node(MODEL_NODE, async_model_node)
     else:
 
         def base_model_handler(request: ModelRequest) -> AIMessage:
-            return active_model.invoke(request.messages)
+            return active_model.invoke(request.messages, **model_call_kwargs)
 
         model_handler = _build_model_handler(middleware_list, base_model_handler)
 
@@ -465,6 +586,8 @@ def create_agent(
                 messages = [*prompts, *messages]
             request = ModelRequest(messages=messages, state=state, runtime=rt)
             response = model_handler(request)
+            if format_support is not None:
+                return format_support.node_update(response)
             return {"messages": [response]}
 
         builder.add_node(MODEL_NODE, sync_model_node)

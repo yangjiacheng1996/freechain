@@ -44,6 +44,10 @@ __all__ = [
     "StructuredOutputError",
     "StructuredOutputModel",
     "StructuredOutputResult",
+    "build_schema_tool",
+    "parse_structured_json_text",
+    "resolve_schema",
+    "validate_structured_data",
 ]
 
 SchemaInput = Any
@@ -126,6 +130,61 @@ class StructuredOutputResult:
     message: AIMessage
 
 
+def validate_structured_data(resolved: _ResolvedSchema, data: Any) -> Any:
+    """Validate already-parsed data against the resolved schema (Q70)."""
+    try:
+        return resolved.validate(data)
+    except (ValidationError, ValueError, TypeError) as exc:
+        raise StructuredOutputError(
+            f"structured output failed schema validation: {exc}",
+            raw_output=data,
+            schema=resolved.json_schema,
+            validation_error=exc,
+        ) from exc
+
+
+def parse_structured_json_text(resolved: _ResolvedSchema, text: str) -> Any:
+    """Parse a model text reply as JSON and validate it against the schema."""
+    if not text.strip():
+        raise StructuredOutputError(
+            "model returned empty content for structured output",
+            raw_output=text,
+            schema=resolved.json_schema,
+        )
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise StructuredOutputError(
+            f"model output is not valid JSON: {exc}",
+            raw_output=text,
+            schema=resolved.json_schema,
+            validation_error=exc,
+        ) from exc
+    return validate_structured_data(resolved, data)
+
+
+def build_schema_tool(resolved: _ResolvedSchema) -> Tool:
+    """Build the single schema tool used by the ``tool_calling`` strategy."""
+    if resolved.pydantic_model is None:
+        raise ValueError(
+            "tool_calling structured output requires a Pydantic BaseModel or "
+            "TypedDict schema (a raw JSON-schema dict cannot be bound as a tool)"
+        )
+    description = (
+        resolved.pydantic_model.__doc__ or ""
+    ).strip() or "Return the final answer as a structured object matching this schema."
+
+    def _schema_placeholder(**kwargs: Any) -> str:
+        return json.dumps(kwargs, ensure_ascii=False)
+
+    return Tool(
+        _schema_placeholder,
+        name=resolved.name,
+        description=description,
+        args_schema=resolved.pydantic_model,
+    )
+
+
 class StructuredOutputModel:
     """Structured-output view over a chat model (returned by
     :meth:`BaseChatModel.with_structured_output`).
@@ -159,24 +218,7 @@ class StructuredOutputModel:
         self._schema_tool: Tool | None = None
         self._tool_model: BaseChatModel | None = None
         if self.method == "tool_calling":
-            if self._resolved.pydantic_model is None:
-                raise ValueError(
-                    "tool_calling structured output requires a Pydantic BaseModel or "
-                    "TypedDict schema (a raw JSON-schema dict cannot be bound as a tool)"
-                )
-            description = (
-                self._resolved.pydantic_model.__doc__ or ""
-            ).strip() or "Return the final answer as a structured object matching this schema."
-
-            def _schema_placeholder(**kwargs: Any) -> str:
-                return json.dumps(kwargs, ensure_ascii=False)
-
-            self._schema_tool = Tool(
-                _schema_placeholder,
-                name=self._resolved.name,
-                description=description,
-                args_schema=self._resolved.pydantic_model,
-            )
+            self._schema_tool = build_schema_tool(self._resolved)
             self._tool_model = bound.bind_tools([self._schema_tool])
 
     # -- public API ---------------------------------------------------------
@@ -294,22 +336,7 @@ class StructuredOutputModel:
     # -- parsing / validation ----------------------------------------------
 
     def _parse_text(self, text: str) -> Any:
-        if not text.strip():
-            raise StructuredOutputError(
-                "model returned empty content for structured output",
-                raw_output=text,
-                schema=self._resolved.json_schema,
-            )
-        try:
-            data = json.loads(text)
-        except json.JSONDecodeError as exc:
-            raise StructuredOutputError(
-                f"model output is not valid JSON: {exc}",
-                raw_output=text,
-                schema=self._resolved.json_schema,
-                validation_error=exc,
-            ) from exc
-        return self._validate(data)
+        return parse_structured_json_text(self._resolved, text)
 
     def _parse_tool_call(self, message: AIMessage) -> Any:
         assert self._schema_tool is not None
@@ -335,12 +362,4 @@ class StructuredOutputModel:
         )
 
     def _validate(self, data: Any) -> Any:
-        try:
-            return self._resolved.validate(data)
-        except (ValidationError, ValueError, TypeError) as exc:
-            raise StructuredOutputError(
-                f"structured output failed schema validation: {exc}",
-                raw_output=data,
-                schema=self._resolved.json_schema,
-                validation_error=exc,
-            ) from exc
+        return validate_structured_data(self._resolved, data)
