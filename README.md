@@ -8,21 +8,30 @@ LangChain-style agent development — no LangSmith account, no license keys, no
 LangChain dependency — built as the Framework layer on top of the freegraph
 graph runtime.
 
-## 状态（2026-12-21 · M1 完成）
+## 状态（2026-12-22 · M1 完成；M2 主体已落地）
 
-框架层最小闭环已落地并通过离线验收（`examples/quickstart.py` 可直接运行）：
+**M1（框架层最小闭环，已完成）**：现代消息体系 / 工具系统 / `BaseChatModel` 最小契约与
+离线 `FakeChatModel` / `create_agent`（ReAct 树干 + 强制 Goal 评审 + Middleware 双轨）/
+SQLite checkpoint 持久化；离线示例见 `examples/quickstart.py`。
 
-- **messages**：现代核心消息集（Pydantic v2）、`content` / `content_blocks` 双视图、
-  复用 freegraph 的 `add_messages` / `MessagesState` / `RemoveMessage` 单一归约器、
-  序列化转换与实用工具（trim / filter / merge / 流式聚合）；
-- **tools**：`@tool` 装饰器 + 轻量 `Tool` 契约、Pydantic 参数 schema、显式注入
-  （`ToolRuntime` / `Injected*`）、单工具协议节点、错误结构化回填与严格模式；
-- **chat_models**：provider 无关的 `BaseChatModel` 最小契约
-  （`invoke` / `ainvoke` / `stream` / `astream` / `bind_tools`）与离线 `FakeChatModel` 夹具；
-- **agents**：`create_agent`（ReAct 树干 + **强制 Goal 评审**（缺省模型评审）+
-  Middleware 双轨 + freegraph 图映射 + HITL 基础 interrupt/恢复）；
-- **persistence**：消息 `TypeCodec` 显式登记 + freegraph `SqliteSaver` /
-  `AsyncSqliteSaver`（checkpoint / 跨轮记忆 / time-travel 已回归）。
+**M2（provider 层与结构化输出，主体已落地）**：
+
+- `ModelProfile` 能力声明（provider / model / context_window / tools·streaming·vision·reasoning /
+  `structured_output_methods`）+ 统一模型错误族（认证 / 限流 / 超时 / 上下文超限 / 内容拒绝 /
+  工具调用 / 服务端 / 未知 / 结构化输出，保留 status / body / raw_response / `__cause__`）；
+- 零 SDK 通用 **OpenAI-compatible HTTP 适配器** `OpenAIChatModel`（`httpx` + `anyio`，
+  invoke / ainvoke / SSE stream / astream、tool_calls 解析、`response_format` 透传、原始响应保留）；
+- `init_chat_model`（`provider:model` / `model_provider=`）+ 显式注册表 `register_chat_model` +
+  内置小型预设（`openai` / `deepseek` / `minimax` 的默认 base_url 与已知结构化策略）；
+- 结构化输出 `with_structured_output`（provider 原生 `json_schema` / `json_object` 与
+  `tool_calling` 双策略、`StructuredOutputError`、重试与 `retry_hook`）+
+  `create_agent(response_format=...)`（`structured_response` 状态键）。
+- 仍未做（DEFERRED）：`configurable_fields` 运行期可配、流式结构化输出、适配器 conformance 模板、
+  真实厂商 live 冒烟。
+
+**历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
+placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，
+当前主分支能力以上文为准。
 
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
 placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，
@@ -78,10 +87,11 @@ freechain 是 **freegraph** 的姊妹项目：
 ## 路线图
 
 - **M1 ✅**：最小 ReAct 树干纵向切片（上文能力 + 测试 / CI 门禁）；
-- **M2**：provider 适配器（零 SDK 通用 OpenAI-compatible HTTP + 按需薄原生适配器）、
-  `init_chat_model`、structured output（`response_format` / 双策略）、完整能力声明；
+- **M2 ✅（主体）**：`ModelProfile`、统一模型错误族、零 SDK 通用 OpenAI-compatible HTTP 适配器、
+  `init_chat_model` + 显式注册表 / 预设、结构化输出双策略 + `create_agent(response_format=...)`；
+  DEFERRED：`configurable_fields` 运行期可配、流式结构化输出、适配器 conformance 模板、真实厂商 live 冒烟；
 - **M3**：完整 HITL 中间件、Subagent / FileSearch / ToolSearch、MCP / Skills 适配器；
-- 差分测试随 M1 基线（`COMPAT.md` §7）持续扩展。
+- 差分测试随基线（`COMPAT.md` §7）持续扩展。
 
 ## 许可证
 

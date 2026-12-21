@@ -53,16 +53,18 @@
 | `BaseChatModel`（ABC） | `BaseChatModel` | DIFF（最小化） | 仅 `invoke` / `ainvoke` / `stream` / `astream` / `bind_tools` + `_generate` 钩子；不复刻回调 / 缓存 / 序列化 / Runnable 体系。 |
 | `invoke` / `ainvoke` / `stream` / `astream` | 同名 | SAME | 方法名对齐；返回 `AIMessage` / `AIMessageChunk`。 |
 | `bind_tools` | `bind_tools` | DIFF（freechain 更通用） | 方法名对齐；freechain `BaseChatModel.bind_tools` 提供**通用默认包装**（返回 `BoundChatModel`，经 `tools` 关键字转发 OpenAI 风格 schema）。DIFF 点：LC 泛型 fake 模型未实现 `bind_tools`（锚点版本实测 `NotImplementedError`，基类要求适配器自行实现）；差分钉住：`test_bind_tools_default_diff_registered`。 |
-| `with_structured_output` | `with_structured_output` | DEFERRED | 归 M2（provider 适配器 + 双策略）。 |
-| 能力声明（`model_name` / `capabilities`） | model profile | DIFF（最小） | 完整 Q70 profile 归 M2。 |
-| `FakeChatModel` | LangChain `GenericFakeChatModel` 等 | DIFF（自研夹具） | 回放响应序列 / 块序列，记录调用；Q95 离线夹具。 |
-| `init_chat_model` | `init_chat_model` | DEFERRED | 归 M2（显式 provider 注册表 + OpenAI-compatible 适配器）。 |
+| `with_structured_output` | `with_structured_output` | SAME（核心）/ DIFF（命名局部） | 返回 `StructuredOutputModel`（`invoke` / `ainvoke` + `invoke_result`）；双策略：provider 原生 `json_schema` / `json_object` 与 `tool_calling`（按 `ModelProfile` 自动选择或显式指定）。schema 输入 Pydantic `BaseModel` / `TypedDict` / JSON-schema dict（原 dict 仅对象校验）；失败抛 `StructuredOutputError`（含 `raw_output` / `schema` / `validation_error`）；`max_retries` + `retry_hook(error, attempt)`。DIFF 点：LC 策略名用 `function_calling` / `json_mode`，freechain 用 `tool_calling` / `json_object`；流式结构化输出未支持（DEFERRED）。 |
+| 能力声明（`model_name` / `capabilities`） | model profile | DIFF（自研最小） | `ModelProfile` 结构化声明（`provider` / `model_name` / `context_window` / `max_output_tokens` / `supports_tools` / `supports_streaming` / `supports_vision` / `supports_reasoning` / `structured_output_methods`）+ M1 `capabilities` 标签集（可互推）；`model_profile` 属性：无显式 profile 时由标签派生，用户可实例覆盖。 |
+| 统一模型错误族（Q69） | 无统一错误族（各 provider 自定） | DIFF（自研） | `ModelError` 基类 + `ModelAuthenticationError` / `ModelRateLimitError` / `ModelTimeoutError` / `ModelConnectionError` / `ModelContextLengthError` / `ModelContentRefusalError` / `ModelToolCallError` / `ModelServerError` / `ModelUnknownError` / `StructuredOutputError`；保留 `provider` / `model` / `status_code` / `body` / `raw_response` 与 `__cause__`。 |
+| `OpenAIChatModel`（零 SDK 通用 OpenAI-compatible HTTP 适配器） | `ChatOpenAI`（langchain-openai 独立包，基于 openai SDK） | DIFF（自研零 SDK） | 基于 `httpx` + `anyio` 的 `/chat/completions`；`invoke` / `ainvoke` / `stream`(SSE) / `astream`；`tool_calls` 解析（非法参数 → `invalid_tool_calls`）；`response_format` 透传；`response_metadata["raw"]` 原始响应；错误映射到统一错误族；凭据 / 端点 / headers 显式传参、不读环境变量；构造期不出网。 |
+| `FakeChatModel` | LangChain `GenericFakeChatModel` 等 | DIFF（自研夹具） | 回放响应序列 / 块序列 / 评审通道，记录调用；Q95 离线夹具。 |
+| `init_chat_model` | `init_chat_model` | SAME（核心）/ DIFF（解析细节） | `provider:model` 解析 + `model_provider=`；显式注册表 `register_chat_model` / `unregister_chat_model` / `list_providers` + 内置小型预设表 `PROVIDER_PRESETS`（`openai` / `deepseek` / `minimax`，仅默认 base_url + 已知结构化策略，无厂商 SDK）；未知 / 缺省 provider 明确 `ValueError`（列出已知 provider，不自动安装、不隐式联网）；凭据显式传参。差异：freechain 要求显式 provider（不做「按模型名猜测 provider」推断）；`configurable_fields` 接受但未实现（`NotImplementedError`，DEFERRED）。 |
 
 ## 4. Agent / Middleware / Goal（freechain.agents ↔ langchain.agents / langchain.middleware）
 
 | freechain | LangChain v1 | 状态 | 说明 / 理由 |
 |---|---|---|---|
-| `create_agent` | `create_agent` | SAME（核心参数） | 返回 freegraph 编译图；核心参数对齐 LangChain v1（model/tools/system_prompt/middleware/state_schema/context_schema/checkpointer/store/interrupt_*/debug/name/cache/transformers）。`response_format` DEFERRED。 |
+| `create_agent` | `create_agent` | SAME（核心参数） | 返回 freegraph 编译图；核心参数对齐 LangChain v1（model/tools/system_prompt/middleware/state_schema/context_schema/checkpointer/store/interrupt_*/debug/name/cache/transformers）。`response_format` 已实现（M2：按 model profile 自动选策略；`structured_response` 状态键；自定义 `state_schema` 自动补该键）。 |
 | 默认拓扑 | LangGraph ReAct 拓扑 | SAME | `START → model → (tool_calls?) → tools → model → … → END`。 |
 | `AgentMiddleware` 双轨 | `AgentMiddleware` | SAME（核心） | 节点轨 `before_agent` / `before_model` / `after_model` / `after_agent` + 包装轨 `wrap_model_call` / `wrap_tool_call`；`before_*` 正序、`after_*` 逆序、`wrap_*` 外到内。 |
 | `state_schema` / `tools` / `filter_tools` / `dynamic_prompt` | 对应能力 | SAME（等价） | middleware 可声明状态字段、注入/过滤工具、动态系统提示。 |
@@ -84,7 +86,8 @@
 - 其他智能体类型模板、Multi-Agent 编排模板（§1.4）。
 - LangChain `BaseTool` / `Runnable` / `ToolKit` 类层次兼容（§2.3）。
 - Prompt 模板类族、Chain API、LCEL、Memory 类、Output Parsers（§2.3）。
-- provider 矩阵、`init_chat_model`、structured output、完整 capability profile（M2）。
+- 厂商 SDK 适配器（一律外置）、OpenAI 兼容之外的 provider 矩阵扩展（按需由外部注册）、
+  `init_chat_model(configurable_fields=...)` 运行期可配（DEFERRED）、流式结构化输出（DEFERRED）；
 - 完整 HITL 中间件、Subagent、FileSearch/ToolSearch、MCP/Skills 适配器（M3）。
 
 ## 7. 差分测试基线（Q92）
@@ -122,6 +125,11 @@
 | `bind_tools` 通用默认 vs LC 适配器自实现 | `…::test_bind_tools_default_diff_registered` | DIFF |
 
 合计 20 场景：SAME 15 / DIFF 5 / STRICTER 0。
+
+**M2 覆盖说明**：M2 新增的 `ModelProfile` / 统一错误族 / `OpenAIChatModel` / `init_chat_model` /
+`response_format` 暂未增差分场景——LC 侧对应实现依赖 `langchain-openai` 等独立适配器包，且
+`OpenAIChatModel` 是自研零 SDK 协议实现（与 LC 的 SDK 适配器无同一契约面可比）；作为已知缺口登记，
+按需在后续里程碑补充（锚点行为已由离线契约测试钉住）。
 
 **再核实规则（Q92）**：
 1. `uv.lock` 升级 langchain / langgraph（或 `differential` 组变更）后必须重跑 `tests/differential`；
