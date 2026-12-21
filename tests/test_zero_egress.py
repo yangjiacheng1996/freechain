@@ -28,7 +28,7 @@ from typing import Any
 import pytest
 
 from freechain.agents import create_agent
-from freechain.chat_models import FakeChatModel
+from freechain.chat_models import FakeChatModel, OpenAIChatModel
 from freechain.messages import AIMessage, HumanMessage, message_from_dict, message_to_dict
 from freechain.tools import tool
 
@@ -141,6 +141,14 @@ def test_non_call_phases_open_no_sockets(socket_monitor: list[tuple[str, list[st
     restored = message_from_dict(message_to_dict(HumanMessage("hi")))
     assert isinstance(restored, HumanMessage)
     assert restored.content == "hi"
+
+    # adapter construction must not perform any I/O either (Q68)
+    adapter = OpenAIChatModel(
+        "offline-build-check",
+        api_key="sk-not-used",
+        base_url="https://api.example.invalid/v1",
+    )
+    assert adapter.model_name == "offline-build-check"
 
     # agent compilation + full offline run
     model = FakeChatModel([AIMessage(content="offline ok")])

@@ -28,6 +28,7 @@ from .errors import (
     StructuredOutputError,
 )
 from .fake import FakeChatModel
+from .openai_compatible import DEFAULT_BASE_URL, OpenAIChatModel
 from .profile import ModelProfile, StructuredOutputMethod
 from .structured import StructuredOutputModel, StructuredOutputResult
 
@@ -36,6 +37,9 @@ __all__ = [
     "BaseChatModel",
     "BoundChatModel",
     "FakeChatModel",
+    # OpenAI-compatible HTTP adapter (zero SDK, Q63)
+    "DEFAULT_BASE_URL",
+    "OpenAIChatModel",
     # capability profile (Q70)
     "ModelProfile",
     "StructuredOutputMethod",

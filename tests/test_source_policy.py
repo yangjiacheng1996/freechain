@@ -31,8 +31,8 @@ from typing import Any
 _SRC = Path(__file__).resolve().parents[1] / "src"
 
 #: ``httpx`` may only be imported by these src-relative module paths (posix,
-#: no ``.py`` suffix).  Empty until the M2 OpenAI-compatible adapter lands.
-_HTTPX_ALLOWED_MODULES: frozenset[str] = frozenset()
+#: no ``.py`` suffix): the zero-SDK OpenAI-compatible HTTP adapter (Q63).
+_HTTPX_ALLOWED_MODULES: frozenset[str] = frozenset({"freechain/chat_models/openai_compatible"})
 
 #: Networking facilities banned outright in ``src/``.
 _BANNED_NETWORK_ROOTS = frozenset({"socket", "urllib", "requests", "http"})

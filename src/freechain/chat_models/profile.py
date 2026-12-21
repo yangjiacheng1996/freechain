@@ -22,6 +22,7 @@ from typing import Literal
 __all__ = [
     "ModelProfile",
     "StructuredOutputMethod",
+    "capabilities_from_profile",
     "profile_from_capabilities",
     "select_structured_output_method",
 ]
@@ -80,6 +81,22 @@ def profile_from_capabilities(model_name: str, capabilities: frozenset[str]) -> 
         supports_reasoning="reasoning" in capabilities,
         structured_output_methods=tuple(methods),
     )
+
+
+def capabilities_from_profile(profile: ModelProfile) -> frozenset[str]:
+    """Render a :class:`ModelProfile` into the M1 capability-tag frozenset."""
+    tags: set[str] = set()
+    if profile.supports_tools:
+        tags.add("tools")
+    if profile.supports_streaming:
+        tags.add("streaming")
+    if profile.supports_vision:
+        tags.add("vision")
+    if profile.supports_reasoning:
+        tags.add("reasoning")
+    for method in profile.structured_output_methods:
+        tags.add(f"structured_output:{method}")
+    return frozenset(tags)
 
 
 def select_structured_output_method(
