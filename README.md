@@ -24,10 +24,14 @@ SQLite checkpoint 持久化；离线示例见 `examples/quickstart.py`。
 - `init_chat_model`（`provider:model` / `model_provider=`）+ 显式注册表 `register_chat_model` +
   内置小型预设（`openai` / `deepseek` / `minimax` 的默认 base_url 与已知结构化策略）；
 - 结构化输出 `with_structured_output`（provider 原生 `json_schema` / `json_object` 与
-  `tool_calling` 双策略、`StructuredOutputError`、重试与 `retry_hook`）+
-  `create_agent(response_format=...)`（`structured_response` 状态键）。
-- 仍未做（DEFERRED）：`configurable_fields` 运行期可配、流式结构化输出、适配器 conformance 模板、
-  真实厂商 live 冒烟。
+  `tool_calling` 双策略、流式 `stream`/`astream`、`StructuredOutputError`、重试与 `retry_hook`）+
+  `create_agent(response_format=...)`（`structured_response` 状态键）；
+- `configurable_fields` 运行期可配（`ConfigurableChatModel`）、适配器契约与 conformance 套件
+  （`CONTRACT_VERSION` / `AdapterDeclaration` / `check_model_conformance`）、
+  deepseek / minimax 真实端点 live 冒烟（`tests/live/`，环境变量 opt-in，默认 CI skip）。
+
+**M2 仍未覆盖（待讨论的 B 类）**：原生协议薄适配器（Anthropic / Gemini 等）、多模态消息
+↔ OpenAI parts 翻译、`batch`/`abatch` 等（详见周报）。
 
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
 placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，
@@ -87,9 +91,10 @@ freechain 是 **freegraph** 的姊妹项目：
 ## 路线图
 
 - **M1 ✅**：最小 ReAct 树干纵向切片（上文能力 + 测试 / CI 门禁）；
-- **M2 ✅（主体）**：`ModelProfile`、统一模型错误族、零 SDK 通用 OpenAI-compatible HTTP 适配器、
-  `init_chat_model` + 显式注册表 / 预设、结构化输出双策略 + `create_agent(response_format=...)`；
-  DEFERRED：`configurable_fields` 运行期可配、流式结构化输出、适配器 conformance 模板、真实厂商 live 冒烟；
+- **M2 ✅**：`ModelProfile`、统一模型错误族、零 SDK 通用 OpenAI-compatible HTTP 适配器、
+  `init_chat_model`（含 `configurable_fields` 运行期可配）+ 显式注册表 / 预设、结构化输出双策略
+  （含流式 `stream`/`astream`）+ `create_agent(response_format=...)`、适配器契约与 conformance 套件、
+  真实厂商 live 冒烟（`tests/live/`；deepseek / minimax 实测通过，环境变量 opt-in）；
 - **M3**：完整 HITL 中间件、Subagent / FileSearch / ToolSearch、MCP / Skills 适配器；
 - 差分测试随基线（`COMPAT.md` §7）持续扩展。
 
