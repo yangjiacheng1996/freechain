@@ -131,7 +131,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "anyio", specifier = ">=4,<5" },
-    { name = "freegraph", specifier = ">=0.0.6,<0.1" },
+    { name = "freegraph", specifier = ">=0.0.7,<0.1" },
     { name = "httpx", specifier = ">=0.27,<1" },
     { name = "pydantic", specifier = ">=2,<3" },
 ]
@@ -145,11 +145,11 @@ dev = [
 
 [[package]]
 name = "freegraph"
-version = "0.0.6"
+version = "0.0.7"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ee/b9/fb0740bbc3e0846987c5f2db76c038c3ab3dafdeeaf556a936c9f8bb2fd9/freegraph-0.0.6.tar.gz", hash = "sha256:28ac3cb764574b02e81cd2991f188fe953b0f9f991a90d7baad67053b42a33e2", size = 1250565, upload-time = "2026-12-21T02:10:18.277Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d3/9a/f46765f1f0e6ad1ef4bd4ef8f9be3074ed772de16fe4d4061865a419715c/freegraph-0.0.7.tar.gz", hash = "sha256:49ed6a6aa8f9eddd9871d4bc215cc84cddb94952eb098f6c2639ed51c6761a78", size = 1251239, upload-time = "2026-12-21T09:44:41.741Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a5/d4/1e8a0dd3b99dcdf54f8628fdcf8468b77028c2dbafe35705567b1d286495/freegraph-0.0.6-py3-none-any.whl", hash = "sha256:ae718fc0b7c42a1d2d2e8f0271ff2bbb885daed09c382203e4765962ceac0dec", size = 1328890, upload-time = "2026-12-21T02:10:16.976Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/48/073a69ba3be5cf7483e865b7a0a642ddef399a606c8abb274ef09607102c/freegraph-0.0.7-py3-none-any.whl", hash = "sha256:92b435d8074db24a9eff167ae1d08e562310b6b5fd75aa3965f04e238b87db00", size = 1329491, upload-time = "2026-12-21T09:44:40.517Z" },
 ]
 
 [[package]]

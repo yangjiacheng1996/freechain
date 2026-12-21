@@ -187,3 +187,25 @@ def test_importing_chat_models_does_not_load_forbidden_modules() -> None:
         text=True,
     )
     assert result.stdout.strip() == "", result.stdout
+
+
+# ---------------------------------------------------------------------------
+# P2 hardening: multi-chunk streaming via FakeChatModel
+# ---------------------------------------------------------------------------
+
+
+def test_fake_chat_model_streams_multiple_chunks() -> None:
+    chunks = [AIMessageChunk(content="a"), AIMessageChunk(content="b")]
+    model = FakeChatModel([chunks])
+    out = list(model.stream([HumanMessage("go")]))
+    assert [chunk.content for chunk in out] == ["a", "b"]
+    assert model.calls[0]["stream"] is True
+
+
+def test_fake_chat_model_invoke_aggregates_chunk_sequence() -> None:
+    chunks = [AIMessageChunk(content="a"), AIMessageChunk(content="b")]
+    model = FakeChatModel([chunks])
+    msg = model.invoke([HumanMessage("go")])
+    assert isinstance(msg, AIMessage)
+    assert msg.content == "ab"
+    assert model.calls[0]["stream"] is False

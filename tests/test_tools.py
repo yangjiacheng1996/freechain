@@ -638,3 +638,46 @@ def test_tool_node_passes_store_and_stream_writer() -> None:
     )
     assert isinstance(out, dict)
     assert out["messages"][0].content == "STORE|True"
+
+
+# ---------------------------------------------------------------------------
+# P2 hardening: argument validation preserves Python objects
+# ---------------------------------------------------------------------------
+
+
+class _NestedModel(BaseModel):
+    x: int
+
+
+def test_tool_invoke_preserves_nested_pydantic_argument() -> None:
+    @tool
+    def fn(payload: _NestedModel) -> type:
+        """Doc."""
+        return type(payload)
+
+    assert fn.invoke({"payload": {"x": 3}}) is _NestedModel
+
+
+def test_tool_invoke_preserves_nested_pydantic_value() -> None:
+    seen: dict[str, Any] = {}
+
+    @tool
+    def fn(payload: _NestedModel) -> str:
+        """Doc."""
+        seen["payload"] = payload
+        return "ok"
+
+    fn.invoke({"payload": _NestedModel(x=3)})
+    assert isinstance(seen["payload"], _NestedModel)
+    assert seen["payload"].x == 3
+
+
+def test_build_args_schema_unresolvable_annotation_falls_back_to_any() -> None:
+    class LocalOnlyType:
+        """Defined in a local scope so ``get_type_hints`` cannot resolve it."""
+
+    def fn(value: LocalOnlyType) -> None:
+        """Doc."""
+
+    schema = build_args_schema("FallbackModel", fn)
+    assert "value" in schema.model_json_schema().get("properties", {})

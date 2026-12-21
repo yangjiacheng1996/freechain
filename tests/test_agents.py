@@ -374,3 +374,33 @@ def test_agent_injects_context_and_tool_runtime() -> None:
     assert payload["ctx"] == {"user": "alice"}
     assert payload["rt_ctx"] == {"user": "alice"}
     assert payload["nmsg"] == 2
+
+
+# ---------------------------------------------------------------------------
+# P2 hardening: async execution path (ainvoke / astream)
+# ---------------------------------------------------------------------------
+
+
+def test_async_agent_astream_emits_events() -> None:
+    @tool
+    async def double(x: int) -> int:
+        """Double."""
+        return x * 2
+
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "double", "args": {"x": 5}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    agent = create_agent(model, [double])
+
+    async def run() -> list[Any]:
+        return [event async for event in agent.astream({"messages": [HumanMessage("go")]})]
+
+    events = anyio.run(run)
+    assert events
+    assert any(isinstance(e, dict) for e in events)

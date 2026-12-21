@@ -8,15 +8,17 @@ are tracked in the weekly report and will be recorded in ``COMPAT.md``.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any, Literal, TypeAlias
 
 from freegraph.contracts import RemoveMessage
 
-from .base import BaseMessage, ToolMessage, ToolMessageChunk
+from .base import AIMessage, AIMessageChunk, BaseMessage, ToolMessage, ToolMessageChunk
 from .convert import MessageLike, convert_to_messages
 
 __all__ = [
+    "aggregate_message_chunks",
     "filter_messages",
     "merge_message_runs",
     "trim_messages",
@@ -133,6 +135,85 @@ def _merge_content(
     return [*left, *right]
 
 
+def _merge_usage(
+    left: dict[str, Any] | None,
+    right: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    if left is None:
+        return right
+    if right is None:
+        return left
+    merged = dict(left)
+    for key, value in right.items():
+        current = merged.get(key)
+        if (
+            isinstance(value, (int, float))
+            and isinstance(current, (int, float))
+            and not isinstance(value, bool)
+            and not isinstance(current, bool)
+        ):
+            merged[key] = current + value
+        else:
+            merged[key] = value
+    return merged
+
+
+def _merge_message_pair(
+    previous: BaseMessage,
+    current: BaseMessage,
+    *,
+    chunk_separator: str,
+) -> BaseMessage:
+    """Merge two same-class messages, preserving every field (incl. extras)."""
+    data: dict[str, Any] = previous.model_dump(exclude={"type"})
+    data["content"] = _merge_content(
+        previous.content,
+        current.content,
+        chunk_separator=chunk_separator,
+    )
+    data["additional_kwargs"] = {
+        **previous.additional_kwargs,
+        **current.additional_kwargs,
+    }
+    data["response_metadata"] = {
+        **previous.response_metadata,
+        **current.response_metadata,
+    }
+    if isinstance(previous, AIMessage) and isinstance(current, AIMessage):
+        data["tool_calls"] = [*previous.tool_calls, *current.tool_calls]
+        data["invalid_tool_calls"] = [
+            *previous.invalid_tool_calls,
+            *current.invalid_tool_calls,
+        ]
+        data["usage_metadata"] = _merge_usage(
+            previous.usage_metadata,
+            current.usage_metadata,
+        )
+    if isinstance(previous, AIMessageChunk) and isinstance(current, AIMessageChunk):
+        data["tool_call_chunks"] = [
+            *previous.tool_call_chunks,
+            *current.tool_call_chunks,
+        ]
+    # Preserve extra fields (``extra="allow"``) from both sides; on conflict the
+    # later message wins (mirrors additional_kwargs / response_metadata).
+    handled = {
+        "content",
+        "id",
+        "name",
+        "additional_kwargs",
+        "response_metadata",
+        "tool_calls",
+        "invalid_tool_calls",
+        "usage_metadata",
+        "tool_call_chunks",
+        "type",
+    }
+    for key, value in current.model_dump(exclude={"type"}).items():
+        if key not in handled and value is not None:
+            data[key] = value
+    return type(current)(**data)
+
+
 def merge_message_runs(
     messages: Iterable[MessageLike | Any],
     *,
@@ -141,7 +222,10 @@ def merge_message_runs(
     """Merge consecutive messages of the same type.
 
     ``ToolMessage`` and ``ToolMessageChunk`` are never merged because each is
-    associated with a distinct tool call id.
+    associated with a distinct tool call id.  Merging preserves every field of
+    the merged messages (including ``tool_calls`` / ``invalid_tool_calls`` /
+    ``usage_metadata`` / ``tool_call_chunks`` and any extra fields), matching
+    LangChain's field-preserving behaviour rather than dropping them.
     """
     converted = convert_to_messages(messages)
     result: list[Message] = []
@@ -159,18 +243,11 @@ def merge_message_runs(
                 and _message_type(previous) == _message_type(message)
                 and type(previous) is type(message)
             ):
-                merged = type(message)(
-                    content=_merge_content(
-                        previous.content,
-                        message.content,
-                        chunk_separator=chunk_separator,
-                    ),
-                    id=previous.id,
-                    name=previous.name,
-                    additional_kwargs=dict(previous.additional_kwargs),
-                    response_metadata=dict(previous.response_metadata),
+                result[-1] = _merge_message_pair(
+                    previous,
+                    message,
+                    chunk_separator=chunk_separator,
                 )
-                result[-1] = merged
                 continue
         result.append(message)
     return result
@@ -230,3 +307,120 @@ def trim_messages(
     if strategy == "last":
         selected.reverse()
     return [system, *selected] if system is not None else selected
+
+
+def _aggregate_tool_call_chunks(
+    chunks: Sequence[AIMessageChunk],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Group streamed ``tool_call_chunks`` by index/id and parse their args.
+
+    Chunk ``args`` fragments are concatenated per group, then parsed as JSON;
+    a group whose accumulated args are not a JSON object becomes an
+    ``invalid_tool_call`` (raw args preserved) instead of being dropped.
+    """
+    groups: dict[Any, dict[str, Any]] = {}
+    order: list[Any] = []
+    for chunk in chunks:
+        for tool_call_chunk in chunk.tool_call_chunks:
+            key = tool_call_chunk.get("index")
+            if key is None:
+                key = tool_call_chunk.get("id")
+            if key is None:
+                key = f"__anon_{len(order)}"
+            if key not in groups:
+                groups[key] = {
+                    "type": "tool_call",
+                    "id": tool_call_chunk.get("id"),
+                    "name": tool_call_chunk.get("name"),
+                    "args": "",
+                }
+                order.append(key)
+            group = groups[key]
+            if tool_call_chunk.get("id"):
+                group["id"] = tool_call_chunk["id"]
+            if tool_call_chunk.get("name"):
+                group["name"] = tool_call_chunk["name"]
+            args = tool_call_chunk.get("args") or ""
+            if isinstance(args, str):
+                group["args"] += args
+            elif args is not None:
+                group["args"] = args
+
+    tool_calls: list[dict[str, Any]] = []
+    invalid_tool_calls: list[dict[str, Any]] = []
+    for key in order:
+        group = groups[key]
+        raw_args = group["args"]
+        parsed: Any = None
+        if isinstance(raw_args, str):
+            if raw_args.strip():
+                try:
+                    parsed = json.loads(raw_args)
+                except json.JSONDecodeError:
+                    parsed = None
+            else:
+                parsed = {}
+        elif isinstance(raw_args, dict):
+            parsed = raw_args
+        if isinstance(parsed, dict):
+            tool_calls.append(
+                {
+                    "type": "tool_call",
+                    "id": group["id"],
+                    "name": group["name"] or "",
+                    "args": parsed,
+                }
+            )
+        else:
+            invalid_tool_calls.append(
+                {
+                    "type": "invalid_tool_call",
+                    "id": group["id"],
+                    "name": group["name"],
+                    "args": raw_args if isinstance(raw_args, str) else str(raw_args),
+                    "error": "tool call arguments are not a JSON object",
+                }
+            )
+    return tool_calls, invalid_tool_calls
+
+
+def aggregate_message_chunks(chunks: Iterable[AIMessageChunk]) -> AIMessage:
+    """Aggregate streamed :class:`AIMessageChunk` fragments into one message.
+
+    Content fragments are concatenated (no separator), metadata dictionaries
+    are merged (later chunks win), usage metadata is summed numerically, and
+    ``tool_call_chunks`` are grouped by index/id with their argument fragments
+    concatenated and parsed into complete ``tool_calls`` (or
+    ``invalid_tool_calls``).  This is the Q56 ``tool_call_chunks`` →
+    ``tool_calls`` aggregation used before tool execution.
+    """
+    chunk_list = list(chunks)
+    if not chunk_list:
+        return AIMessage()
+
+    content: str | list[str | dict[str, Any]] = chunk_list[0].content
+    for chunk in chunk_list[1:]:
+        content = _merge_content(content, chunk.content, chunk_separator="")
+
+    additional_kwargs: dict[str, Any] = {}
+    response_metadata: dict[str, Any] = {}
+    usage_metadata: dict[str, Any] | None = None
+    for chunk in chunk_list:
+        additional_kwargs.update(chunk.additional_kwargs)
+        response_metadata.update(chunk.response_metadata)
+        usage_metadata = _merge_usage(usage_metadata, chunk.usage_metadata)
+
+    message_id = next((chunk.id for chunk in chunk_list if chunk.id), None)
+    name = next((chunk.name for chunk in chunk_list if chunk.name), None)
+    tool_calls, invalid_tool_calls = _aggregate_tool_call_chunks(chunk_list)
+
+    return AIMessage(
+        content=content,
+        id=message_id,
+        name=name,
+        additional_kwargs=additional_kwargs,
+        response_metadata=response_metadata,
+        tool_calls=tool_calls,
+        invalid_tool_calls=invalid_tool_calls,
+        usage_metadata=usage_metadata,
+    )

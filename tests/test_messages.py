@@ -40,6 +40,7 @@ from freechain.messages import (
     ToolMessage,
     ToolMessageChunk,
     add_messages,
+    aggregate_message_chunks,
     convert_to_messages,
     convert_to_openai_messages,
     filter_messages,
@@ -387,3 +388,114 @@ def test_importing_messages_does_not_load_forbidden_modules() -> None:
         text=True,
     )
     assert result.stdout.strip() == "", result.stdout
+
+
+# ---------------------------------------------------------------------------
+# P2 hardening: merge_message_runs / message_from_dict field preservation
+# ---------------------------------------------------------------------------
+
+
+def test_merge_message_runs_preserves_ai_fields() -> None:
+    first = AIMessage(
+        content="a",
+        tool_calls=[{"id": "1", "name": "x", "args": {}}],
+        invalid_tool_calls=[{"id": "2", "name": "bad", "args": "{"}],
+        usage_metadata={"input_tokens": 1, "output_tokens": 2},
+    )
+    second = AIMessage(
+        content="b",
+        tool_calls=[{"id": "3", "name": "y", "args": {}}],
+        usage_metadata={"input_tokens": 10, "output_tokens": 20},
+    )
+    merged = merge_message_runs([first, second])
+    assert len(merged) == 1
+    msg = merged[0]
+    assert isinstance(msg, AIMessage)
+    assert msg.content == "a\nb"
+    assert [tc["id"] for tc in msg.tool_calls] == ["1", "3"]
+    assert len(msg.invalid_tool_calls) == 1
+    assert msg.usage_metadata == {"input_tokens": 11, "output_tokens": 22}
+
+
+def test_merge_message_runs_preserves_extra_fields() -> None:
+    first = HumanMessage("a", provider_marker="p1")
+    second = HumanMessage("b", provider_marker="p2", other="keep")
+    merged = merge_message_runs([first, second])
+    assert len(merged) == 1
+    msg = merged[0]
+    assert isinstance(msg, HumanMessage)
+    extra = msg.model_extra or {}
+    # later message wins on conflict; unique extras are preserved
+    assert extra["provider_marker"] == "p2"
+    assert extra["other"] == "keep"
+
+
+def test_message_from_dict_preserves_extra_fields() -> None:
+    original = HumanMessage("hi", id="x1", provider_marker="keep-me")
+    payload = message_to_dict(original)
+    restored = message_from_dict(payload)
+    assert isinstance(restored, HumanMessage)
+    assert (restored.model_extra or {})["provider_marker"] == "keep-me"
+    assert restored.id == "x1"
+
+
+def test_message_round_trip_preserves_tool_call_fields() -> None:
+    original = AIMessage(
+        content="",
+        tool_calls=[{"id": "c1", "name": "f", "args": {"a": 1}}],
+        invalid_tool_calls=[{"id": "c2", "name": "g", "args": "{"}],
+        usage_metadata={"input_tokens": 3},
+    )
+    restored = message_from_dict(message_to_dict(original))
+    assert isinstance(restored, AIMessage)
+    assert restored.tool_calls == original.tool_calls
+    assert restored.invalid_tool_calls == original.invalid_tool_calls
+    assert restored.usage_metadata == original.usage_metadata
+
+
+# ---------------------------------------------------------------------------
+# P2 hardening: streaming tool_call_chunks aggregation (Q56)
+# ---------------------------------------------------------------------------
+
+
+def test_aggregate_message_chunks_concatenates_and_parses_tool_calls() -> None:
+    chunks = [
+        AIMessageChunk(
+            content="Hel",
+            tool_call_chunks=[{"index": 0, "id": "c1", "name": "add", "args": '{"a":'}],
+        ),
+        AIMessageChunk(
+            content="lo",
+            tool_call_chunks=[{"index": 0, "id": "c1", "name": None, "args": ' 1, "b": 2}'}],
+        ),
+        AIMessageChunk(content="!", usage_metadata={"input_tokens": 1, "output_tokens": 2}),
+    ]
+    msg = aggregate_message_chunks(chunks)
+    assert isinstance(msg, AIMessage)
+    assert msg.content == "Hello!"
+    assert msg.tool_calls == [
+        {"type": "tool_call", "id": "c1", "name": "add", "args": {"a": 1, "b": 2}}
+    ]
+    assert msg.invalid_tool_calls == []
+    assert msg.usage_metadata == {"input_tokens": 1, "output_tokens": 2}
+
+
+def test_aggregate_message_chunks_merges_multiple_tool_call_indexes() -> None:
+    chunks = [
+        AIMessageChunk(
+            tool_call_chunks=[
+                {"index": 0, "id": "c1", "name": "f", "args": "{}"},
+                {"index": 1, "id": "c2", "name": "g", "args": "{"},
+            ]
+        ),
+    ]
+    msg = aggregate_message_chunks(chunks)
+    assert [tc["id"] for tc in msg.tool_calls] == ["c1"]
+    assert [tc["id"] for tc in msg.invalid_tool_calls] == ["c2"]
+
+
+def test_aggregate_message_chunks_empty_returns_empty_message() -> None:
+    msg = aggregate_message_chunks([])
+    assert isinstance(msg, AIMessage)
+    assert msg.content == ""
+    assert msg.tool_calls == []

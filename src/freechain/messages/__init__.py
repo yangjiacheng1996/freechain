@@ -56,7 +56,7 @@ from .convert import (
     messages_from_dict,
     messages_to_dict,
 )
-from .utils import filter_messages, merge_message_runs, trim_messages
+from .utils import aggregate_message_chunks, filter_messages, merge_message_runs, trim_messages
 
 __all__ = [
     # message classes
@@ -104,6 +104,7 @@ __all__ = [
     "messages_from_dict",
     "messages_to_dict",
     # message utilities
+    "aggregate_message_chunks",
     "filter_messages",
     "merge_message_runs",
     "trim_messages",

@@ -14,14 +14,16 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from typing import Any
 
-from freechain.messages import AIMessage, AIMessageChunk, BaseMessage
+from freechain.messages import AIMessage, AIMessageChunk, BaseMessage, aggregate_message_chunks
 
 from .base import BaseChatModel
 
 __all__ = ["FakeChatModel"]
 
-#: A fake response: a message to return, or an exception to raise.
-FakeResponse = AIMessage | BaseException
+#: A fake response: a message to return, a sequence of streamed chunks, or an
+#: exception to raise.  A chunk sequence makes ``stream`` yield each fragment
+#: and ``invoke`` aggregate them back into one :class:`AIMessage`.
+FakeResponse = AIMessage | BaseException | Sequence[AIMessageChunk]
 
 
 def _to_chunk(message: AIMessage) -> AIMessageChunk:
@@ -88,11 +90,16 @@ class FakeChatModel(BaseChatModel):
         response = self._next()
         if isinstance(response, BaseException):
             raise response
-        return response
+        if isinstance(response, AIMessage):
+            return response
+        return aggregate_message_chunks(response)
 
     def _stream(self, messages: Sequence[BaseMessage], **kwargs: Any) -> Iterator[AIMessageChunk]:
         self._record(messages, kwargs, stream=True)
         response = self._next()
         if isinstance(response, BaseException):
             raise response
-        yield _to_chunk(response)
+        if isinstance(response, AIMessage):
+            yield _to_chunk(response)
+            return
+        yield from response

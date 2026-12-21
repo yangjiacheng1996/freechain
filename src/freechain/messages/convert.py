@@ -155,18 +155,22 @@ def _create_message(
             + ", ".join(sorted({*_TYPE_TO_CLASS, "remove"}))
         )
 
+    known_fields = frozenset(
+        {
+            "id",
+            "name",
+            "additional_kwargs",
+            "response_metadata",
+            "invalid_tool_calls",
+            "tool_call_chunks",
+            "usage_metadata",
+            "artifact",
+            "status",
+            "tool_call_id",
+        }
+    )
     payload: dict[str, Any] = {"content": _normalize_content(content)}
-    for name in (
-        "id",
-        "name",
-        "additional_kwargs",
-        "response_metadata",
-        "invalid_tool_calls",
-        "tool_call_chunks",
-        "usage_metadata",
-        "artifact",
-        "status",
-    ):
+    for name in known_fields:
         if name in kwargs and kwargs[name] is not None:
             payload[name] = kwargs[name]
     if "tool_calls" in kwargs and kwargs["tool_calls"] is not None:
@@ -176,6 +180,13 @@ def _create_message(
         if not isinstance(tool_call_id, str) or not tool_call_id:
             raise ValueError(f"{cls.__name__} requires a non-empty string 'tool_call_id'")
         payload["tool_call_id"] = tool_call_id
+    # Preserve extra fields (``extra="allow"``) instead of silently dropping
+    # them; ``type`` is owned by the resolved class.
+    for key, value in kwargs.items():
+        if key in {"content", "type", "tool_calls"} or key in known_fields:
+            continue
+        if value is not None:
+            payload[key] = value
     return cls(**payload)
 
 

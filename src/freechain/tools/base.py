@@ -178,7 +178,10 @@ class Tool:
     def _validate(self, args: dict[str, Any] | None) -> dict[str, Any]:
         payload: dict[str, Any] = {} if args is None else dict(args)
         model = self.args_schema.model_validate(payload)
-        return model.model_dump()
+        # Preserve validated Python objects (e.g. nested Pydantic models stay
+        # model instances) instead of round-tripping everything through
+        # ``model_dump()``, which would flatten them to plain dicts.
+        return {name: getattr(model, name) for name in self.args_schema.model_fields}
 
     # -- model-facing schema -------------------------------------------------
 

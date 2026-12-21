@@ -9,8 +9,8 @@ interrupt/resume (HITL foundation).
 from __future__ import annotations
 
 import sqlite3
-from typing import cast
 
+import anyio
 import pytest
 from freegraph.contracts import Checkpointer
 from freegraph.graph import END, START, StateGraph
@@ -32,10 +32,20 @@ from freechain.tools import tool
 
 def _saver() -> Checkpointer:
     conn = sqlite3.connect(":memory:", check_same_thread=False)
-    # freegraph's Checkpointer protocol structurally rejects SqliteSaver
-    # (CheckpointTuple vs CheckpointTupleShape typing quirk); cast for mypy —
-    # runtime behavior is unaffected.
-    return cast("Checkpointer", register_message_types(SqliteSaver(conn)))
+    # freegraph >= 0.0.7 (B14F1 裁定 19) fixes CheckpointTupleShape to read-only
+    # properties, so SqliteSaver statically satisfies Checkpointer without cast.
+    return register_message_types(SqliteSaver(conn))
+
+
+def test_sqlite_savers_satisfy_checkpointer_protocol() -> None:
+    """freegraph >= 0.0.7 makes the protocol assignment statically valid."""
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
+    registered: Checkpointer = register_message_types(SqliteSaver(conn))
+    plain: Checkpointer = SqliteSaver(conn)
+    async_saver: Checkpointer = AsyncSqliteSaver(conn)
+    assert isinstance(registered, SqliteSaver)
+    assert isinstance(plain, SqliteSaver)
+    assert isinstance(async_saver, AsyncSqliteSaver)
 
 
 @tool
@@ -124,7 +134,7 @@ def test_time_travel_state_history() -> None:
 def test_unregistered_type_fails_on_write() -> None:
     # a saver WITHOUT registration cannot persist freechain messages (Q38)
     conn = sqlite3.connect(":memory:", check_same_thread=False)
-    plain = cast("Checkpointer", SqliteSaver(conn))
+    plain: Checkpointer = SqliteSaver(conn)
     agent = create_agent(FakeChatModel([AIMessage(content="x")]), checkpointer=plain)
     with pytest.raises(TypeError):
         agent.invoke(
@@ -198,6 +208,80 @@ def test_interrupt_before_tools_pauses_and_resumes() -> None:
     final = agent.invoke(None, config=cfg)
     contents = [m.content for m in final["messages"]]
     assert contents == ["1+2", "", "3", "sum is 3"]
+    final_state = agent.get_state(cfg)
+    assert final_state is not None
+    assert final_state.next == ()
+
+
+# ---------------------------------------------------------------------------
+# P2 hardening: async checkpointing, time-travel replay, interrupt_after
+# ---------------------------------------------------------------------------
+
+
+def test_async_sqlite_saver_checkpoint_round_trip() -> None:
+    async def run() -> tuple[list[str], int]:
+        conn = sqlite3.connect(":memory:", check_same_thread=False)
+        saver = register_message_types(AsyncSqliteSaver(conn))
+        model = FakeChatModel([AIMessage(content="async ok")])
+        agent = create_agent(model, checkpointer=saver)
+        cfg = {"configurable": {"thread_id": "async-rt"}}
+        result = await agent.ainvoke({"messages": [HumanMessage("hi")]}, config=cfg)
+        state = await agent.aget_state(cfg)
+        assert state is not None
+        return [m.content for m in result["messages"]], len(state.values["messages"])
+
+    contents, state_count = anyio.run(run)
+    assert contents == ["hi", "async ok"]
+    assert state_count == 2
+
+
+def test_time_travel_replay_forks_new_branch() -> None:
+    model = FakeChatModel(
+        [AIMessage(content="r1"), AIMessage(content="r2"), AIMessage(content="branch")]
+    )
+    agent = create_agent(model, checkpointer=_saver())
+    cfg = {"configurable": {"thread_id": "tt-replay"}}
+    agent.invoke({"messages": [HumanMessage("q1")]}, config=cfg)
+    agent.invoke({"messages": [HumanMessage("q2")]}, config=cfg)
+
+    history_before = list(agent.get_state_history(cfg))
+    earliest = history_before[-1]
+    checkpoint_id = earliest.config.configurable.get("checkpoint_id")
+    assert checkpoint_id is not None
+
+    replay = agent.invoke(
+        {"messages": [HumanMessage("branch")]},
+        config={"configurable": {"thread_id": "tt-replay", "checkpoint_id": checkpoint_id}},
+    )
+    assert [m.content for m in replay["messages"]] == ["q1", "branch", "branch"]
+
+    history_after = list(agent.get_state_history(cfg))
+    assert len(history_after) > len(history_before)
+    branch_messages = {tuple(m.content for m in s.values["messages"]) for s in history_after}
+    assert ("q1", "branch", "branch") in branch_messages
+
+
+def test_interrupt_after_tools_pauses_and_resumes() -> None:
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="", tool_calls=[{"id": "c1", "name": "add", "args": {"a": 1, "b": 2}}]
+            ),
+            AIMessage(content="sum is 3"),
+        ]
+    )
+    agent = create_agent(model, [add], checkpointer=_saver(), interrupt_after=["tools"])
+    cfg = {"configurable": {"thread_id": "after-tools"}}
+    agent.invoke({"messages": [HumanMessage("1+2")]}, config=cfg)
+
+    paused = agent.get_state(cfg)
+    assert paused is not None
+    assert paused.next == ("model",)
+    tool_msgs = [m for m in paused.values["messages"] if isinstance(m, ToolMessage)]
+    assert tool_msgs and tool_msgs[0].content == "3"
+
+    final = agent.invoke(None, config=cfg)
+    assert [m.content for m in final["messages"]] == ["1+2", "", "3", "sum is 3"]
     final_state = agent.get_state(cfg)
     assert final_state is not None
     assert final_state.next == ()
