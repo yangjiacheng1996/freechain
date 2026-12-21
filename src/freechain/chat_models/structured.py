@@ -27,13 +27,13 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any, get_type_hints, is_typeddict
 
 from pydantic import BaseModel, ValidationError, create_model
 
-from freechain.messages import AIMessage, BaseMessage, HumanMessage
+from freechain.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from freechain.tools import Tool
 
 from .base import BaseChatModel
@@ -45,12 +45,76 @@ __all__ = [
     "StructuredOutputModel",
     "StructuredOutputResult",
     "build_schema_tool",
+    "native_format_instruction",
     "parse_structured_json_text",
     "resolve_schema",
     "validate_structured_data",
 ]
 
 SchemaInput = Any
+
+_UNSET: Any = object()
+
+
+def _extract_partial_json(text: str) -> Any | None:
+    """Best-effort partial JSON extraction from streaming text (Q70).
+
+    Tries the whole string first; otherwise scans from the first ``{`` / ``[``
+    and returns the longest prefix that parses as a JSON object / array when
+    closed with the missing ``}`` / ``]`` brackets (cut points inside string
+    literals are skipped).  Returns ``None`` while nothing is parseable yet.
+    """
+    s = text.strip()
+    if not s:
+        return None
+    try:
+        whole = json.loads(s)
+    except (json.JSONDecodeError, ValueError):
+        pass
+    else:
+        return whole
+    start = -1
+    for index, char in enumerate(s):
+        if char in "{[":
+            start = index
+            break
+    if start == -1:
+        return None
+    body = s[start:]
+    stack: list[str] = []
+    in_str = False
+    escape = False
+    states: list[tuple[bool, tuple[str, ...]]] = []
+    for char in body:
+        states.append((in_str, tuple(stack)))
+        if in_str:
+            if escape:
+                escape = False
+            elif char == "\\":
+                escape = True
+            elif char == '"':
+                in_str = False
+        elif char == '"':
+            in_str = True
+        elif char == "{":
+            stack.append("}")
+        elif char == "[":
+            stack.append("]")
+        elif char in "}]" and stack:
+            stack.pop()
+    states.append((in_str, tuple(stack)))
+    for index in range(len(body), 0, -1):
+        in_string, closers = states[index]
+        if in_string:
+            continue
+        candidate = body[:index] + "".join(reversed(closers))
+        try:
+            value = json.loads(candidate)
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if isinstance(value, (dict, list)):
+            return value
+    return None
 
 
 def _safe_tool_name(name: str) -> str:
@@ -185,14 +249,31 @@ def build_schema_tool(resolved: _ResolvedSchema) -> Tool:
     )
 
 
+def native_format_instruction(resolved: _ResolvedSchema) -> SystemMessage:
+    """Leading system instruction for provider-native structured output (Q70).
+
+    Sent for ``json_schema`` / ``json_object``: strict providers enforce the
+    schema through ``response_format``; OpenAI-compatible providers that treat
+    ``response_format`` as a soft hint (JSON mode requires the prompt to mention
+    JSON) need the schema spelled out.
+    """
+    return SystemMessage(
+        content=(
+            "Respond only with a single valid JSON object that conforms to this "
+            "JSON schema:\n" + json.dumps(resolved.json_schema, ensure_ascii=False)
+        )
+    )
+
+
 class StructuredOutputModel:
     """Structured-output view over a chat model (returned by
     :meth:`BaseChatModel.with_structured_output`).
 
-    Supports ``invoke`` / ``ainvoke`` (returning the parsed object) and
+    Supports ``invoke`` / ``ainvoke`` (returning the parsed object),
     ``invoke_result`` / ``ainvoke_result`` (returning the parsed object together
-    with the underlying :class:`AIMessage`).  Streaming is not supported for
-    structured output — call the underlying model directly if you need it.
+    with the underlying :class:`AIMessage`) and ``stream`` / ``astream``
+    (yielding partial JSON objects as they become parseable, then the validated
+    structured result as the final item).
     """
 
     def __init__(
@@ -217,9 +298,18 @@ class StructuredOutputModel:
 
         self._schema_tool: Tool | None = None
         self._tool_model: BaseChatModel | None = None
+        self._instruction: SystemMessage | None = None
         if self.method == "tool_calling":
             self._schema_tool = build_schema_tool(self._resolved)
             self._tool_model = bound.bind_tools([self._schema_tool])
+        else:
+            self._instruction = native_format_instruction(self._resolved)
+
+    def _with_instruction(self, messages: Sequence[BaseMessage]) -> list[BaseMessage]:
+        """Prepend the schema instruction for provider-native structured output."""
+        if self._instruction is None:
+            return list(messages)
+        return [self._instruction, *messages]
 
     # -- public API ---------------------------------------------------------
 
@@ -252,6 +342,30 @@ class StructuredOutputModel:
                 if not self._should_retry(error, attempt):
                     raise
                 conversation.append(self._retry_message(error))
+
+    def stream(self, messages: Sequence[BaseMessage], **kwargs: Any) -> Iterator[Any]:
+        """Stream structured output (Q70).
+
+        Yields partial JSON objects (dicts) as soon as they become parseable
+        from the streamed output, then the validated structured result as the
+        final item (skipped only when equal to the last partial, e.g. for a
+        raw JSON-schema dict).  ``max_retries`` applies to ``invoke`` /
+        ``ainvoke`` only — invalid final output raises
+        :class:`StructuredOutputError`.
+        """
+        if self.method == "tool_calling":
+            yield from self._stream_tool(messages, kwargs)
+        else:
+            yield from self._stream_native(messages, kwargs)
+
+    async def astream(self, messages: Sequence[BaseMessage], **kwargs: Any) -> AsyncIterator[Any]:
+        """Async :meth:`stream`."""
+        if self.method == "tool_calling":
+            async for item in self._astream_tool(messages, kwargs):
+                yield item
+        else:
+            async for item in self._astream_native(messages, kwargs):
+                yield item
 
     # -- retry loop ---------------------------------------------------------
 
@@ -299,7 +413,9 @@ class StructuredOutputModel:
             message = self._tool_model.invoke(messages, **{**kwargs, "tool_choice": tool_choice})
             return message, self._parse_tool_call(message)
         response_format = self._response_format()
-        message = self._bound.invoke(messages, **{**kwargs, "response_format": response_format})
+        message = self._bound.invoke(
+            self._with_instruction(messages), **{**kwargs, "response_format": response_format}
+        )
         return message, self._parse_text(message.text)
 
     async def _acall_once(
@@ -317,7 +433,8 @@ class StructuredOutputModel:
             return message, self._parse_tool_call(message)
         response_format = self._response_format()
         message = await self._bound.ainvoke(
-            messages, **{**kwargs, "response_format": response_format}
+            self._with_instruction(messages),
+            **{**kwargs, "response_format": response_format},
         )
         return message, self._parse_text(message.text)
 
@@ -332,6 +449,156 @@ class StructuredOutputModel:
                 },
             }
         return {"type": "json_object"}
+
+    # -- streaming helpers --------------------------------------------------
+
+    def _stream_native(
+        self, messages: Sequence[BaseMessage], kwargs: dict[str, Any]
+    ) -> Iterator[Any]:
+        response_format = self._response_format()
+        accumulated = ""
+        last_partial: Any = _UNSET
+        for chunk in self._bound.stream(
+            self._with_instruction(messages), **{**kwargs, "response_format": response_format}
+        ):
+            delta = chunk.text
+            if not delta:
+                continue
+            accumulated += delta
+            partial = _extract_partial_json(accumulated)
+            if partial is not None and (last_partial is _UNSET or partial != last_partial):
+                last_partial = partial
+                yield partial
+        final = parse_structured_json_text(self._resolved, accumulated)
+        if last_partial is _UNSET or final != last_partial:
+            yield final
+
+    async def _astream_native(
+        self, messages: Sequence[BaseMessage], kwargs: dict[str, Any]
+    ) -> AsyncIterator[Any]:
+        response_format = self._response_format()
+        accumulated = ""
+        last_partial: Any = _UNSET
+        async for chunk in self._bound.astream(
+            self._with_instruction(messages),
+            **{**kwargs, "response_format": response_format},
+        ):
+            delta = chunk.text
+            if not delta:
+                continue
+            accumulated += delta
+            partial = _extract_partial_json(accumulated)
+            if partial is not None and (last_partial is _UNSET or partial != last_partial):
+                last_partial = partial
+                yield partial
+        final = parse_structured_json_text(self._resolved, accumulated)
+        if last_partial is _UNSET or final != last_partial:
+            yield final
+
+    @staticmethod
+    def _tool_chunk_target(groups: dict[Any, dict[str, Any]], order: list[Any], name: str) -> Any:
+        for key in order:
+            if groups[key]["name"] == name:
+                return key
+        return None
+
+    @staticmethod
+    def _feed_tool_chunks(chunk: Any, groups: dict[Any, dict[str, Any]], order: list[Any]) -> None:
+        for tool_call_chunk in chunk.tool_call_chunks:
+            key = tool_call_chunk.get("index")
+            if key is None:
+                key = tool_call_chunk.get("id")
+            if key is None:
+                key = "__anon"
+            if key not in groups:
+                groups[key] = {"name": None, "args": ""}
+                order.append(key)
+            group = groups[key]
+            if tool_call_chunk.get("name"):
+                group["name"] = tool_call_chunk["name"]
+            args = tool_call_chunk.get("args")
+            if isinstance(args, str):
+                group["args"] += args
+
+    def _stream_tool(
+        self, messages: Sequence[BaseMessage], kwargs: dict[str, Any]
+    ) -> Iterator[Any]:
+        assert self._tool_model is not None and self._schema_tool is not None
+        tool_name = self._schema_tool.name
+        tool_choice = {"type": "function", "function": {"name": tool_name}}
+        groups: dict[Any, dict[str, Any]] = {}
+        order: list[Any] = []
+        last_partial: Any = _UNSET
+        for chunk in self._tool_model.stream(messages, **{**kwargs, "tool_choice": tool_choice}):
+            self._feed_tool_chunks(chunk, groups, order)
+            target = self._tool_chunk_target(groups, order, tool_name)
+            if target is None:
+                continue
+            partial = _extract_partial_json(groups[target]["args"])
+            if partial is not None and (last_partial is _UNSET or partial != last_partial):
+                last_partial = partial
+                yield partial
+        target = self._tool_chunk_target(groups, order, tool_name)
+        if target is None:
+            raise StructuredOutputError(
+                f"model did not call the structured output tool {tool_name!r}",
+                raw_output=None,
+                schema=self._resolved.json_schema,
+            )
+        raw_args = groups[target]["args"]
+        try:
+            data = json.loads(raw_args) if raw_args.strip() else None
+        except json.JSONDecodeError as exc:
+            raise StructuredOutputError(
+                f"structured output tool arguments are not valid JSON: {exc}",
+                raw_output=raw_args,
+                schema=self._resolved.json_schema,
+                validation_error=exc,
+            ) from exc
+        final = validate_structured_data(self._resolved, data)
+        if last_partial is _UNSET or final != last_partial:
+            yield final
+
+    async def _astream_tool(
+        self, messages: Sequence[BaseMessage], kwargs: dict[str, Any]
+    ) -> AsyncIterator[Any]:
+        assert self._tool_model is not None and self._schema_tool is not None
+        tool_name = self._schema_tool.name
+        tool_choice = {"type": "function", "function": {"name": tool_name}}
+        groups: dict[Any, dict[str, Any]] = {}
+        order: list[Any] = []
+        last_partial: Any = _UNSET
+        async for chunk in self._tool_model.astream(
+            messages, **{**kwargs, "tool_choice": tool_choice}
+        ):
+            self._feed_tool_chunks(chunk, groups, order)
+            target = self._tool_chunk_target(groups, order, tool_name)
+            if target is None:
+                continue
+            partial = _extract_partial_json(groups[target]["args"])
+            if partial is not None and (last_partial is _UNSET or partial != last_partial):
+                last_partial = partial
+                yield partial
+        target = self._tool_chunk_target(groups, order, tool_name)
+        if target is None:
+            raise StructuredOutputError(
+                f"model did not call the structured output tool {tool_name!r}",
+                raw_output=None,
+                schema=self._resolved.json_schema,
+            )
+        raw_args = groups[target]["args"]
+        try:
+            data = json.loads(raw_args) if raw_args.strip() else None
+        except json.JSONDecodeError as exc:
+            raise StructuredOutputError(
+                f"structured output tool arguments are not valid JSON: {exc}",
+                raw_output=raw_args,
+                schema=self._resolved.json_schema,
+                validation_error=exc,
+            ) from exc
+        final = validate_structured_data(self._resolved, data)
+        if last_partial is _UNSET or final != last_partial:
+            yield final
 
     # -- parsing / validation ----------------------------------------------
 

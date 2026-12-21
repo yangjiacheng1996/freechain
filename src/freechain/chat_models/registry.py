@@ -10,13 +10,23 @@ Resolution is **explicit**: ``init_chat_model("provider:model", ...)`` (or
 Unknown or missing providers raise a clear error; nothing is auto-installed,
 no plugin is discovered implicitly and no request is made at construction time
 (Q61 / Q68).  Credentials and endpoint overrides are passed explicitly (Q66).
+
+``configurable_fields=[...]`` (or ``"any"``) returns a
+:class:`ConfigurableChatModel` whose construction parameters can be overridden
+per call through LangChain-compatible runtime config::
+
+    model = init_chat_model("deepseek:deepseek-flash", api_key=key,
+                            configurable_fields=["model", "temperature"])
+    model.invoke(messages, config={"configurable": {"model": "deepseek-v4-pro"}})
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
+
+from freechain.messages import AIMessage, AIMessageChunk, BaseMessage
 
 from .base import BaseChatModel
 from .openai_compatible import DEFAULT_BASE_URL, OpenAIChatModel
@@ -24,6 +34,7 @@ from .profile import ModelProfile, StructuredOutputMethod
 
 __all__ = [
     "PROVIDER_PRESETS",
+    "ConfigurableChatModel",
     "ProviderPreset",
     "init_chat_model",
     "list_providers",
@@ -60,12 +71,12 @@ PROVIDER_PRESETS: dict[str, ProviderPreset] = {
     ),
     "deepseek": ProviderPreset(
         base_url="https://api.deepseek.com/v1",
-        structured_output_methods=("json_object", "tool_calling"),
+        structured_output_methods=("json_schema", "json_object", "tool_calling"),
         description="DeepSeek OpenAI-compatible API",
     ),
     "minimax": ProviderPreset(
         base_url="https://api.minimaxi.com/v1",
-        structured_output_methods=("tool_calling",),
+        structured_output_methods=("json_object", "tool_calling"),
         description="MiniMax OpenAI-compatible API",
     ),
 }
@@ -129,42 +140,10 @@ def _split_model_spec(model: str, model_provider: str | None) -> tuple[str | Non
     return prefix, model_name
 
 
-def init_chat_model(
-    model: str,
-    *,
-    model_provider: str | None = None,
-    configurable_fields: Sequence[str] | None = None,
-    **kwargs: Any,
+def _create_chat_model(
+    model: str, model_provider: str | None, kwargs: dict[str, Any]
 ) -> BaseChatModel:
-    """Initialise a chat model from a ``provider:model`` spec (Q60/Q61).
-
-    Args:
-        model: ``"provider:model"`` (e.g. ``"openai:gpt-4o"``,
-            ``"deepseek:deepseek-flash"``).  A bare model name is accepted when
-            ``model_provider`` is given.
-        model_provider: explicit provider name; must agree with the prefix when
-            both are present.
-        configurable_fields: accepted for LangChain signature parity but not
-            implemented yet — passing a non-empty value raises
-            ``NotImplementedError`` (see COMPAT.md; pass explicit kwargs).
-        **kwargs: forwarded to the provider factory / adapter (``api_key``,
-            ``base_url``, ``headers``, ``timeout``, ``profile`` ...).
-
-    Returns:
-        A :class:`BaseChatModel` ready to invoke (no network I/O happens during
-        construction — Q68).
-
-    Raises:
-        ValueError: missing provider, conflicting providers, or unknown provider
-            (the message lists the known providers).
-    """
-    if not isinstance(model, str) or not model.strip():
-        raise TypeError("init_chat_model 'model' must be a non-empty string")
-    if configurable_fields:
-        raise NotImplementedError(
-            "configurable_fields is not supported yet (deferred — see COMPAT.md); "
-            "pass explicit provider kwargs instead"
-        )
+    """Build a concrete chat model from a spec via the registry / presets."""
     provider, model_name = _split_model_spec(model, model_provider)
     known = ", ".join(list_providers()) or "(none)"
     if provider is None:
@@ -182,8 +161,9 @@ def init_chat_model(
             f"unknown model provider {provider!r} (known providers: {known}); register "
             "an adapter with register_chat_model(...) or pass a BaseChatModel instance directly"
         )
-    base_url = kwargs.pop("base_url", preset.base_url)
-    profile = kwargs.pop("profile", None)
+    call_kwargs = dict(kwargs)
+    base_url = call_kwargs.pop("base_url", preset.base_url)
+    profile = call_kwargs.pop("profile", None)
     if profile is None:
         profile = ModelProfile(
             provider=provider,
@@ -197,5 +177,219 @@ def init_chat_model(
         base_url=base_url,
         provider=provider,
         profile=profile,
-        **kwargs,
+        **call_kwargs,
+    )
+
+
+class ConfigurableChatModel(BaseChatModel):
+    """A chat model whose construction parameters are overridable per call (Q60).
+
+    Returned by ``init_chat_model(..., configurable_fields=[...])``.  The listed
+    fields (including ``model`` / ``model_provider`` when listed) can be
+    overridden for a single call via LangChain-compatible runtime config::
+
+        model.invoke(
+            messages,
+            config={"configurable": {"model": "deepseek-v4-pro", "temperature": 0.2}},
+        )
+
+    Construction parameters act as defaults; a model is built for each call
+    that carries overrides (building performs no network I/O).  Unknown or
+    non-configurable fields raise a clear ``ValueError``.  Passing
+    ``configurable_fields="any"`` allows overriding any field.  ``bind_tools``
+    and ``with_structured_output`` work as on any other model (the runtime
+    ``config`` flows through).
+    """
+
+    def __init__(
+        self,
+        *,
+        resolver: Callable[[str, str | None, dict[str, Any]], BaseChatModel],
+        model: str,
+        model_provider: str | None,
+        defaults: dict[str, Any],
+        configurable_fields: frozenset[str] | None,
+    ) -> None:
+        self._resolver = resolver
+        self._model_spec = model
+        self._model_provider = model_provider
+        self._defaults = dict(defaults)
+        #: ``None`` means "any field is configurable".
+        self._configurable_fields = configurable_fields
+        resolved_provider, _ = _split_model_spec(model, model_provider)
+        self._resolved_provider = resolved_provider
+        default_model = resolver(model, model_provider, dict(defaults))
+        self._default_model = default_model
+        self.model_name = default_model.model_name
+        self.capabilities = default_model.capabilities
+        self.profile = default_model.profile
+
+    # -- configuration resolution ------------------------------------------
+
+    @staticmethod
+    def _overrides(config: Mapping[str, Any] | None) -> dict[str, Any]:
+        if config is None:
+            return {}
+        if not isinstance(config, Mapping):
+            raise TypeError("config must be a mapping, e.g. {'configurable': {...}}")
+        raw = config.get("configurable")
+        if raw is None:
+            return {}
+        if not isinstance(raw, Mapping):
+            raise TypeError("config['configurable'] must be a mapping")
+        return dict(raw)
+
+    def _for_config(self, config: Mapping[str, Any] | None) -> BaseChatModel:
+        overrides = self._overrides(config)
+        if not overrides:
+            return self._default_model
+        kwargs = dict(self._defaults)
+        spec = self._model_spec
+        provider = self._resolved_provider
+        provider_overridden = False
+        for key, value in overrides.items():
+            if self._configurable_fields is not None and key not in self._configurable_fields:
+                allowed = ", ".join(sorted(self._configurable_fields)) or "(none)"
+                raise ValueError(
+                    f"field {key!r} is not configurable; configurable_fields: {allowed}"
+                )
+            if key == "model":
+                if not isinstance(value, str) or not value.strip():
+                    raise ValueError("configurable 'model' override must be a non-empty string")
+                spec = value
+            elif key == "model_provider":
+                if value is not None and not isinstance(value, str):
+                    raise ValueError(
+                        "configurable 'model_provider' override must be a string or None"
+                    )
+                provider = value
+                provider_overridden = True
+            else:
+                kwargs[key] = value
+        if "model" in overrides and not provider_overridden:
+            provider = None if ":" in spec else self._resolved_provider
+        elif provider_overridden and "model" not in overrides and ":" in spec:
+            # provider switched explicitly: drop the old prefix from the spec
+            spec = spec.split(":", 1)[1]
+        return self._resolver(spec, provider, kwargs)
+
+    # -- public API ---------------------------------------------------------
+
+    def invoke(
+        self,
+        messages: Sequence[BaseMessage],
+        *,
+        config: Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> AIMessage:
+        return self._for_config(config).invoke(messages, **kwargs)
+
+    async def ainvoke(
+        self,
+        messages: Sequence[BaseMessage],
+        *,
+        config: Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> AIMessage:
+        return await self._for_config(config).ainvoke(messages, **kwargs)
+
+    def stream(
+        self,
+        messages: Sequence[BaseMessage],
+        *,
+        config: Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> Iterator[AIMessageChunk]:
+        return self._for_config(config).stream(messages, **kwargs)
+
+    async def astream(
+        self,
+        messages: Sequence[BaseMessage],
+        *,
+        config: Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> AsyncIterator[AIMessageChunk]:
+        async for chunk in self._for_config(config).astream(messages, **kwargs):
+            yield chunk
+
+    # -- generation hooks (delegate to the resolved concrete model) ---------
+
+    def _generate(self, messages: Sequence[BaseMessage], **kwargs: Any) -> AIMessage:
+        config = kwargs.pop("config", None)
+        return self._for_config(config).invoke(messages, **kwargs)
+
+    async def _agenerate(self, messages: Sequence[BaseMessage], **kwargs: Any) -> AIMessage:
+        config = kwargs.pop("config", None)
+        return await self._for_config(config).ainvoke(messages, **kwargs)
+
+    def _stream(self, messages: Sequence[BaseMessage], **kwargs: Any) -> Iterator[AIMessageChunk]:
+        config = kwargs.pop("config", None)
+        return self._for_config(config).stream(messages, **kwargs)
+
+    async def _astream(
+        self, messages: Sequence[BaseMessage], **kwargs: Any
+    ) -> AsyncIterator[AIMessageChunk]:
+        config = kwargs.pop("config", None)
+        async for chunk in self._for_config(config).astream(messages, **kwargs):
+            yield chunk
+
+
+def init_chat_model(
+    model: str,
+    *,
+    model_provider: str | None = None,
+    configurable_fields: Sequence[str] | Literal["any"] | None = None,
+    **kwargs: Any,
+) -> BaseChatModel:
+    """Initialise a chat model from a ``provider:model`` spec (Q60/Q61).
+
+    Args:
+        model: ``"provider:model"`` (e.g. ``"openai:gpt-4o"``,
+            ``"deepseek:deepseek-flash"``).  A bare model name is accepted when
+            ``model_provider`` is given.
+        model_provider: explicit provider name; must agree with the prefix when
+            both are present.
+        configurable_fields: when provided (a non-empty sequence of constructor
+            field names, or ``"any"``), returns a
+            :class:`ConfigurableChatModel` whose fields can be overridden per
+            call via ``config={"configurable": {...}}``.  Empty / ``None``
+            returns a concrete model.
+        **kwargs: forwarded to the provider factory / adapter (``api_key``,
+            ``base_url``, ``headers``, ``timeout``, ``profile`` ...).
+
+    Returns:
+        A :class:`BaseChatModel` ready to invoke (no network I/O happens during
+        construction — Q68).
+
+    Raises:
+        TypeError: ``model`` is not a non-empty string (or ``config`` shapes
+            are wrong at invoke time).
+        ValueError: missing provider, conflicting providers, or unknown provider
+            (the message lists the known providers).
+    """
+    if not isinstance(model, str) or not model.strip():
+        raise TypeError("init_chat_model 'model' must be a non-empty string")
+
+    is_configurable = False
+    configurable_set: frozenset[str] | None = None
+    if configurable_fields is not None:
+        if isinstance(configurable_fields, str):
+            if configurable_fields != "any":
+                raise ValueError('configurable_fields must be a sequence of field names or "any"')
+            is_configurable = True
+            configurable_set = None
+        else:
+            fields = [str(name) for name in configurable_fields]
+            if fields:
+                is_configurable = True
+                configurable_set = frozenset(fields)
+
+    if not is_configurable:
+        return _create_chat_model(model, model_provider, dict(kwargs))
+    return ConfigurableChatModel(
+        resolver=_create_chat_model,
+        model=model,
+        model_provider=model_provider,
+        defaults=dict(kwargs),
+        configurable_fields=configurable_set,
     )

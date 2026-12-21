@@ -29,7 +29,7 @@ from freechain.chat_models import (
     StructuredOutputError,
     StructuredOutputModel,
 )
-from freechain.messages import AIMessage, HumanMessage
+from freechain.messages import AIMessage, HumanMessage, SystemMessage
 
 
 class Person(BaseModel):
@@ -297,6 +297,34 @@ def test_structured_output_json_schema_dict_schema() -> None:
     structured = model.with_structured_output(schema)
     assert structured.method == "json_schema"
     assert structured.invoke([HumanMessage("q")]) == {"answer": "42"}
+
+
+def test_structured_output_native_prepends_schema_instruction() -> None:
+    model = FakeChatModel(
+        [AIMessage(content='{"answer": "42"}')],
+        capabilities=frozenset({"structured_output:json_object"}),
+    )
+    model.with_structured_output(AnswerTD).invoke([HumanMessage("q")])
+    sent = model.calls[0]["messages"]
+    assert isinstance(sent[0], SystemMessage)
+    assert "valid JSON object" in sent[0].text
+    assert "answer" in sent[0].text
+    assert isinstance(sent[-1], HumanMessage)
+
+
+def test_structured_output_tool_calling_has_no_schema_instruction() -> None:
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "Person", "args": {"name": "A", "age": 1}}],
+            )
+        ],
+        capabilities=frozenset({"tools"}),
+    )
+    model.with_structured_output(Person).invoke([HumanMessage("q")])
+    sent = model.calls[0]["messages"]
+    assert all(not isinstance(message, SystemMessage) for message in sent)
 
 
 # ---------------------------------------------------------------------------

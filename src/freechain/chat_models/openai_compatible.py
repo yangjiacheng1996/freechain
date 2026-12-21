@@ -33,6 +33,7 @@ from freechain.messages import (
 )
 
 from .base import BaseChatModel
+from .conformance import AdapterDeclaration
 from .errors import (
     ModelAuthenticationError,
     ModelConnectionError,
@@ -78,6 +79,10 @@ class OpenAIChatModel(BaseChatModel):
             production callers normally leave this ``None``).
         async_http_client: optional ``httpx.AsyncClient`` for ``ainvoke`` /
             ``astream``.
+        **default_request_kwargs: extra keyword arguments are treated as default
+            request parameters (e.g. ``temperature``, ``max_tokens``,
+            ``top_p``) merged into every request payload; per-call kwargs
+            override them.
 
     Construction performs **no network I/O** and creates no socket (Q68).
     """
@@ -95,6 +100,7 @@ class OpenAIChatModel(BaseChatModel):
         profile: ModelProfile | None = None,
         http_client: httpx.Client | None = None,
         async_http_client: httpx.AsyncClient | None = None,
+        **default_request_kwargs: Any,
     ) -> None:
         if not model:
             raise ValueError("OpenAIChatModel requires a non-empty 'model'")
@@ -111,6 +117,10 @@ class OpenAIChatModel(BaseChatModel):
         self._provider = provider
         self._http_client = http_client
         self._async_http_client = async_http_client
+        #: Extra constructor kwargs are default request parameters
+        #: (``temperature``, ``max_tokens``, ``top_p`` ...) merged into every
+        #: request payload; per-call kwargs override them.
+        self._default_request_kwargs = dict(default_request_kwargs)
 
         self.model_name = model
         resolved_profile = (
@@ -126,6 +136,7 @@ class OpenAIChatModel(BaseChatModel):
         )
         self.profile = resolved_profile
         self.capabilities = capabilities_from_profile(resolved_profile)
+        self.adapter_declaration = AdapterDeclaration(name=provider)
 
     # -- request plumbing ---------------------------------------------------
 
@@ -160,16 +171,17 @@ class OpenAIChatModel(BaseChatModel):
             "model": self._model,
             "messages": convert_to_openai_messages(list(messages)),
         }
-        extra = dict(kwargs)
+        extra = dict(self._default_request_kwargs)
+        extra.update(kwargs)
         tools = extra.pop("tools", None)
         if tools:
             payload["tools"] = tools
         response_format = extra.pop("response_format", None)
         if response_format is not None:
             payload["response_format"] = response_format
+        payload.update(extra)
         if stream:
             payload["stream"] = True
-        payload.update(extra)
         return payload
 
     def _error_common(
@@ -360,17 +372,20 @@ class OpenAIChatModel(BaseChatModel):
                     "args": function.get("arguments") or "",
                 }
             )
+        chunk_metadata: dict[str, Any] = {
+            "provider": self._provider,
+            "model": data.get("model", self._model),
+            "finish_reason": choice.get("finish_reason"),
+            "id": data.get("id"),
+            "raw": data,
+        }
+        if delta.get("reasoning_content") is not None:
+            chunk_metadata["reasoning_content"] = delta["reasoning_content"]
         return AIMessageChunk(
             content=content,
             tool_call_chunks=tool_call_chunks,
             usage_metadata=self._usage_metadata(data.get("usage")),
-            response_metadata={
-                "provider": self._provider,
-                "model": data.get("model", self._model),
-                "finish_reason": choice.get("finish_reason"),
-                "id": data.get("id"),
-                "raw": data,
-            },
+            response_metadata=chunk_metadata,
         )
 
     def _decode_json(self, response: httpx.Response) -> dict[str, Any]:

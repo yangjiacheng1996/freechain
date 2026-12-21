@@ -14,6 +14,13 @@ Provider adapters and ``init_chat_model`` / the provider registry live in
 from __future__ import annotations
 
 from .base import BaseChatModel, BoundChatModel
+from .conformance import (
+    CONTRACT_VERSION,
+    AdapterDeclaration,
+    ConformanceError,
+    check_adapter_declaration,
+    check_model_conformance,
+)
 from .errors import (
     ModelAuthenticationError,
     ModelConnectionError,
@@ -32,6 +39,7 @@ from .openai_compatible import DEFAULT_BASE_URL, OpenAIChatModel
 from .profile import ModelProfile, StructuredOutputMethod
 from .registry import (
     PROVIDER_PRESETS,
+    ConfigurableChatModel,
     ProviderPreset,
     init_chat_model,
     list_providers,
@@ -48,8 +56,15 @@ __all__ = [
     # OpenAI-compatible HTTP adapter (zero SDK, Q63)
     "DEFAULT_BASE_URL",
     "OpenAIChatModel",
+    # adapter contract + conformance kit (Q64)
+    "CONTRACT_VERSION",
+    "AdapterDeclaration",
+    "ConformanceError",
+    "check_adapter_declaration",
+    "check_model_conformance",
     # registry / init_chat_model (Q60-Q62)
     "PROVIDER_PRESETS",
+    "ConfigurableChatModel",
     "ProviderPreset",
     "init_chat_model",
     "list_providers",

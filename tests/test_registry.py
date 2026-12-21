@@ -16,6 +16,7 @@ import pytest
 from freechain.chat_models import (
     PROVIDER_PRESETS,
     BaseChatModel,
+    ConfigurableChatModel,
     OpenAIChatModel,
     init_chat_model,
     list_providers,
@@ -48,7 +49,11 @@ def test_init_chat_model_parses_provider_prefix() -> None:
     profile = model.model_profile
     assert profile.provider == "deepseek"
     assert profile.model_name == "deepseek-flash"
-    assert profile.structured_output_methods == ("json_object", "tool_calling")
+    assert profile.structured_output_methods == (
+        "json_schema",
+        "json_object",
+        "tool_calling",
+    )
     assert model.base_url == PROVIDER_PRESETS["deepseek"].base_url
 
 
@@ -67,7 +72,10 @@ def test_init_chat_model_minimax_preset() -> None:
     model = init_chat_model("minimax:MiniMax-M4", api_key="sk-test")
     assert isinstance(model, OpenAIChatModel)
     assert model.base_url == "https://api.minimaxi.com/v1"
-    assert model.model_profile.structured_output_methods == ("tool_calling",)
+    assert model.model_profile.structured_output_methods == (
+        "json_object",
+        "tool_calling",
+    )
 
 
 def test_init_chat_model_model_provider_param() -> None:
@@ -129,9 +137,9 @@ def test_init_chat_model_empty_model_raises() -> None:
         init_chat_model("   ")
 
 
-def test_init_chat_model_configurable_fields_not_implemented() -> None:
-    with pytest.raises(NotImplementedError, match="configurable_fields"):
-        init_chat_model("openai:gpt-4o", configurable_fields=("model",))
+def test_init_chat_model_configurable_fields_returns_configurable_model() -> None:
+    model = init_chat_model("openai:gpt-4o", api_key="sk-test", configurable_fields=["model"])
+    assert isinstance(model, ConfigurableChatModel)
 
 
 # ---------------------------------------------------------------------------

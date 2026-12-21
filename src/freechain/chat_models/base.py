@@ -41,6 +41,7 @@ from .errors import StructuredOutputError
 from .profile import ModelProfile, StructuredOutputMethod, profile_from_capabilities
 
 if TYPE_CHECKING:
+    from .conformance import AdapterDeclaration
     from .structured import StructuredOutputModel
 
 __all__ = ["BaseChatModel", "BoundChatModel"]
@@ -67,6 +68,12 @@ class BaseChatModel(ABC):
     #: users may override it (``model.profile = ModelProfile(...)``).  When
     #: ``None`` a profile is derived from ``model_name`` / ``capabilities``.
     profile: ModelProfile | None = None
+
+    #: Optional provider adapter declaration (Q64): adapter-contract version,
+    #: supported freechain version range and external SDK constraints.
+    #: Validated by
+    #: :func:`freechain.chat_models.conformance.check_adapter_declaration`.
+    adapter_declaration: AdapterDeclaration | None = None
 
     @property
     def model_profile(self) -> ModelProfile:

@@ -33,6 +33,7 @@ from freechain.chat_models.errors import StructuredOutputError
 from freechain.chat_models.profile import StructuredOutputMethod, select_structured_output_method
 from freechain.chat_models.structured import (
     build_schema_tool,
+    native_format_instruction,
     parse_structured_json_text,
     resolve_schema,
     validate_structured_data,
@@ -142,19 +143,22 @@ class _ResponseFormatSupport:
         self.method = method
         self.tool: Tool | None = None
         self.response_format: dict[str, Any] | None = None
+        self.instruction: SystemMessage | None = None
         if method == "tool_calling":
             self.tool = build_schema_tool(self.resolved)
-        elif method == "json_schema":
-            self.response_format = {
-                "type": "json_schema",
-                "json_schema": {
-                    "name": self.resolved.name,
-                    "schema": self.resolved.json_schema,
-                    "strict": True,
-                },
-            }
         else:
-            self.response_format = {"type": "json_object"}
+            self.instruction = native_format_instruction(self.resolved)
+            if method == "json_schema":
+                self.response_format = {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": self.resolved.name,
+                        "schema": self.resolved.json_schema,
+                        "strict": True,
+                    },
+                }
+            else:
+                self.response_format = {"type": "json_object"}
 
     def node_update(self, response: AIMessage) -> dict[str, Any]:
         if self.tool is not None:
@@ -557,6 +561,8 @@ def create_agent(
             if system_message is not None:
                 prompts.append(system_message)
             prompts.extend(await _collect_dynamic_prompts_async(middleware_list, state, rt))
+            if format_support is not None and format_support.instruction is not None:
+                prompts.append(format_support.instruction)
             if prompts:
                 messages = [*prompts, *messages]
             request = ModelRequest(messages=messages, state=state, runtime=rt)
@@ -582,6 +588,8 @@ def create_agent(
             if system_message is not None:
                 prompts.append(system_message)
             prompts.extend(_collect_dynamic_prompts(middleware_list, state, rt))
+            if format_support is not None and format_support.instruction is not None:
+                prompts.append(format_support.instruction)
             if prompts:
                 messages = [*prompts, *messages]
             request = ModelRequest(messages=messages, state=state, runtime=rt)

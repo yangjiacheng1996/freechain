@@ -25,7 +25,14 @@ from pydantic import BaseModel
 
 from freechain.agents import AgentState, create_agent
 from freechain.chat_models import FakeChatModel, StructuredOutputError
-from freechain.messages import AIMessage, HumanMessage, Message, ToolMessage, add_messages
+from freechain.messages import (
+    AIMessage,
+    HumanMessage,
+    Message,
+    SystemMessage,
+    ToolMessage,
+    add_messages,
+)
 from freechain.tools import Tool, tool
 
 
@@ -83,6 +90,18 @@ def test_response_format_native_json_schema_strategy() -> None:
     sent = model.calls[0]["kwargs"]["response_format"]
     assert sent["type"] == "json_schema"
     assert sent["json_schema"]["name"] == "Person"
+
+
+def test_response_format_native_prepends_schema_instruction() -> None:
+    model = FakeChatModel(
+        [AIMessage(content='{"name": "Bob", "age": 40}')],
+        capabilities=frozenset({"structured_output:json_object"}),
+    )
+    agent = create_agent(model, response_format=Person)
+    agent.invoke({"messages": [HumanMessage("who?")]})
+    sent = model.calls[0]["messages"]
+    assert isinstance(sent[0], SystemMessage)
+    assert "valid JSON object" in sent[0].text
 
 
 def test_response_format_native_with_tool_loop() -> None:
