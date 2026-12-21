@@ -7,9 +7,10 @@
 > **运行期承诺**：freechain 与 LangChain 毫无运行期关系——不 import、不承载其对象、不复制其
 > 类层次（AGENTS.md §1.3 / §2.3 / §8.2）。本表只作迁移与行为锚点参考。
 >
-> **差分测试**：计划对双方都实现的核心 API 建差分场景（固定 LangChain 版本于测试依赖组）。
-> 截至当前尚未加入 LangChain 开发依赖（属依赖变更，需发起者批准），故本表先以契约测试 +
-> 人工锚点维护；加入差分测试属后续义务。
+> **差分测试**：对双方都实现的核心 API 建差分场景（上游固定版本于测试依赖组）。
+> 发起者已批准把 LangChain / LangGraph 加入 PEP 735 `differential` 依赖组（`langchain>=1.7,<2`、
+> `langgraph>=1.3,<2`，仅测试期、不进运行时 / 发行包，符合 AGENTS.md Q86 / Q92）。差分用例尚未
+> 编写——这是加入依赖后的下一步义务；在此之前本表以契约测试 + 人工锚点维护。
 
 ---
 
@@ -64,7 +65,7 @@
 | `AgentMiddleware` 双轨 | `AgentMiddleware` | SAME（核心） | 节点轨 `before_agent` / `before_model` / `after_model` / `after_agent` + 包装轨 `wrap_model_call` / `wrap_tool_call`；`before_*` 正序、`after_*` 逆序、`wrap_*` 外到内。 |
 | `state_schema` / `tools` / `filter_tools` / `dynamic_prompt` | 对应能力 | SAME（等价） | middleware 可声明状态字段、注入/过滤工具、动态系统提示。 |
 | 异步钩子（`a*`） | async middleware | SAME（等价） | 异步工具 / 钩子触发异步图；同步 `wrap_*` 覆盖在异步 agent 中需实现异步对应钩子（STRICTER：显式报错而非静默绕过）。 |
-| Goal 插件（强制） | LangChain 无完全等价（`deepagents` / 自定义） | DIFF（自研） | 强制 idle 边界评审；`Verdict` done/continue/blocked/paused/wait；`max_rounds` 护栏；continuation 注入。M1 缺省为保守 `DefaultGoalReviewer`，`ModelGoalReviewer` 可选。 |
+| Goal 插件（强制） | LangChain 无完全等价（`deepagents` / 自定义） | DIFF（自研） | 强制 idle 边界评审；`Verdict` done/continue/blocked/paused/wait；`max_rounds` 护栏；continuation 注入。**缺省即 `ModelGoalReviewer`（模型评审，发起者裁定 Q1=B）**——每次 idle 边界多一次独立评审调用；`DefaultGoalReviewer`（零调用、直接 done）或任意自定义 judge 可经 `goal_reviewer=` 显式选用。模型评审解析在 structured output 落地（M2）前为宽松匹配（CONTINUE/DONE 关键词）。 |
 | HITL | `HumanInTheLoopMiddleware` / interrupt | DEFERRED（基础已通） | `interrupt_before` / `interrupt_after` + checkpointer 暂停/恢复已回归；完整 HITL 中间件归 M3。 |
 
 ## 5. 持久化（freechain.persistence ↔ langgraph checkpoint）

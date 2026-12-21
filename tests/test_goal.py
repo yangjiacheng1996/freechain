@@ -45,6 +45,20 @@ def test_default_reviewer_finishes_without_continuation() -> None:
     assert result["messages"][-1].content == "final answer"
 
 
+def test_default_reviewer_is_model_based_and_isolated_from_calls() -> None:
+    """Q1=B: the default reviewer is ``ModelGoalReviewer`` — it makes a real
+    review call, but ``FakeChatModel`` answers it from the review channel and
+    keeps it out of ``model.calls`` so main-loop assertions stay clean.
+    """
+    model = FakeChatModel([AIMessage(content="final answer")])
+    agent = create_agent(model)  # default goal_reviewer = ModelGoalReviewer(model)
+    result = agent.invoke({"messages": [HumanMessage("do thing")]})
+    assert len(model.review_calls) == 1  # the mandatory model review happened
+    assert len(model.calls) == 1  # review is not counted as a main-loop call
+    assert result["messages"][-1].content == "final answer"
+    assert count_continuations(result["messages"]) == 0
+
+
 def test_custom_reviewer_continue_then_done() -> None:
     reviewer = ScriptedReviewer(
         [
@@ -175,14 +189,14 @@ def test_count_continuations_helper() -> None:
 
 
 def test_model_goal_reviewer_continue() -> None:
-    model = FakeChatModel([AIMessage(content="CONTINUE: more work needed")])
+    model = FakeChatModel(review_response=AIMessage(content="CONTINUE: more work needed"))
     reviewer = ModelGoalReviewer(model)
     verdict = reviewer.review([HumanMessage("task")], "objective")
     assert verdict.status == "continue"
 
 
 def test_model_goal_reviewer_done() -> None:
-    model = FakeChatModel([AIMessage(content="DONE: objective met")])
+    model = FakeChatModel(review_response=AIMessage(content="DONE: objective met"))
     reviewer = ModelGoalReviewer(model)
     verdict = reviewer.review([HumanMessage("task")], "objective")
     assert verdict.status == "done"

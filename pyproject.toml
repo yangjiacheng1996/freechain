@@ -58,6 +58,12 @@ dev = [
     "ruff>=0.9",
     "mypy>=1.14",
 ]
+# 差分测试依赖组（AGENTS.md Q92）：上游 LangChain / LangGraph 仅用于测试期同场景
+# 对跑（SAME / STRICTER / DIFF 三态），不进入运行时 / 发行包；未安装时差分用例 skip。
+differential = [
+    "langchain>=1.7,<2",
+    "langgraph>=1.3,<2",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

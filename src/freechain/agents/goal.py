@@ -8,11 +8,12 @@ injected and the inner ReAct loop runs again.  A ``max_rounds`` guardrail
 bounds how many continuations one run may inject.
 
 The reviewer is pluggable (Q72): ``create_agent`` accepts any
-:class:`GoalReviewer`.  For this M1 slice the default reviewer is
-:class:`DefaultGoalReviewer`, a conservative "confirm done" reviewer that adds
-no extra model call; the model-based :class:`ModelGoalReviewer` (Q73) is
-provided and can be selected explicitly.  The model-based reviewer is expected
-to become the default once structured output lands.
+:class:`GoalReviewer`.  The default reviewer is the model-based
+:class:`ModelGoalReviewer` (Q73) driving the agent's model (one extra review
+call per idle boundary); :class:`DefaultGoalReviewer` is a conservative
+"confirm done" reviewer that adds no extra model call and can be selected to
+opt out of review.  ``ModelGoalReviewer`` parsing is lenient until structured
+output lands (M2).
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
 from freechain.chat_models import BaseChatModel
-from freechain.messages import AIMessage, BaseMessage, HumanMessage
+from freechain.messages import GOAL_REVIEW_MARKER, AIMessage, BaseMessage, HumanMessage
 
 __all__ = [
     "CONTINUATION_MARKER",
@@ -61,14 +62,14 @@ class GoalReviewer(Protocol):
 
 
 class DefaultGoalReviewer:
-    """Conservative M1 default reviewer: confirms ``done``.
+    """Conservative opt-out reviewer: confirms ``done``.
 
-    It adds no extra model call, so the happy path is unchanged.  Replace it
-    with :class:`ModelGoalReviewer` (or a custom judge) for real review.
+    Adds no extra model call.  Select it (or any custom judge) in place of the
+    model-based :class:`ModelGoalReviewer` default when review is not wanted.
     """
 
     def review(self, messages: Sequence[BaseMessage], objective: str) -> Verdict:
-        return Verdict(status="done", reason="objective accepted (M1 default reviewer)")
+        return Verdict(status="done", reason="objective accepted (opt-out reviewer)")
 
 
 class ModelGoalReviewer:
@@ -91,7 +92,14 @@ class ModelGoalReviewer:
             "If more work is required, start your reply with CONTINUE and say "
             "why and the next step. Otherwise reply DONE."
         )
-        response = self._model.invoke([*messages, HumanMessage(content=prompt)])
+        # The review request is flagged with GOAL_REVIEW_MARKER so test fixtures
+        # (FakeChatModel) can recognise it; providers never see the marker
+        # because OpenAI conversion drops additional_kwargs.
+        review_request = HumanMessage(
+            content=prompt,
+            additional_kwargs={GOAL_REVIEW_MARKER: True},
+        )
+        response = self._model.invoke([*messages, review_request])
         text = response.text if isinstance(response, AIMessage) else str(response.content)
         if "continue" in text.lower():
             return Verdict(status="continue", reason=text)

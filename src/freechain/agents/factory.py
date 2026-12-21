@@ -40,7 +40,7 @@ from freechain.tools.node import (
     make_tool_node,
 )
 
-from .goal import DefaultGoalReviewer, GoalReviewer, make_goal_node
+from .goal import GoalReviewer, ModelGoalReviewer, make_goal_node
 from .middleware import AgentMiddleware, ModelRequest
 from .state import AgentState
 
@@ -349,7 +349,11 @@ def create_agent(
         tools: tools for the agent; ``None`` / empty yields a model-only agent.
         system_prompt: ``str`` or :class:`SystemMessage` prepended to model input.
         middleware: middleware instances (Q77-Q79).
-        goal_reviewer: Goal plugin reviewer (Q71-Q73).
+        goal_reviewer: Goal plugin reviewer (Q71-Q73).  Defaults to a
+            model-based :class:`~freechain.agents.goal.ModelGoalReviewer`
+            driving ``model`` (one extra review call per idle boundary); pass
+            :class:`~freechain.agents.goal.DefaultGoalReviewer` (or any custom
+            judge) to override.
         objective: goal objective; defaults to the first user message.
         max_rounds: guardrail bounding continuation rounds (Q71).
         strict_tool_errors: when ``True``, tool errors propagate instead of
@@ -492,7 +496,7 @@ def create_agent(
     builder.add_node(
         GOAL_NODE,
         make_goal_node(
-            goal_reviewer if goal_reviewer is not None else DefaultGoalReviewer(),
+            goal_reviewer if goal_reviewer is not None else ModelGoalReviewer(model),
             objective=objective,
             max_rounds=max_rounds,
             loop_target=BEFORE_MODEL_NODE if has_middleware else MODEL_NODE,

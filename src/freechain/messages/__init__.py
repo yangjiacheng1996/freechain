@@ -58,6 +58,14 @@ from .convert import (
 )
 from .utils import aggregate_message_chunks, filter_messages, merge_message_runs, trim_messages
 
+#: ``additional_kwargs`` key flagging a goal-review request (AGENTS.md Q73).
+#: ``ModelGoalReviewer`` stamps it on its review prompt so components that must
+#: recognise review calls -- e.g. the ``FakeChatModel`` testing fixture -- can do
+#: so without importing the goal module (``messages`` is the dependency-free leaf
+#: that both ``agents`` and ``chat_models`` import).  It never reaches providers:
+#: OpenAI conversion drops ``additional_kwargs``.
+GOAL_REVIEW_MARKER = "freechain_goal_review"
+
 __all__ = [
     # message classes
     "AIMessage",
@@ -73,6 +81,8 @@ __all__ = [
     "MessagesState",
     "RemoveMessage",
     "add_messages",
+    # message-level markers
+    "GOAL_REVIEW_MARKER",
     # content-block vocabulary
     "Annotation",
     "AudioContentBlock",
