@@ -1,14 +1,57 @@
-"""freechain chat models (M1 slice 3).
+"""freechain chat models (M1 slice 3 + M2 provider layer).
 
 Public surface: the provider-agnostic :class:`BaseChatModel` contract, the
-:class:`BoundChatModel` wrapper produced by ``bind_tools``, and the
-:class:`FakeChatModel` offline-testing fixture.  Real provider adapters
-(OpenAI-compatible HTTP, etc.) land in M2.
+:class:`BoundChatModel` wrapper produced by ``bind_tools``, structured output
+:class:`StructuredOutputModel` (returned by ``with_structured_output``), the
+:class:`ModelProfile` capability declaration and the unified error family
+(Q69/Q70), plus the :class:`FakeChatModel` offline-testing fixture.
+
+Provider adapters and ``init_chat_model`` / the provider registry live in
+:mod:`freechain.chat_models.openai_compatible` and
+:mod:`freechain.chat_models.registry`.
 """
 
 from __future__ import annotations
 
 from .base import BaseChatModel, BoundChatModel
+from .errors import (
+    ModelAuthenticationError,
+    ModelConnectionError,
+    ModelContentRefusalError,
+    ModelContextLengthError,
+    ModelError,
+    ModelRateLimitError,
+    ModelServerError,
+    ModelTimeoutError,
+    ModelToolCallError,
+    ModelUnknownError,
+    StructuredOutputError,
+)
 from .fake import FakeChatModel
+from .profile import ModelProfile, StructuredOutputMethod
+from .structured import StructuredOutputModel, StructuredOutputResult
 
-__all__ = ["BaseChatModel", "BoundChatModel", "FakeChatModel"]
+__all__ = [
+    # core contract
+    "BaseChatModel",
+    "BoundChatModel",
+    "FakeChatModel",
+    # capability profile (Q70)
+    "ModelProfile",
+    "StructuredOutputMethod",
+    # structured output (Q70)
+    "StructuredOutputError",
+    "StructuredOutputModel",
+    "StructuredOutputResult",
+    # unified error family (Q69)
+    "ModelAuthenticationError",
+    "ModelConnectionError",
+    "ModelContentRefusalError",
+    "ModelContextLengthError",
+    "ModelError",
+    "ModelRateLimitError",
+    "ModelServerError",
+    "ModelTimeoutError",
+    "ModelToolCallError",
+    "ModelUnknownError",
+]

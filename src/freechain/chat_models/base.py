@@ -19,22 +19,29 @@ Design notes for this M1 slice:
   bound tools (as OpenAI-style function schemas) to the wrapped model's
   generation hooks via a ``tools`` keyword.  How a provider actually uses them
   is an M2 adapter concern.
-* Capability declaration is kept minimal here (``model_name`` + a
-  ``capabilities`` frozenset); the full Q70 model profile lands with the M2
-  provider adapters.
+* Capability declaration uses ``model_name`` + a ``capabilities`` frozenset
+  plus the structured :class:`~freechain.chat_models.profile.ModelProfile`
+  (Q70); ``model_profile`` derives a profile from the tags when no explicit
+  profile is set.
 """
 
 from __future__ import annotations
 
 import functools
 from abc import ABC, abstractmethod
-from collections.abc import AsyncIterator, Iterator, Sequence
-from typing import Any
+from collections.abc import AsyncIterator, Callable, Iterator, Sequence
+from typing import TYPE_CHECKING, Any
 
 import anyio.to_thread
 
 from freechain.messages import AIMessage, AIMessageChunk, BaseMessage
 from freechain.tools import Tool
+
+from .errors import StructuredOutputError
+from .profile import ModelProfile, StructuredOutputMethod, profile_from_capabilities
+
+if TYPE_CHECKING:
+    from .structured import StructuredOutputModel
 
 __all__ = ["BaseChatModel", "BoundChatModel"]
 
@@ -52,9 +59,21 @@ class BaseChatModel(ABC):
     model_name: str = ""
 
     #: Minimal capability declaration (Q58).  A frozenset of capability tags
-    #: such as ``"tools"``, ``"streaming"``, ``"structured_output"``.  The full
-    #: Q70 profile is deferred to the M2 provider adapters.
+    #: such as ``"tools"``, ``"streaming"``, ``"structured_output:json_schema"``.
+    #: Used to derive a :class:`ModelProfile` when no explicit ``profile`` is set.
     capabilities: frozenset[str] = frozenset()
+
+    #: Explicit capability profile (Q70).  Adapters set this on the instance;
+    #: users may override it (``model.profile = ModelProfile(...)``).  When
+    #: ``None`` a profile is derived from ``model_name`` / ``capabilities``.
+    profile: ModelProfile | None = None
+
+    @property
+    def model_profile(self) -> ModelProfile:
+        """The effective :class:`ModelProfile` for this model (Q70)."""
+        if self.profile is not None:
+            return self.profile
+        return profile_from_capabilities(self.model_name, self.capabilities)
 
     # -- hooks subclasses implement -----------------------------------------
 
@@ -112,6 +131,37 @@ class BaseChatModel(ABC):
         """
         return BoundChatModel(self, tools, **kwargs)
 
+    def with_structured_output(
+        self,
+        schema: Any,
+        *,
+        method: StructuredOutputMethod | None = None,
+        max_retries: int = 0,
+        retry_hook: Callable[[StructuredOutputError, int], bool] | None = None,
+    ) -> StructuredOutputModel:
+        """Return a structured-output model view over this model (Q58 / Q70).
+
+        Args:
+            schema: Pydantic ``BaseModel`` subclass, ``TypedDict``, or a
+                JSON-schema ``dict`` (object-only validation for raw dicts).
+            method: structured-output strategy — ``"json_schema"``,
+                ``"json_object"`` or ``"tool_calling"``.  When ``None`` it is
+                auto-selected from :attr:`model_profile` (Q70).
+            max_retries: how many additional attempts to make after a parse /
+                validation failure (default ``0`` — no retry).
+            retry_hook: optional ``(error, attempt) -> bool`` hook consulted
+                before each retry; returning ``False`` gives up immediately.
+        """
+        from .structured import StructuredOutputModel
+
+        return StructuredOutputModel(
+            self,
+            schema,
+            method=method,
+            max_retries=max_retries,
+            retry_hook=retry_hook,
+        )
+
 
 class BoundChatModel(BaseChatModel):
     """A model with tools bound, produced by :meth:`BaseChatModel.bind_tools`.
@@ -133,6 +183,7 @@ class BoundChatModel(BaseChatModel):
         self._bind_kwargs = bind_kwargs
         self.model_name = bound.model_name
         self.capabilities = bound.capabilities
+        self.profile = bound.profile
 
     @property
     def bound(self) -> BaseChatModel:

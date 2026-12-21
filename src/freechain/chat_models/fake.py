@@ -23,6 +23,7 @@ from freechain.messages import (
 )
 
 from .base import BaseChatModel
+from .profile import ModelProfile
 
 __all__ = ["FakeChatModel"]
 
@@ -62,6 +63,8 @@ class FakeChatModel(BaseChatModel):
             ``review_response`` (default ``AIMessage(content="DONE")``) so the
             reviewer cannot starve the main loop across turns.  Set it to drive
             a specific verdict (e.g. ``CONTINUE ...``) in reviewer tests.
+        profile: explicit :class:`ModelProfile` override (Q70); when ``None``
+            the profile is derived from ``model_name`` / ``capabilities``.
     """
 
     def __init__(
@@ -71,9 +74,11 @@ class FakeChatModel(BaseChatModel):
         model_name: str = "fake-chat-model",
         capabilities: frozenset[str] = frozenset({"streaming"}),
         review_response: AIMessage | None = None,
+        profile: ModelProfile | None = None,
     ) -> None:
         self.model_name = model_name
         self.capabilities = capabilities
+        self.profile = profile
         self._responses: list[FakeResponse] = list(responses) if responses else []
         self._index = 0
         self._review_response = review_response
