@@ -32,11 +32,17 @@ SQLite checkpoint 持久化；离线示例见 `examples/quickstart.py`。
 - **多模态翻译**：内容块 ↔ OpenAI parts 双向翻译（`text` / `image_url` / `input_audio` / `file`；
   `video` 不支持，与 OpenAI chat completions 一致），请求侧 `convert_to_openai_messages`、
   响应侧 `openai_content_to_blocks`（适配器已接入）；
-- **`batch` / `abatch`**：批量入口（顺序默认实现；`return_exceptions` 可选收集异常；适配器可覆盖）。
+- **`batch` / `abatch`**：批量入口（顺序默认实现；`return_exceptions` 可选收集异常；适配器可覆盖）；
+- **显式探测端点**：`OpenAIChatModel.list_models()`（`GET /models`）与 `test_connection()`
+  （`ConnectionResult`，provider 错误不抛出而上报）——均为 Q68 显式出网入口；
+- **provider 插件发现**：`discover_providers(allow=…, deny=…)` 从 `freechain.providers`
+  entry-point 组**显式**加载（绝不隐式发现），`allow` 限定可信发行包白名单；
+- **预设模型元数据**：`PROVIDER_PRESETS` 携带 provider 级 context_window / vision / reasoning
+  默认值（deepseek / minimax 取自厂商文档；openai 保守留空），均可经 `profile=` 覆盖。
 
-**M2 仍未覆盖（待讨论的 B 类）**：原生协议薄适配器（Anthropic / Gemini 等）、显式
-list models / test connection API、可选 provider 插件发现、预设模型元数据具体值
-（详见周报）。`batch` / `abatch` 与多模态翻译已完成（2026-12-22）。
+**B 类收尾说明**：原生协议薄适配器（Anthropic / Gemini 等）**不做**——发起者裁定统一使用
+OpenAI 格式；其余 B 类（list models / test connection、provider 插件发现、预设模型元数据、
+多模态翻译、`batch` / `abatch`）均已完成（2026-12-22）。
 
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
 placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，

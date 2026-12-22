@@ -8,7 +8,9 @@ constructor arguments (Q66).
 Capabilities (Q58/Q70): sync + async ``invoke`` / ``ainvoke``, SSE streaming
 ``stream`` / ``astream`` (content deltas + ``tool_call_chunks``), ``bind_tools``
 (forwarded as OpenAI function schemas), provider-native structured output via
-``response_format`` and the ``tool_calling`` strategy pool.
+``response_format`` and the ``tool_calling`` strategy pool.  Explicit
+``list_models()`` / ``test_connection()`` probe endpoints (Q68 egress entry
+points — they only touch the network when called).
 
 Raw responses: vendor-specific fields are preserved under
 ``AIMessage.response_metadata`` (``finish_reason`` / ``model`` / ``id`` /
@@ -23,6 +25,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any, NoReturn
 
 import httpx
@@ -42,6 +45,7 @@ from .errors import (
     ModelConnectionError,
     ModelContentRefusalError,
     ModelContextLengthError,
+    ModelError,
     ModelRateLimitError,
     ModelServerError,
     ModelTimeoutError,
@@ -54,13 +58,30 @@ from .profile import (
     capabilities_from_profile,
 )
 
-__all__ = ["DEFAULT_BASE_URL", "OpenAIChatModel"]
+__all__ = ["DEFAULT_BASE_URL", "ConnectionResult", "OpenAIChatModel"]
 
 #: Default endpoint (OpenAI's public API).  Presets in the provider registry
 #: override this per provider (Q62).
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 
 _DEFAULT_STRUCTURED_METHODS: tuple[StructuredOutputMethod, ...] = ("tool_calling",)
+
+
+@dataclass(frozen=True)
+class ConnectionResult:
+    """Outcome of an explicit connection probe (Q68).
+
+    Attributes:
+        ok: whether the probe reached the provider and authenticated.
+        model_count: number of model ids reported by ``GET /models`` on
+            success (``None`` on failure).
+        error: the mapped :class:`~freechain.chat_models.errors.ModelError`
+            when the probe failed (``None`` on success).
+    """
+
+    ok: bool
+    model_count: int | None = None
+    error: ModelError | None = None
 
 
 class OpenAIChatModel(BaseChatModel):
@@ -521,3 +542,55 @@ class OpenAIChatModel(BaseChatModel):
         finally:
             if owned:
                 await client.aclose()
+
+    # -- explicit probe endpoints (Q68 egress entry points) -----------------
+
+    def list_models(self) -> list[str]:
+        """Explicitly list available model ids via ``GET /models`` (Q68).
+
+        This is an explicit egress entry point — it only performs a network
+        request when called.  Raises the mapped :class:`ModelError` family on
+        failure (see :meth:`test_connection` for a non-raising probe).
+        """
+        url = f"{self._base_url.rstrip('/')}/models"
+        headers = self._headers()
+        try:
+            if self._http_client is not None:
+                response = self._http_client.get(url, headers=headers)
+            else:
+                with httpx.Client(timeout=self._timeout) as client:
+                    response = client.get(url, headers=headers)
+        except httpx.TimeoutException as exc:
+            raise self._timeout_error(exc) from exc
+        except httpx.TransportError as exc:
+            raise self._connection_error(exc) from exc
+        if response.status_code >= 400:
+            self._raise_for_status(response)
+        data = self._decode_json(response)
+        models = data.get("data")
+        if not isinstance(models, list):
+            raise ModelUnknownError(
+                "provider /models response has no 'data' list",
+                **self._error_common(
+                    status_code=response.status_code, body=data, raw_response=data
+                ),
+            )
+        ids = [
+            entry["id"]
+            for entry in models
+            if isinstance(entry, dict) and isinstance(entry.get("id"), str)
+        ]
+        return sorted(ids)
+
+    def test_connection(self) -> ConnectionResult:
+        """Probe credentials + reachability via ``GET /models`` (Q68).
+
+        Unlike :meth:`list_models`, this never raises for provider errors — it
+        reports the outcome (``ok`` / ``error``) so callers can branch without
+        ``try`` / ``except``.
+        """
+        try:
+            models = self.list_models()
+        except ModelError as exc:
+            return ConnectionResult(ok=False, model_count=None, error=exc)
+        return ConnectionResult(ok=True, model_count=len(models), error=None)

@@ -8,16 +8,20 @@ credential/endpoint overrides (Q66).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import importlib.metadata
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import pytest
 
 from freechain.chat_models import (
+    PROVIDER_ENTRY_POINT_GROUP,
     PROVIDER_PRESETS,
     BaseChatModel,
     ConfigurableChatModel,
+    ModelProfile,
     OpenAIChatModel,
+    discover_providers,
     init_chat_model,
     list_providers,
     register_chat_model,
@@ -191,3 +195,131 @@ def test_registered_provider_takes_precedence_over_preset() -> None:
     # after unregistering, the built-in preset is back
     preset_model = init_chat_model("deepseek:deepseek-flash", api_key="sk-test")
     assert isinstance(preset_model, OpenAIChatModel)
+
+
+# ---------------------------------------------------------------------------
+# Preset model metadata (Q70)
+# ---------------------------------------------------------------------------
+
+
+def test_preset_metadata_deepseek_and_minimax() -> None:
+    deepseek = init_chat_model("deepseek:deepseek-flash", api_key="sk-test")
+    profile = deepseek.model_profile
+    assert profile.context_window == 1_000_000
+    assert profile.max_output_tokens == 384_000
+    assert profile.supports_vision is True
+    assert profile.supports_reasoning is True
+
+    minimax = init_chat_model("minimax:MiniMax-M4", api_key="sk-test")
+    mp = minimax.model_profile
+    assert mp.context_window == 1_024_000
+    assert mp.supports_vision is True
+    assert mp.supports_reasoning is True
+
+    # OpenAI metadata varies across its model family: conservative default,
+    # callers override with profile=
+    openai = init_chat_model("openai:gpt-4o", api_key="sk-test")
+    assert openai.model_profile.context_window is None
+
+
+def test_preset_metadata_overridable_by_profile() -> None:
+    override = ModelProfile(
+        provider="deepseek",
+        model_name="custom",
+        context_window=128_000,
+        supports_vision=False,
+        supports_reasoning=False,
+        supports_tools=True,
+        supports_streaming=True,
+        structured_output_methods=("tool_calling",),
+    )
+    model = init_chat_model("deepseek:deepseek-flash", api_key="sk-test", profile=override)
+    assert model.model_profile.context_window == 128_000
+    assert model.model_profile.supports_vision is False
+
+
+# ---------------------------------------------------------------------------
+# Provider plugin discovery (Q61) — explicit, entry-point based, allow/deny
+# ---------------------------------------------------------------------------
+
+
+class _FakeDist:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+
+class _FakeEntryPoint:
+    def __init__(self, name: str, dist_name: str, loader: Callable[[], Any]) -> None:
+        self.name = name
+        self.dist = _FakeDist(dist_name)
+        self._loader = loader
+
+    def load(self) -> Any:
+        return self._loader()
+
+
+def test_discover_providers_loads_and_registers(monkeypatch: pytest.MonkeyPatch) -> None:
+    loaded: list[str] = []
+
+    def register_acme() -> None:
+        loaded.append("acme")
+        register_chat_model("acme-disc", _custom_factory)
+
+    def entry_points(group: str) -> list[_FakeEntryPoint]:
+        assert group == PROVIDER_ENTRY_POINT_GROUP
+        return [_FakeEntryPoint("acme", "acme-dist", register_acme)]
+
+    monkeypatch.setattr(importlib.metadata, "entry_points", entry_points)
+    try:
+        names = discover_providers()
+        assert names == ["acme-disc"]
+        assert loaded == ["acme"]
+        assert "acme-disc" in list_providers()
+    finally:
+        unregister_chat_model("acme-disc")
+
+
+def test_discover_providers_allow_and_deny(monkeypatch: pytest.MonkeyPatch) -> None:
+    called: list[str] = []
+
+    def register_a() -> None:
+        called.append("a")
+
+    def register_b() -> None:
+        called.append("b")
+
+    def entry_points(group: str) -> list[_FakeEntryPoint]:
+        return [
+            _FakeEntryPoint("a", "dist-a", register_a),
+            _FakeEntryPoint("b", "dist-b", register_b),
+        ]
+
+    monkeypatch.setattr(importlib.metadata, "entry_points", entry_points)
+    discover_providers(allow=["dist-a"])
+    assert called == ["a"]
+    discover_providers(deny=["dist-a"])
+    assert called == ["a", "b"]
+    discover_providers(allow=["dist-zz"])
+    assert called == ["a", "b"]
+
+
+def test_discover_providers_module_side_effect(monkeypatch: pytest.MonkeyPatch) -> None:
+    # a non-callable entry-point value: loading imports the module, whose
+    # import side effect registers the provider
+    def register_on_import() -> object:
+        register_chat_model("acme-mod", _custom_factory)
+        return object()
+
+    def entry_points(group: str) -> list[_FakeEntryPoint]:
+        return [_FakeEntryPoint("acme-mod", "acme-dist", register_on_import)]
+
+    monkeypatch.setattr(importlib.metadata, "entry_points", entry_points)
+    try:
+        assert discover_providers() == ["acme-mod"]
+    finally:
+        unregister_chat_model("acme-mod")
+
+
+def test_discover_providers_no_entry_points(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(importlib.metadata, "entry_points", lambda group: [])
+    assert discover_providers() == []

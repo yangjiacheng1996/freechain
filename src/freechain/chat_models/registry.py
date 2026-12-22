@@ -18,10 +18,16 @@ per call through LangChain-compatible runtime config::
     model = init_chat_model("deepseek:deepseek-flash", api_key=key,
                             configurable_fields=["model", "temperature"])
     model.invoke(messages, config={"configurable": {"model": "deepseek-v4-pro"}})
+
+Third-party provider plugins are **never discovered implicitly**: call
+:func:`discover_providers` explicitly to load them from the
+``freechain.providers`` entry-point group, optionally narrowed to an explicit
+trusted distribution allowlist (Q61).
 """
 
 from __future__ import annotations
 
+import importlib.metadata
 from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -33,14 +39,20 @@ from .openai_compatible import DEFAULT_BASE_URL, OpenAIChatModel
 from .profile import ModelProfile, StructuredOutputMethod
 
 __all__ = [
+    "PROVIDER_ENTRY_POINT_GROUP",
     "PROVIDER_PRESETS",
     "ConfigurableChatModel",
     "ProviderPreset",
+    "discover_providers",
     "init_chat_model",
     "list_providers",
     "register_chat_model",
     "unregister_chat_model",
 ]
+
+#: Entry-point group that provider plugins declare to advertise themselves;
+#: :func:`discover_providers` loads from it only when called explicitly (Q61).
+PROVIDER_ENTRY_POINT_GROUP = "freechain.providers"
 
 #: Factory called as ``factory(model_name, **kwargs) -> BaseChatModel``.
 ChatModelFactory = Callable[..., BaseChatModel]
@@ -48,21 +60,33 @@ ChatModelFactory = Callable[..., BaseChatModel]
 
 @dataclass(frozen=True)
 class ProviderPreset:
-    """Built-in preset for a well-known OpenAI-compatible endpoint (Q62).
+    """Built-in preset for a well-known OpenAI-compatible endpoint (Q62 / Q70).
 
-    A preset only carries defaults for the generic adapter: base URL and the
-    structured-output strategies the provider is known to support.  No vendor
-    SDK is involved.
+    A preset carries defaults for the generic adapter: base URL, the
+    structured-output strategies the provider is known to support, and — where
+    the vendor documents them — provider-level model metadata (context window,
+    vision / reasoning support).  These are *defaults*: callers may override
+    everything by passing an explicit ``profile=`` to ``init_chat_model``.
+    No vendor SDK is involved.
     """
 
     base_url: str
     structured_output_methods: tuple[StructuredOutputMethod, ...] = ("tool_calling",)
     description: str = ""
+    context_window: int | None = None
+    max_output_tokens: int | None = None
+    supports_vision: bool = False
+    supports_reasoning: bool = False
 
 
 #: Tiny built-in OpenAI-compatible provider preset table (Q62).  Keep it small:
 #: unknown / native-protocol providers are added via explicit adapters
 #: (``register_chat_model``) or by passing a model instance directly.
+#:
+#: Model metadata below are provider-level defaults taken from the vendors'
+#: published docs (DeepSeek / MiniMax); they describe the flagship models and
+#: may differ per model — override with ``profile=`` when needed.  OpenAI is
+#: left conservative (metadata varies widely across its model family).
 PROVIDER_PRESETS: dict[str, ProviderPreset] = {
     "openai": ProviderPreset(
         base_url=DEFAULT_BASE_URL,
@@ -73,11 +97,18 @@ PROVIDER_PRESETS: dict[str, ProviderPreset] = {
         base_url="https://api.deepseek.com/v1",
         structured_output_methods=("json_schema", "json_object", "tool_calling"),
         description="DeepSeek OpenAI-compatible API",
+        context_window=1_000_000,
+        max_output_tokens=384_000,
+        supports_vision=True,
+        supports_reasoning=True,
     ),
     "minimax": ProviderPreset(
         base_url="https://api.minimaxi.com/v1",
         structured_output_methods=("json_object", "tool_calling"),
         description="MiniMax OpenAI-compatible API",
+        context_window=1_024_000,
+        supports_vision=True,
+        supports_reasoning=True,
     ),
 }
 
@@ -119,6 +150,11 @@ def unregister_chat_model(provider: str) -> None:
 def list_providers() -> tuple[str, ...]:
     """Known provider names: presets plus registered factories (sorted)."""
     return tuple(sorted({*PROVIDER_PRESETS, *_REGISTERED}))
+
+
+def _normalized(name: str) -> str:
+    """Normalise a provider / distribution name for comparison."""
+    return name.strip().lower()
 
 
 def _split_model_spec(model: str, model_provider: str | None) -> tuple[str | None, str]:
@@ -168,8 +204,12 @@ def _create_chat_model(
         profile = ModelProfile(
             provider=provider,
             model_name=model_name,
+            context_window=preset.context_window,
+            max_output_tokens=preset.max_output_tokens,
             supports_tools=True,
             supports_streaming=True,
+            supports_vision=preset.supports_vision,
+            supports_reasoning=preset.supports_reasoning,
             structured_output_methods=preset.structured_output_methods,
         )
     return OpenAIChatModel(
@@ -179,6 +219,37 @@ def _create_chat_model(
         profile=profile,
         **call_kwargs,
     )
+
+
+def discover_providers(
+    *,
+    allow: Sequence[str] | None = None,
+    deny: Sequence[str] = (),
+    group: str = PROVIDER_ENTRY_POINT_GROUP,
+) -> list[str]:
+    """Discover and load provider plugins from installed entry points (Q61).
+
+    Trust model: discovery is **never implicit** — it only happens when this
+    function is called.  Each entry point in ``group`` must resolve to a
+    zero-argument callable that registers providers via
+    :func:`register_chat_model` (a module that registers on import also works:
+    loading it is the side effect).  ``allow`` narrows loading to entry points
+    whose owning distribution is listed — the explicit trusted scope; ``deny``
+    removes distributions.  Returns the provider names newly registered.
+    """
+    allowed = {_normalized(name) for name in allow} if allow is not None else None
+    denied = {_normalized(name) for name in deny}
+    before = set(_REGISTERED)
+    for entry_point in importlib.metadata.entry_points(group=group):
+        dist_name = _normalized(getattr(getattr(entry_point, "dist", None), "name", "") or "")
+        if allowed is not None and dist_name not in allowed:
+            continue
+        if dist_name in denied:
+            continue
+        hook = entry_point.load()
+        if callable(hook):
+            hook()
+    return sorted(set(_REGISTERED) - before)
 
 
 class ConfigurableChatModel(BaseChatModel):

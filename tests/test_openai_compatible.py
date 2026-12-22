@@ -466,3 +466,61 @@ def test_stream_error_status_mapped() -> None:
     model, _ = _model(handler)
     with pytest.raises(ModelAuthenticationError):
         list(model.stream([HumanMessage("x")]))
+
+
+# ---------------------------------------------------------------------------
+# list_models / test_connection (Q68 explicit probe endpoints)
+# ---------------------------------------------------------------------------
+
+
+def test_list_models_returns_sorted_ids() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/v1/models"
+        assert request.headers["authorization"] == "Bearer sk-test"
+        return httpx.Response(
+            200, json={"data": [{"id": "b-model"}, {"id": "a-model"}, {"id": "c"}]}
+        )
+
+    model, seen = _model(handler)
+    assert model.list_models() == ["a-model", "b-model", "c"]
+    assert len(seen) == 1
+
+
+def test_list_models_raises_auth_error_on_401() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, json={"error": {"message": "bad key"}})
+
+    model, _ = _model(handler)
+    with pytest.raises(ModelAuthenticationError):
+        model.list_models()
+
+
+def test_list_models_rejects_missing_data_list() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"models": []})
+
+    model, _ = _model(handler)
+    with pytest.raises(ModelUnknownError, match="no 'data' list"):
+        model.list_models()
+
+
+def test_test_connection_success() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"data": [{"id": "m1"}, {"id": "m2"}]})
+
+    model, _ = _model(handler)
+    result = model.test_connection()
+    assert result.ok is True
+    assert result.model_count == 2
+    assert result.error is None
+
+
+def test_test_connection_failure_reports_error_without_raising() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, json={"error": {"message": "bad key"}})
+
+    model, _ = _model(handler)
+    result = model.test_connection()
+    assert result.ok is False
+    assert result.model_count is None
+    assert isinstance(result.error, ModelAuthenticationError)
