@@ -12,9 +12,11 @@ Capabilities (Q58/Q70): sync + async ``invoke`` / ``ainvoke``, SSE streaming
 
 Raw responses: vendor-specific fields are preserved under
 ``AIMessage.response_metadata`` (``finish_reason`` / ``model`` / ``id`` /
-``raw`` — the decoded response JSON).  Failures are mapped onto the unified
-:mod:`freechain.chat_models.errors` family with status code, body and cause
-preserved (Q69).
+``raw`` — the decoded response JSON), and OpenAI content parts
+(``image_url`` / ``input_audio`` / ``file``) are translated into freechain
+content blocks by ``openai_content_to_blocks`` (Q40 multimodal).  Failures are
+mapped onto the unified :mod:`freechain.chat_models.errors` family with status
+code, body and cause preserved (Q69).
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ from freechain.messages import (
     AIMessageChunk,
     BaseMessage,
     convert_to_openai_messages,
+    openai_content_to_blocks,
 )
 
 from .base import BaseChatModel
@@ -272,9 +275,7 @@ class OpenAIChatModel(BaseChatModel):
             )
         choice = choices[0]
         message = choice.get("message") or {}
-        content = message.get("content")
-        if content is None:
-            content = ""
+        content = openai_content_to_blocks(message.get("content"))
         tool_calls: list[dict[str, Any]] = []
         invalid_tool_calls: list[dict[str, Any]] = []
         for raw_call in message.get("tool_calls") or []:
@@ -355,9 +356,7 @@ class OpenAIChatModel(BaseChatModel):
             )
         choice = choices[0]
         delta = choice.get("delta") or {}
-        content = delta.get("content")
-        if content is None:
-            content = ""
+        content = openai_content_to_blocks(delta.get("content"))
         tool_call_chunks: list[dict[str, Any]] = []
         for raw_call in delta.get("tool_calls") or []:
             if not isinstance(raw_call, dict):

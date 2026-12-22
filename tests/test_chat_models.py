@@ -209,3 +209,54 @@ def test_fake_chat_model_invoke_aggregates_chunk_sequence() -> None:
     assert isinstance(msg, AIMessage)
     assert msg.content == "ab"
     assert model.calls[0]["stream"] is False
+
+
+# ---------------------------------------------------------------------------
+# batch / abatch (Q58)
+# ---------------------------------------------------------------------------
+
+
+def test_batch_returns_results_in_order() -> None:
+    model = FakeChatModel(
+        [AIMessage(content="one"), AIMessage(content="two"), AIMessage(content="three")]
+    )
+    results = model.batch([[HumanMessage("a")], [HumanMessage("b")], [HumanMessage("c")]])
+    contents = [m.content for m in results if isinstance(m, AIMessage)]
+    assert contents == ["one", "two", "three"]
+    assert len(model.calls) == 3
+
+
+def test_batch_forwards_kwargs_to_model_calls() -> None:
+    model = FakeChatModel([AIMessage(content="ok"), AIMessage(content="ok")])
+    model.batch([[HumanMessage("a")], [HumanMessage("b")]], temperature=0.5)
+    assert all(call["kwargs"] == {"temperature": 0.5} for call in model.calls)
+
+
+def test_batch_empty_returns_empty_list() -> None:
+    model = FakeChatModel([])
+    assert model.batch([]) == []
+
+
+def test_batch_propagates_exceptions_by_default() -> None:
+    model = FakeChatModel([ValueError("boom"), AIMessage(content="never")])
+    with pytest.raises(ValueError):
+        model.batch([[HumanMessage("a")], [HumanMessage("b")]])
+
+
+def test_batch_collects_exceptions_when_requested() -> None:
+    model = FakeChatModel([ValueError("boom"), AIMessage(content="fine")])
+    results = model.batch([[HumanMessage("a")], [HumanMessage("b")]], return_exceptions=True)
+    assert isinstance(results[0], ValueError)
+    assert isinstance(results[1], AIMessage)
+
+
+def test_abatch_returns_results_in_order() -> None:
+    model = FakeChatModel(
+        [AIMessage(content="one"), AIMessage(content="two"), AIMessage(content="three")]
+    )
+
+    async def run() -> list[AIMessage]:
+        results = await model.abatch([[HumanMessage("a")], [HumanMessage("b")]])
+        return [result for result in results if isinstance(result, AIMessage)]
+
+    assert [m.content for m in anyio.run(run)] == ["one", "two"]

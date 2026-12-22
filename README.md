@@ -28,14 +28,15 @@ SQLite checkpoint 持久化；离线示例见 `examples/quickstart.py`。
   `create_agent(response_format=...)`（`structured_response` 状态键）；
 - `configurable_fields` 运行期可配（`ConfigurableChatModel`）、适配器契约与 conformance 套件
   （`CONTRACT_VERSION` / `AdapterDeclaration` / `check_model_conformance`）、
-  deepseek / minimax 真实端点 live 冒烟（`tests/live/`，环境变量 opt-in，默认 CI skip）。
+  deepseek / minimax 真实端点 live 冒烟（`tests/live/`，环境变量 opt-in，默认 CI skip）；
+- **多模态翻译**：内容块 ↔ OpenAI parts 双向翻译（`text` / `image_url` / `input_audio` / `file`；
+  `video` 不支持，与 OpenAI chat completions 一致），请求侧 `convert_to_openai_messages`、
+  响应侧 `openai_content_to_blocks`（适配器已接入）；
+- **`batch` / `abatch`**：批量入口（顺序默认实现；`return_exceptions` 可选收集异常；适配器可覆盖）。
 
-**M2 仍未覆盖（待讨论的 B 类）**：原生协议薄适配器（Anthropic / Gemini 等）、多模态消息
-↔ OpenAI parts 翻译、`batch`/`abatch` 等（详见周报）。
-
-**历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
-placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，
-当前主分支能力以上文为准。
+**M2 仍未覆盖（待讨论的 B 类）**：原生协议薄适配器（Anthropic / Gemini 等）、显式
+list models / test connection API、可选 provider 插件发现、预设模型元数据具体值
+（详见周报）。`batch` / `abatch` 与多模态翻译已完成（2026-12-22）。
 
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
 placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，

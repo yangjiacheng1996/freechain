@@ -2,10 +2,11 @@
 
 A chat model is a lightweight, callable abstraction: the agent loop and user
 code depend only on ``invoke`` / ``ainvoke`` / ``stream`` / ``astream`` /
-``bind_tools``, while provider adapters implement the private ``_generate`` /
-``_stream`` hooks.  This is deliberately **not** LangChain's ``BaseChatModel``
-with its callback / cache / serialization machinery — freechain keeps the public
-method names aligned with LangChain v1 but the base itself minimal (Q59).
+``bind_tools`` / ``batch`` / ``abatch``, while provider adapters implement the
+private ``_generate`` / ``_stream`` hooks.  This is deliberately **not**
+LangChain's ``BaseChatModel`` with its callback / cache / serialization
+machinery — freechain keeps the public method names aligned with LangChain v1
+but the base itself minimal (Q59).
 
 Models are passed as graph configuration / dependency injection and are **not**
 stored in persisted State (Q11).
@@ -137,6 +138,48 @@ class BaseChatModel(ABC):
         generation hooks.  Adapters may override for provider-specific binding.
         """
         return BoundChatModel(self, tools, **kwargs)
+
+    def batch(
+        self,
+        messages: Sequence[Sequence[BaseMessage]],
+        *,
+        return_exceptions: bool = False,
+        **kwargs: Any,
+    ) -> list[AIMessage | BaseException]:
+        """Run :meth:`invoke` over multiple conversations (Q58).
+
+        Minimal default implementation: a plain sequential loop (no
+        concurrency, no retries); adapters may override it (e.g. provider
+        batch endpoints).  ``return_exceptions=True`` collects failures as
+        ``BaseException`` items instead of raising.
+        """
+        results: list[AIMessage | BaseException] = []
+        for conversation in messages:
+            try:
+                results.append(self.invoke(list(conversation), **kwargs))
+            except Exception as exc:
+                if not return_exceptions:
+                    raise
+                results.append(exc)
+        return results
+
+    async def abatch(
+        self,
+        messages: Sequence[Sequence[BaseMessage]],
+        *,
+        return_exceptions: bool = False,
+        **kwargs: Any,
+    ) -> list[AIMessage | BaseException]:
+        """Async :meth:`batch` (sequential default; adapters may override)."""
+        results: list[AIMessage | BaseException] = []
+        for conversation in messages:
+            try:
+                results.append(await self.ainvoke(list(conversation), **kwargs))
+            except Exception as exc:
+                if not return_exceptions:
+                    raise
+                results.append(exc)
+        return results
 
     def with_structured_output(
         self,

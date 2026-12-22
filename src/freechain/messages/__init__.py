@@ -55,6 +55,7 @@ from .convert import (
     message_to_dict,
     messages_from_dict,
     messages_to_dict,
+    openai_content_to_blocks,
 )
 from .utils import aggregate_message_chunks, filter_messages, merge_message_runs, trim_messages
 
@@ -113,6 +114,7 @@ __all__ = [
     "message_to_dict",
     "messages_from_dict",
     "messages_to_dict",
+    "openai_content_to_blocks",
     # message utilities
     "aggregate_message_chunks",
     "filter_messages",
