@@ -16,7 +16,7 @@ import time
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Any, Literal, TypeAlias
 
-from freegraph.contracts import Command
+from freegraph.contracts import Command, GraphInterrupt, ParentCommand
 
 from freechain.chat_models.errors import (
     ModelConnectionError,
@@ -26,7 +26,7 @@ from freechain.chat_models.errors import (
     ModelTimeoutError,
 )
 from freechain.messages import AIMessage, ToolMessage
-from freechain.tools.base import Tool, ToolCallRequest
+from freechain.tools.base import Tool, ToolCallRequest, ToolMiddlewareError
 
 from .base import AgentMiddleware, ModelRequest
 
@@ -54,6 +54,8 @@ _RETRYABLE_MODEL_ERRORS = (
 def default_retry_on(exc: BaseException) -> bool:
     """Default retry predicate: transient model errors and ordinary errors."""
     if not isinstance(exc, Exception):
+        return False
+    if isinstance(exc, ToolMiddlewareError):
         return False
     if isinstance(exc, ModelError):
         return isinstance(exc, _RETRYABLE_MODEL_ERRORS)
@@ -147,6 +149,8 @@ class ModelRetryMiddleware(AgentMiddleware):
         for attempt in range(self.max_retries + 1):
             try:
                 return handler(request)
+            except (GraphInterrupt, ParentCommand):
+                raise
             except Exception as exc:
                 if not should_retry_exception(exc, self.retry_on):
                     raise
@@ -172,6 +176,8 @@ class ModelRetryMiddleware(AgentMiddleware):
         for attempt in range(self.max_retries + 1):
             try:
                 return await handler(request)
+            except (GraphInterrupt, ParentCommand):
+                raise
             except Exception as exc:
                 if not should_retry_exception(exc, self.retry_on):
                     raise
@@ -267,6 +273,8 @@ class ToolRetryMiddleware(AgentMiddleware):
         for attempt in range(self.max_retries + 1):
             try:
                 return handler(request)
+            except (GraphInterrupt, ParentCommand):
+                raise
             except Exception as exc:
                 if not should_retry_exception(exc, self.retry_on):
                     raise
@@ -297,6 +305,8 @@ class ToolRetryMiddleware(AgentMiddleware):
         for attempt in range(self.max_retries + 1):
             try:
                 return await handler(request)
+            except (GraphInterrupt, ParentCommand):
+                raise
             except Exception as exc:
                 if not should_retry_exception(exc, self.retry_on):
                     raise

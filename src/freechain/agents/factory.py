@@ -541,6 +541,12 @@ def create_agent(
         )
 
     middleware_list = list(middleware)
+    for mw in middleware_list:
+        if getattr(mw, "requires_checkpointer", False) and checkpointer is None:
+            raise ValueError(
+                f"middleware {type(mw).__name__} requires a checkpointer; "
+                "pass checkpointer=... to create_agent"
+            )
 
     tool_list = list(tools) if tools else []
     for mw in middleware_list:
@@ -588,6 +594,7 @@ def create_agent(
     builder = StateGraph(schema, context_schema)
 
     has_tools = bool(tool_list)
+    step_tools_per_call = any(getattr(mw, "per_call_tools", False) for mw in middleware_list)
     async_mode = any(_tool_is_async(tool) for tool in tool_list) or any(
         _middleware_overrides_async(mw) for mw in middleware_list
     )
@@ -690,6 +697,7 @@ def create_agent(
                     strict=strict_tool_errors,
                     stop_target=finish_target,
                     loop_target=loop_target,
+                    self_target=TOOLS_NODE if step_tools_per_call else None,
                     wrap_tool_call=_build_tool_wrap_async(middleware_list),
                 ),
             )
@@ -701,6 +709,7 @@ def create_agent(
                     strict=strict_tool_errors,
                     stop_target=finish_target,
                     loop_target=loop_target,
+                    self_target=TOOLS_NODE if step_tools_per_call else None,
                     wrap_tool_call=_build_tool_wrap_sync(middleware_list),
                 ),
             )

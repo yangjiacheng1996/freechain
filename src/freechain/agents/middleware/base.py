@@ -92,6 +92,13 @@ class AgentMiddleware:
     #: from node-track hooks (currently ``("end",)``; used by call limits).
     can_jump_to: tuple[str, ...] = ()
 
+    #: When ``True``, ``create_agent`` rejects an agent without a checkpointer.
+    requires_checkpointer: bool = False
+
+    #: When ``True``, the tool node executes one tool call per graph step so
+    #: per-call interrupts (HITL) isolate side effects between calls in a batch.
+    per_call_tools: bool = False
+
     # -- capabilities -------------------------------------------------------
 
     def filter_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:

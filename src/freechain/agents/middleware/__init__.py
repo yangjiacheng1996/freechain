@@ -1,7 +1,7 @@
 """Agent middleware components (AGENTS.md Q77-Q82).
 
-Base contract plus M3 P1 built-ins: retry, fallback, call limits,
-summarization and context editing.
+Base contract plus built-in middleware: P1 retry / fallback / call limits /
+summarization / context editing and P2 human-in-the-loop / todo / PII.
 """
 
 from __future__ import annotations
@@ -22,6 +22,22 @@ from .context_editing import (
     ContextEditingMiddleware,
 )
 from .fallback import FallbackOn, ModelFallbackMiddleware
+from .human_in_the_loop import (
+    DecisionType,
+    HumanInTheLoopMiddleware,
+    InterruptOnConfig,
+)
+from .pii import (
+    PIIDetectionError,
+    PIIMatch,
+    PIIMiddleware,
+    Strategy,
+    detect_credit_card,
+    detect_email,
+    detect_ip,
+    detect_mac_address,
+    detect_url,
+)
 from .retry import (
     ModelRetryMiddleware,
     OnFailure,
@@ -37,6 +53,14 @@ from .summarization import (
     SummarizationMiddleware,
     TriggerClause,
 )
+from .todo import (
+    WRITE_TODOS_SYSTEM_PROMPT,
+    WRITE_TODOS_TOOL_DESCRIPTION,
+    PlanningState,
+    Todo,
+    TodoItem,
+    TodoListMiddleware,
+)
 from .tokens import TokenCounter, count_tokens_approximately
 
 __all__ = [
@@ -47,7 +71,10 @@ __all__ = [
     "ContextSize",
     "DEFAULT_SUMMARY_PROMPT",
     "DEFAULT_TOOL_PLACEHOLDER",
+    "DecisionType",
     "FallbackOn",
+    "HumanInTheLoopMiddleware",
+    "InterruptOnConfig",
     "ModelCallLimitExceededError",
     "ModelCallLimitMiddleware",
     "ModelCallLimitState",
@@ -55,9 +82,17 @@ __all__ = [
     "ModelRequest",
     "ModelRetryMiddleware",
     "OnFailure",
+    "PIIDetectionError",
+    "PIIMatch",
+    "PIIMiddleware",
+    "PlanningState",
     "RetryOn",
     "Runtime",
+    "Strategy",
     "SummarizationMiddleware",
+    "Todo",
+    "TodoItem",
+    "TodoListMiddleware",
     "TokenCounter",
     "ToolCallLimitExceededError",
     "ToolCallLimitMiddleware",
@@ -65,8 +100,15 @@ __all__ = [
     "ToolCallRequest",
     "ToolRetryMiddleware",
     "TriggerClause",
+    "WRITE_TODOS_SYSTEM_PROMPT",
+    "WRITE_TODOS_TOOL_DESCRIPTION",
     "calculate_delay",
     "count_tokens_approximately",
     "default_retry_on",
+    "detect_credit_card",
+    "detect_email",
+    "detect_ip",
+    "detect_mac_address",
+    "detect_url",
     "should_retry_exception",
 ]

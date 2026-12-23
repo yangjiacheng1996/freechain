@@ -81,7 +81,9 @@
 | `SummarizationMiddleware` | 同名中间件 | SAME（核心）/ DIFF（tokenizer） | 支持 `trigger`（`messages`/`tokens`/`fraction` 元组、AND dict、OR 列表）、`keep`、`token_counter`、`summary_prompt`、`trim_tokens_to_summarize`、`summarizer`（模型/字符串/同步或异步 callable），经 `RemoveMessage(REMOVE_ALL_MESSAGES)` 归约替换历史并保留最近消息与完整 AI/Tool 对。DIFF：默认 token 估算自研确定性近似（约 4 字符/token + 每条消息开销，不依赖厂商 tokenizer）；摘要消息元数据用 `freechain_source` 而非 `lc_source`；摘要输入裁剪按后缀预算简化。 |
 | `ContextEditingMiddleware` / `ClearToolUsesEdit` | 同名中间件 / 编辑策略 | SAME（核心）/ DIFF（model 计数回退） | 包装轨（零节点、不改持久化 State）按 `trigger` 将旧 `ToolMessage` 替换为占位符，`keep` / `clear_at_least` / `exclude_tools` / `clear_tool_inputs` / `placeholder` 与清空标记 `response_metadata["context_editing"]` 对齐；已清空结果幂等跳过。DIFF：`token_count_method="model"` 在模型无 `get_num_tokens_from_messages` 时回退近似计数。 |
 | Goal 插件（强制） | LangChain 无完全等价（`deepagents` / 自定义） | DIFF（自研） | 强制 idle 边界评审；`Verdict` done/continue/blocked/paused/wait；`max_rounds` 护栏；continuation 注入。**缺省即 `ModelGoalReviewer`（模型评审，发起者裁定 Q1=B）**——每次 idle 边界多一次独立评审调用；`DefaultGoalReviewer`（零调用、直接 done）或任意自定义 judge 可经 `goal_reviewer=` 显式选用。模型评审解析在 structured output 落地（M2）前为宽松匹配（CONTINUE/DONE 关键词）。 |
-| HITL | `HumanInTheLoopMiddleware` / interrupt | DEFERRED（基础已通） | `interrupt_before` / `interrupt_after` + checkpointer 暂停/恢复已回归；完整 HITL 中间件归 M3 P2。 |
+| `HumanInTheLoopMiddleware` / HITL | 同名中间件 + `interrupt` / `Command(resume=)` | SAME（核心）/ DIFF（协议形态） | 在 `wrap_tool_call` 层按工具名/`when` 谓词拦截（Q83），调用 freegraph `interrupt(payload)` 挂起；payload 含 `type="tool_approval"` / `tool_call_id` / `name` / `args` / `allowed_decisions` / `description`；恢复支持 `approve` / `edit`（替换 args，`edited_action.args` 兼容） / `reject`（可带 `message`/`reason`），可传裸字符串或映射，亦接受 `{"decisions":[d]}`。必须传 checkpointer（缺省显式 `ValueError`，对齐 C17）。多门控调用按次暂停（工具节点逐调用步进，避免重复副作用）。DIFF：默认按调用逐个中断（非 LangChain batched `action_requests`/`review_configs` 协议），无 per_call `response_schema` 校验；决策错误抛 `ToolMiddlewareError` 并穿过工具节点（不转 ToolMessage）。 |
+| `TodoListMiddleware` / Planning | 同名中间件 | SAME（核心）/ DIFF（细节） | 注入 `write_todos` 工具（Pydantic 校验 `content`/`status` 三态）、状态键 `todos`、规划系统提示（经 `dynamic_prompt` 注入）与 `after_model` 并发写保护（同一轮多个 `write_todos` 调用全部转 error `ToolMessage`）。DIFF：无 LangChain `OmitFromInput`/`PrivateStateAttr` 标注；系统提示经 freechain `dynamic_prompt` 而非包装 `system_message`；节点成本 +`after_model`（并在无工具 agent 中引入 `tools` 节点）。 |
+| `PIIMiddleware` | 同名中间件 | SAME（核心）/ DIFF（流式） | 内置检测 `email` / `credit_card`（Luhn） / `ip`（ipaddress 校验） / `mac_address` / `url`，支持正则字符串或 callable 自定义检测器与 `employee_id` 等自定义类型；策略 `redact` / `mask` / `hash` / `block`（抛 `PIIDetectionError`，属 `ModelError` 默认不重试）；`apply_to_input`（`before_model` 脱敏并写回 State + 请求兜底）、`apply_to_output`（包装模型返回前脱敏）、`apply_to_tool_results`（包装工具结果/Command 消息 + 历史扫描）。DIFF：暂无 LangChain 的流式连线脱敏 transformer 与 `nostream` 回调标记；输入指纹去重省略（幂等脱敏）。 |
 
 ## 5. 持久化（freechain.persistence ↔ langgraph checkpoint）
 
@@ -98,7 +100,7 @@
 - LangChain `BaseTool` / `Runnable` / `ToolKit` 类层次兼容（§2.3）。
 - Prompt 模板类族、Chain API、LCEL、Memory 类、Output Parsers（§2.3）。
 - 厂商 SDK 适配器（一律外置）、OpenAI 兼容之外的 provider 矩阵扩展（按需由外部注册 / 原生协议薄适配器）；
-- HITL、TodoList、PII、LLMToolSelector、FileSearch、Subagent、Skills、Filesystem、MCP/Skills 适配器（M3 后续切片 P2–P5；P1 已落地见 §4）。
+- LLMToolSelector、FileSearch、Subagent、Skills、Filesystem、Memory、MCP/Skills 适配器（M3 后续切片 P3–P5；P1/P2 已落地见 §4）。
 
 ## 7. 差分测试基线（Q92）
 

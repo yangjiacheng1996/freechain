@@ -8,7 +8,7 @@ LangChain-style agent development — no LangSmith account, no license keys, no
 LangChain dependency — built as the Framework layer on top of the freegraph
 graph runtime.
 
-## 状态（2026-12-23 · M1 完成；M2 完成；M3 进行中：P1 已落地）
+## 状态（2026-12-23 · M1 完成；M2 完成；M3 进行中：P1/P2 已落地）
 
 **M1（框架层最小闭环，已完成）**：现代消息体系 / 工具系统 / `BaseChatModel` 最小契约与
 离线 `FakeChatModel` / `create_agent`（ReAct 树干 + 强制 Goal 评审 + Middleware 双轨）/
@@ -53,7 +53,11 @@ OpenAI 格式；其余 B 类（list models / test connection、provider 插件�
   `ModelFallbackMiddleware`、`ModelCallLimitMiddleware` / `ToolCallLimitMiddleware`、
   `SummarizationMiddleware`、`ContextEditingMiddleware` + `ClearToolUsesEdit`
   （全部含同步/异步与契约 + conformance 测试；经 `freechain.agents.middleware` 导出）；
-- P2–P5 待推进：HITL / Todo / PII、工具选择与文件搜索、Subagent / Skills / Filesystem / Memory、
+- P2 内置中间件：`HumanInTheLoopMiddleware`（wrap_tool_call + freegraph `interrupt`，
+  approve / edit / reject，需 checkpointer）、`TodoListMiddleware`（`write_todos` 工具 +
+  `todos` 状态 + 并发写保护）、`PIIMiddleware`（email / credit_card / ip / mac_address / url
+  检测，redact / mask / hash / block，输入 / 输出 / 工具结果脱敏）；
+- P3–P5 待推进：工具选择与文件搜索、Subagent / Skills / Filesystem / Memory、
   MCP / Skills 适配器与可选预装配 harness 工厂。
 
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
@@ -114,7 +118,7 @@ freechain 是 **freegraph** 的姊妹项目：
   `init_chat_model`（含 `configurable_fields` 运行期可配）+ 显式注册表 / 预设、结构化输出双策略
   （含流式 `stream`/`astream`）+ `create_agent(response_format=...)`、适配器契约与 conformance 套件、
   真实厂商 live 冒烟（`tests/live/`；deepseek / minimax 实测通过，环境变量 opt-in）；
-- **M3（进行中）**：P1 重试/回退/限额/摘要/上下文编辑已落地；HITL、Todo/Planning、PII、FileSearch/ToolSearch、Subagent、Skills、Filesystem、MCP/Skills 适配器按 P2–P5 推进；
+- **M3（进行中）**：P1 重试/回退/限额/摘要/上下文编辑、P2 HITL/Todo/PII 已落地；FileSearch/ToolSearch、Subagent、Skills、Filesystem、MCP/Skills 适配器按 P3–P5 推进；
 - 差分测试随基线（`COMPAT.md` §7）持续扩展。
 
 ## 许可证

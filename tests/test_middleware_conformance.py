@@ -7,25 +7,32 @@ These tests are the reusable conformance suite for middleware components.
 
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import Sequence
 from typing import Any
 
 import anyio
 import pytest
+from freegraph.contracts import Command
+from freegraph.persistence import AsyncSqliteSaver, MemorySaver
 
 from freechain.agents import AgentMiddleware, DefaultGoalReviewer, create_agent
 from freechain.agents.middleware import (
     ClearToolUsesEdit,
     ContextEditingMiddleware,
+    HumanInTheLoopMiddleware,
     ModelCallLimitMiddleware,
     ModelFallbackMiddleware,
     ModelRetryMiddleware,
+    PIIMiddleware,
     SummarizationMiddleware,
+    TodoListMiddleware,
     ToolCallLimitMiddleware,
     ToolRetryMiddleware,
 )
 from freechain.chat_models import FakeChatModel
 from freechain.messages import AIMessage, HumanMessage, ToolMessage
+from freechain.persistence import register_message_types
 from freechain.tools import Tool, tool
 
 
@@ -33,6 +40,12 @@ from freechain.tools import Tool, tool
 async def async_tool() -> str:
     """Forces an async agent graph."""
     return "async-ok"
+
+
+@tool
+def sync_tool() -> str:
+    """Synchronous tool used by HITL conformance."""
+    return "sync-ok"
 
 
 @tool
@@ -248,3 +261,125 @@ def test_conformance_context_editing(async_mode: bool) -> None:
     )
     sent_tool = next(m for m in model.calls[0]["messages"] if isinstance(m, ToolMessage))
     assert sent_tool.content == "[cleared]"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_todo_list(async_mode: bool) -> None:
+    todos = [{"content": "step", "status": "in_progress"}]
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "t1", "name": "write_todos", "args": {"todos": todos}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [TodoListMiddleware()],
+        [HumanMessage("plan")],
+        async_mode=async_mode,
+    )
+    assert result["todos"] == todos
+    assert result["messages"][-1].content == "done"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_pii(async_mode: bool) -> None:
+    if async_mode:
+
+        @tool
+        async def leak() -> str:
+            """Async leak."""
+            return "leak@example.com"
+
+    else:
+
+        @tool
+        def leak() -> str:
+            """Sync leak."""
+            return "leak@example.com"
+
+    model = FakeChatModel(
+        [
+            AIMessage(content="", tool_calls=[{"id": "c1", "name": "leak", "args": {}}]),
+            AIMessage(content="answer secret@example.com"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [
+            PIIMiddleware(
+                "email",
+                strategy="redact",
+                apply_to_input=True,
+                apply_to_output=True,
+                apply_to_tool_results=True,
+            )
+        ],
+        [HumanMessage("mail input@example.com")],
+        async_mode=async_mode,
+        tools=[leak],
+    )
+    assert result["messages"][0].content == "mail [REDACTED_EMAIL]"
+    tool_message = next(m for m in result["messages"] if isinstance(m, ToolMessage))
+    assert tool_message.content == "[REDACTED_EMAIL]"
+    assert result["messages"][-1].content == "answer [REDACTED_EMAIL]"
+
+
+def test_conformance_hitl_sync() -> None:
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "sync_tool", "args": {}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    agent = create_agent(
+        model,
+        [sync_tool],
+        middleware=[HumanInTheLoopMiddleware({"sync_tool": True})],
+        checkpointer=MemorySaver(),
+        goal_reviewer=DefaultGoalReviewer(),
+    )
+    cfg = {"configurable": {"thread_id": "hitl-sync"}}
+    agent.invoke({"messages": [HumanMessage("go")]}, config=cfg)
+    state = agent.get_state(cfg)
+    assert state is not None and len(state.interrupts) == 1
+    result = agent.invoke(Command(resume="approve"), config=cfg)
+    assert result["messages"][-1].content == "done"
+
+
+def test_conformance_hitl_async() -> None:
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
+    saver = register_message_types(AsyncSqliteSaver(conn))
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "async_tool", "args": {}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    agent = create_agent(
+        model,
+        [async_tool],
+        middleware=[HumanInTheLoopMiddleware({"async_tool": True})],
+        checkpointer=saver,
+        goal_reviewer=DefaultGoalReviewer(),
+    )
+    cfg = {"configurable": {"thread_id": "hitl-async"}}
+
+    async def run() -> dict[str, Any]:
+        await agent.ainvoke({"messages": [HumanMessage("go")]}, config=cfg)
+        state = await agent.aget_state(cfg)
+        assert state is not None and len(state.interrupts) == 1
+        result: dict[str, Any] = await agent.ainvoke(Command(resume="approve"), config=cfg)
+        return result
+
+    result = anyio.run(run)
+    assert result["messages"][-1].content == "done"

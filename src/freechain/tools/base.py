@@ -25,7 +25,7 @@ from pydantic import BaseModel
 from .injection import ToolRuntime, injected_param_kind
 from .schema import build_args_schema
 
-__all__ = ["Tool", "ToolCallRequest", "ToolException", "tool"]
+__all__ = ["Tool", "ToolCallRequest", "ToolException", "ToolMiddlewareError", "tool"]
 
 _F = TypeVar("_F", bound=Callable[..., Any])
 
@@ -37,6 +37,15 @@ class ToolException(Exception):
     crashing the agent.  By default the tool node converts it (and any other
     tool / validation error) into a structured error ``ToolMessage``; in strict
     mode serious errors propagate instead.
+    """
+
+
+class ToolMiddlewareError(ValueError):
+    """Middleware configuration / decision error that must propagate.
+
+    The tool node re-raises this instead of converting it into an error
+    ``ToolMessage`` (tool-call middleware errors are not tool failures), and
+    retry middleware never retries it.
     """
 
 

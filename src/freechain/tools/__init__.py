@@ -7,7 +7,14 @@ tool-protocol node factories (:func:`make_tool_node` / :func:`make_atool_node`).
 
 from __future__ import annotations
 
-from .base import Tool, ToolCallRequest, ToolException, serialize_tool_output, tool
+from .base import (
+    Tool,
+    ToolCallRequest,
+    ToolException,
+    ToolMiddlewareError,
+    serialize_tool_output,
+    tool,
+)
 from .injection import (
     InjectedConfig,
     InjectedContext,
@@ -32,6 +39,7 @@ __all__ = [
     "Tool",
     "ToolCallRequest",
     "ToolException",
+    "ToolMiddlewareError",
     "ToolRuntime",
     "build_args_schema",
     "build_tools_by_name",

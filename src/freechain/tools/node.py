@@ -23,11 +23,11 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any
 
-from freegraph.contracts import Command, RunConfig, Runtime
+from freegraph.contracts import Command, GraphInterrupt, ParentCommand, RunConfig, Runtime
 
 from freechain.messages import AIMessage, BaseMessage, ToolMessage
 
-from .base import Tool, ToolCallRequest, ToolException, serialize_tool_output
+from .base import Tool, ToolCallRequest, ToolException, ToolMiddlewareError, serialize_tool_output
 from .injection import ToolRuntime
 
 __all__ = [
@@ -290,6 +290,7 @@ def make_tool_node(
     strict: bool = False,
     stop_target: str = "__end__",
     loop_target: str | None = None,
+    self_target: str | None = None,
     wrap_tool_call: SyncToolWrapFactory | None = None,
 ) -> Callable[..., Any]:
     """Build a synchronous tool node from a list of tools.
@@ -310,7 +311,9 @@ def make_tool_node(
         return_direct_triggered = False
         inv_runtime = runtime if runtime is not None else Runtime()
 
-        for raw_tool_call in _last_tool_calls(state["messages"]):
+        pending_calls = _last_tool_calls(state["messages"])
+        calls = pending_calls[:1] if self_target is not None else pending_calls
+        for raw_tool_call in calls:
             tool_call = _tool_call_dict(raw_tool_call)
             tool_call_id = tool_call.get("id")
             if not isinstance(tool_call_id, str) or not tool_call_id:
@@ -321,6 +324,8 @@ def make_tool_node(
             handler = wrap_tool_call(base_handler) if wrap_tool_call is not None else base_handler
             try:
                 result = handler(request)
+            except (GraphInterrupt, ParentCommand, ToolMiddlewareError):
+                raise
             except Exception as exc:  # noqa: BLE001 - reported to the model
                 if strict:
                     raise
@@ -335,6 +340,8 @@ def make_tool_node(
         final_goto = explicit_goto
         if final_goto is None and return_direct_triggered:
             final_goto = stop_target
+        if final_goto is None and self_target is not None and len(pending_calls) > 1:
+            final_goto = self_target
         if final_goto is None and loop_target is not None:
             final_goto = loop_target
         return _finish_command(result_messages, extra, goto=final_goto)
@@ -348,6 +355,7 @@ def make_atool_node(
     strict: bool = False,
     stop_target: str = "__end__",
     loop_target: str | None = None,
+    self_target: str | None = None,
     wrap_tool_call: AsyncToolWrapFactory | None = None,
 ) -> Callable[..., Awaitable[Any]]:
     """Build an asynchronous tool node from a list of tools.
@@ -363,7 +371,9 @@ def make_atool_node(
         return_direct_triggered = False
         inv_runtime = runtime if runtime is not None else Runtime()
 
-        for raw_tool_call in _last_tool_calls(state["messages"]):
+        pending_calls = _last_tool_calls(state["messages"])
+        calls = pending_calls[:1] if self_target is not None else pending_calls
+        for raw_tool_call in calls:
             tool_call = _tool_call_dict(raw_tool_call)
             tool_call_id = tool_call.get("id")
             if not isinstance(tool_call_id, str) or not tool_call_id:
@@ -374,6 +384,8 @@ def make_atool_node(
             handler = wrap_tool_call(base_handler) if wrap_tool_call is not None else base_handler
             try:
                 result = await handler(request)
+            except (GraphInterrupt, ParentCommand, ToolMiddlewareError):
+                raise
             except Exception as exc:  # noqa: BLE001 - reported to the model
                 if strict:
                     raise
@@ -388,6 +400,8 @@ def make_atool_node(
         final_goto = explicit_goto
         if final_goto is None and return_direct_triggered:
             final_goto = stop_target
+        if final_goto is None and self_target is not None and len(pending_calls) > 1:
+            final_goto = self_target
         if final_goto is None and loop_target is not None:
             final_goto = loop_target
         return _finish_command(result_messages, extra, goto=final_goto)

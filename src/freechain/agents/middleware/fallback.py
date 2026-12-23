@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import TypeAlias
 
+from freegraph.contracts import GraphInterrupt, ParentCommand
+
 from freechain.chat_models import BaseChatModel, init_chat_model
 from freechain.messages import AIMessage
 
@@ -67,6 +69,8 @@ class ModelFallbackMiddleware(AgentMiddleware):
         last_exception: Exception
         try:
             return handler(request)
+        except (GraphInterrupt, ParentCommand):
+            raise
         except Exception as exc:
             if not _should_fallback_on(exc, self.fallback_on):
                 raise
@@ -74,6 +78,8 @@ class ModelFallbackMiddleware(AgentMiddleware):
         for fallback_model in self.models:
             try:
                 return handler(request.override(model=fallback_model))
+            except (GraphInterrupt, ParentCommand):
+                raise
             except Exception as exc:
                 if not _should_fallback_on(exc, self.fallback_on):
                     raise
@@ -88,6 +94,8 @@ class ModelFallbackMiddleware(AgentMiddleware):
         last_exception: Exception
         try:
             return await handler(request)
+        except (GraphInterrupt, ParentCommand):
+            raise
         except Exception as exc:
             if not _should_fallback_on(exc, self.fallback_on):
                 raise
@@ -95,6 +103,8 @@ class ModelFallbackMiddleware(AgentMiddleware):
         for fallback_model in self.models:
             try:
                 return await handler(request.override(model=fallback_model))
+            except (GraphInterrupt, ParentCommand):
+                raise
             except Exception as exc:
                 if not _should_fallback_on(exc, self.fallback_on):
                     raise
