@@ -49,3 +49,15 @@ def test_middleware_tour_example_runs_offline() -> None:
     assert "interrupt: name=delete_file" in result.stdout
     assert "Model call limits exceeded" in result.stdout
     assert result.stderr == ""
+
+
+def test_feature_demos_run_all() -> None:
+    result = subprocess.run(
+        [sys.executable, str(_PROJECT_ROOT / "examples" / "features" / "run_all.py")],
+        capture_output=True,
+        text=True,
+        cwd=_PROJECT_ROOT,
+        timeout=600,
+    )
+    assert result.returncode == 0, f"feature demos failed:\n{result.stdout[-2000:]}"
+    assert "24/24 feature demos passed" in result.stdout

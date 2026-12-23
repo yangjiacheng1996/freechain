@@ -46,16 +46,39 @@ Goal 插件在循环想收尾时强制评审「目标真的完成了吗」；mid
 注入；底下是 freegraph 提供状态 / 路由 / 持久化 / 中断 / 流式；右边是零 SDK 的
 OpenAI-compatible provider 适配。
 
-## 5 分钟看懂：特性地图
+## 特性一览（特性 – demo 证明 – 文档 一一对应）
 
-| 分组 | 能力（每项一句话价值） |
-|---|---|
-| **核心循环** | 消息体系（Pydantic v2 + 单 reducer）；`@tool` 零样板定义工具；`BaseChatModel` 最小契约 + 离线 `FakeChatModel`；`create_agent` 一键装配 ReAct 图；强制 Goal 评审防「假完成」 |
-| **可靠性中间件** | `ModelRetry` / `ToolRetry`（指数退避）；`ModelFallback`（主模型挂了自动换备胎）；`ModelCallLimit` / `ToolCallLimit`（防失控循环）；`Summarization`（长对话自动压缩）；`ContextEditing`（清理旧工具输出省 token） |
-| **安全与治理** | `HumanInTheLoop`（工具执行前中断审批，approve/edit/reject）；`PII`（邮箱/卡号/IP/MAC/URL 检测，redact/mask/hash/block）；Shell `allowed_prefixes` 白名单 |
-| **Harness 组件** | `TodoList`（任务规划工具）；`ToolSearch` / `LLMToolSelector`（大工具目录懒加载）；`SubAgent`（委派）；`Skills`（技能目录热重载渐进披露）；`Filesystem`（根目录隔离读写）；`Memory`（Store 长期记忆）；`Shell`（短命令阻塞 + 长命令后台回填） |
-| **Provider 层** | 零厂商 SDK 的 OpenAI-compatible HTTP 适配器（流式 / tool_calls / 原始响应保留）；`init_chat_model` 注册表 + 预设；结构化输出双策略（json_schema / json_object / tool_calling，含流式）；多模态 ↔ OpenAI parts 翻译；统一错误族 |
-| **可信度** | 564 测试 + 40 skip（live opt-in）；每组件契约 + sync/async conformance；对 LangChain 1.7.1 差分 39 场景；真实 MCP stdio 服务器 E2E；真实模型（deepseek / minimax）冒烟；零出站 / 源码策略 / 依赖闭包 / 打包纯度门禁 |
+> 每个特性三个入口：**插图**（看形）、**离线 demo 脚本**（跑之，知其然）、
+> **文档章节**（究其所以然）。一键全跑：`uv run python examples/features/run_all.py`
+> （24/24 离线、零密钥、零出网）。插图由零依赖生成器
+> [`docs/assets/gen_feature_svgs.py`](docs/assets/gen_feature_svgs.py) 产出。
+
+| 插图 | 特性 | demo 证明 | 文档 |
+|---|---|---|---|
+| ![消息与归约](docs/assets/features/01_messages.svg) | **消息与归约** | [`01_messages.py`](examples/features/01_messages.py) | [messages](../docs/concepts/messages.md) |
+| ![工具系统](docs/assets/features/02_tools.svg) | **工具系统** | [`02_tools.py`](examples/features/02_tools.py) | [tools](../docs/concepts/tools.md) |
+| ![模型契约](docs/assets/features/03_models.svg) | **模型契约** | [`03_models.py`](examples/features/03_models.py) | [models](../docs/concepts/models.md) |
+| ![结构化输出](docs/assets/features/04_structured_output.svg) | **结构化输出** | [`04_structured_output.py`](examples/features/04_structured_output.py) | [structured-output](../docs/concepts/structured-output.md) |
+| ![流式](docs/assets/features/05_streaming.svg) | **流式** | [`05_streaming.py`](examples/features/05_streaming.py) | [streaming](../docs/concepts/streaming.md) |
+| ![Agent 与 ReAct 循环](docs/assets/features/06_agents.svg) | **Agent 与 ReAct 循环** | [`06_agents.py`](examples/features/06_agents.py) | [agents](../docs/concepts/agents.md) |
+| ![Goal 强制评审](docs/assets/features/07_goal.svg) | **Goal 强制评审** | [`07_goal.py`](examples/features/07_goal.py) | [goal](../docs/concepts/goal.md) |
+| ![Middleware 双轨](docs/assets/features/08_middleware.svg) | **Middleware 双轨** | [`08_middleware.py`](examples/features/08_middleware.py) | [middleware](../docs/concepts/middleware.md) |
+| ![持久化 / 中断 / Store](docs/assets/features/09_persistence.svg) | **持久化 / 中断 / Store** | [`09_persistence.py`](examples/features/09_persistence.py) | [persistence](../docs/concepts/persistence.md) |
+| ![重试与回退](docs/assets/features/10_retry_fallback.svg) | **重试与回退** | [`10_retry_fallback.py`](examples/features/10_retry_fallback.py) | [index](../docs/harness/index.md) |
+| ![调用限额](docs/assets/features/11_call_limits.svg) | **调用限额** | [`11_call_limits.py`](examples/features/11_call_limits.py) | [index](../docs/harness/index.md) |
+| ![摘要与上下文编辑](docs/assets/features/12_context.svg) | **摘要与上下文编辑** | [`12_context.py`](examples/features/12_context.py) | [index](../docs/harness/index.md) |
+| ![HITL 人工审批](docs/assets/features/13_hitl.svg) | **HITL 人工审批** | [`13_hitl.py`](examples/features/13_hitl.py) | [hitl](../docs/harness/hitl.md) |
+| ![PII 脱敏](docs/assets/features/14_pii.svg) | **PII 脱敏** | [`14_pii.py`](examples/features/14_pii.py) | [pii](../docs/harness/pii.md) |
+| ![Todo 规划](docs/assets/features/15_todo.svg) | **Todo 规划** | [`15_todo.py`](examples/features/15_todo.py) | [todo](../docs/harness/todo.md) |
+| ![工具搜索与选择](docs/assets/features/16_tool_search.svg) | **工具搜索与选择** | [`16_tool_search.py`](examples/features/16_tool_search.py) | [tool-search](../docs/harness/tool-search.md) |
+| ![子智能体](docs/assets/features/17_subagent.svg) | **子智能体** | [`17_subagent.py`](examples/features/17_subagent.py) | [subagent](../docs/harness/subagent.md) |
+| ![Skills 技能](docs/assets/features/18_skills.svg) | **Skills 技能** | [`18_skills.py`](examples/features/18_skills.py) | [skills](../docs/harness/skills.md) |
+| ![文件系统与文件搜索](docs/assets/features/19_filesystem.svg) | **文件系统与文件搜索** | [`19_filesystem.py`](examples/features/19_filesystem.py) | [filesystem](../docs/harness/filesystem.md) |
+| ![长期记忆](docs/assets/features/20_memory.svg) | **长期记忆** | [`20_memory.py`](examples/features/20_memory.py) | [memory](../docs/harness/memory.md) |
+| ![Shell 命令](docs/assets/features/21_shell.svg) | **Shell 命令** | [`21_shell.py`](examples/features/21_shell.py) | [shell](../docs/harness/shell.md) |
+| ![MCP 适配器](docs/assets/features/22_mcp.svg) | **MCP 适配器** | [`22_mcp.py`](examples/features/22_mcp.py) | [mcp](../docs/providers/mcp.md) |
+| ![OpenAI-compatible provider](docs/assets/features/23_providers.svg) | **OpenAI-compatible provider** | [`23_providers.py`](examples/features/23_providers.py) | [openai-compatible](../docs/providers/openai-compatible.md) |
+| ![Harness 预装配工厂](docs/assets/features/24_harness_factory.svg) | **Harness 预装配工厂** | [`24_harness_factory.py`](examples/features/24_harness_factory.py) | [tool-search.md#预装配工厂](../docs/harness/tool-search.md#预装配工厂) |
 
 ## ReAct 循环与 middleware 双轨：钩子长在哪
 
