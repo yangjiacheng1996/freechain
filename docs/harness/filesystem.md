@@ -30,7 +30,7 @@ from freechain.agents.middleware import FilesystemFileSearchMiddleware
 agent = create_agent(
     model,
     tools,
-    middleware=[FilesystemFileSearchMiddleware("./workspace")],
+    middleware=[FilesystemFileSearchMiddleware(root_path="./workspace")],
 )
 ```
 
