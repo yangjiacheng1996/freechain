@@ -22,7 +22,14 @@ from __future__ import annotations
 
 import inspect
 import json
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
+from collections.abc import (
+    AsyncIterator,
+    Awaitable,
+    Callable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
 from typing import Any, TypedDict, get_type_hints
 
 from freegraph.contracts import Checkpointer, CompiledGraph, Runtime, Store
@@ -523,13 +530,13 @@ class AgentGraph:
     def __init__(self, graph: CompiledGraph) -> None:
         self._graph = graph
 
-    def invoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
+    def invoke(self, input: Any, config: Any = None, **kwargs: Any) -> dict[str, Any]:
         return self._graph.invoke(_normalize_agent_input(input), config, **kwargs)
 
-    async def ainvoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
+    async def ainvoke(self, input: Any, config: Any = None, **kwargs: Any) -> dict[str, Any]:
         return await self._graph.ainvoke(_normalize_agent_input(input), config, **kwargs)
 
-    def stream(self, *args: Any, **kwargs: Any) -> Any:
+    def stream(self, *args: Any, **kwargs: Any) -> Iterator[dict[str, Any]]:
         if args:
             args = (_normalize_agent_input(args[0]), *args[1:])
         return self._graph.stream(*args, **kwargs)
