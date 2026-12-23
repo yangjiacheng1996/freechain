@@ -64,6 +64,15 @@ differential = [
     "langchain>=1.7,<2",
     "langgraph>=1.3,<2",
 ]
+# E2E 测试期依赖组（M3 后续增量）：官方 MCP Python SDK，仅用于在测试中启动
+# 一个**真实** MCP stdio 服务器做端到端验证；不进入运行时 / 发行包 / Requires-Dist。
+e2e = [
+    "mcp>=1.9,<2",
+]
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -73,7 +82,7 @@ addopts = "-q"
 [tool.uv]
 # 默认安装 dev + differential 组：差分测试（Q92）是标准开发门禁的一部分；
 # 隔离环境（仅基础包）下差分用例整体 skip 而非失败（Q86）。
-default-groups = ["dev", "differential"]
+default-groups = ["dev", "differential", "e2e"]
 
 [tool.ruff]
 target-version = "py311"

@@ -44,7 +44,7 @@ SQLite checkpoint 持久化；离线示例见 `examples/quickstart.py`。
 OpenAI 格式；其余 B 类（list models / test connection、provider 插件发现、预设模型元数据、
 多模态翻译、`batch` / `abatch`）均已完成（2026-12-22）。
 
-**M3（中间件与 Harness，进行中 · P1 已落地）**：
+**M3（中间件与 Harness，已完成 · 含后续增量与真实环境 E2E）**：
 
 - 中间件引擎支持按需节点编译（仅编译被覆盖的节点轨钩子；纯包装中间件零节点）；
   `ModelRequest` 携带 `model` / `tools` 与 `override()`，支撑回退与后续工具选择；
@@ -59,13 +59,20 @@ OpenAI 格式；其余 B 类（list models / test connection、provider 插件�
   检测，redact / mask / hash / block，输入 / 输出 / 工具结果脱敏）；
 - P3 内置中间件：`LLMToolSelectorMiddleware`（LLM 工具选择，结构化输出优先 / JSON 回退还退，
   `max_tools` / `always_include` / `on_parsing_failure`）、`FilesystemFileSearchMiddleware`
-  （`glob_search` / `grep_search` 纯 Python 工具，根目录隔离与 symlink 防护）；
+  （`glob_search` / `grep_search` 工具，根目录隔离与 symlink 防护；grep 默认 ripgrep、可回退纯 Python）；
 - P4 Harness 中间件：`SubAgentMiddleware`（`task` 工具 + 隔离子代理）、`SkillsMiddleware`
   （技能目录热重载 + `load_skill` 渐进披露）、`FilesystemMiddleware`（根目录隔离的
   ls/read/write/edit 工具）、`MemoryMiddleware`（freegraph `Store` 长期记忆工具）；
 - P5 工具搜索与适配器：`ToolSearchMiddleware`（BM25 工具检索 + 懒加载，可插拔 retriever）、
   `MCPToolAdapter`（原生 JSON-RPC MCP 客户端，stdio / HTTP 传输，零 SDK 依赖）、
   `SkillsAdapter`（技能目录 → 工具契约）、`create_harness_agent`（可选预装配 harness 工厂）。
+- M3 后续增量（发起者要求）：`ShellToolMiddleware`（短命令阻塞 + 长命令后台 + 空闲边界同 id
+  回填 + `allowed_prefixes` 白名单）、`FilesystemFileSearchMiddleware` ripgrep 支持、
+  `Tool.afunc` 原生异步路径（子智能体在异步 agent 中不再同步阻塞）；
+- 真实环境 E2E：官方 MCP Python SDK stdio 服务器端到端（`tests/live/test_live_mcp_server.py`，
+  `e2e` 测试期依赖组）+ 真实模型 M3 中间件冒烟（`tests/live/test_live_m3_e2e.py`：MCP 工具 /
+  shell / 子智能体 / HITL 中断恢复 / 摘要，deepseek 与 minimax 各 5 项全过；未设凭证时 skip）；
+- 差分基线扩展至 39 场景（M3 中间件 14 个，`tests/differential/test_diff_m3.py`）。
 
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
 placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，

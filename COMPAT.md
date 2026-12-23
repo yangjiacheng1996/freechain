@@ -168,6 +168,11 @@
 
 合计 39 场景：SAME 29 / DIFF 10 / STRICTER 0（含 3 个双态场景）。
 
+**真实环境 E2E 说明**：M3 后续增量包含真实外部 MCP 服务端到端（官方 Python SDK stdio 服务器，
+`tests/live/test_live_mcp_server.py`，`e2e` 测试期依赖组，不进入运行时）与真实模型 M3 中间件冒烟
+（`tests/live/test_live_m3_e2e.py`，deepseek / minimax 各 5 项：MCP 工具、shell、子智能体、HITL
+中断恢复、摘要；未设 `FREECHAIN_LIVE_*_API_KEY` 时 skip）。差分基线同步扩展 M3 场景（见下表）。
+
 **M3 覆盖说明**：M3 中间件差分见上表（`tests/differential/test_diff_m3.py`，14 个场景）——retry/fallback/限额/摘要前缀/上下文编辑/PII/todo 守卫/tool_search 初始可见性为 SAME；tool_search 结果格式、HITL API 形态（freechain 仅 per-call）、harness 工厂（自研）为 DIFF。Summarization 溯源元数据键差异登记为双态（前缀 SAME / 元数据 DIFF）。仍未差分：Shell/ripgrep/异步子代理（LC 无对等组件）、MCP/Skills 适配器（LC 侧为独立包）；按需补充。
 
 **M2 覆盖说明**：M2 首批差分场景见上表（`tests/differential/test_diff_m2.py`，4 个）——覆盖
