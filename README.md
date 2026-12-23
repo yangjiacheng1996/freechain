@@ -194,8 +194,10 @@ contents). Pick a path by who you are:
 - **M1 ✅**: minimal ReAct trunk vertical slice;
 - **M2 ✅**: provider layer & structured output (incl. live smoke tests);
 - **M3 ✅**: middleware & harness suite + real-environment E2E;
-- **M4 (in progress)**: compatibility, docs & release preparation — public contract
-  freeze (approved), CHANGELOG, 0.1.0 release readiness & gate review.
+- **M4 ✅**: compatibility, docs & release preparation — public contract freeze
+  (approved, declared in COMPAT §0), CHANGELOG, RELEASING runbook, 16-language
+  READMEs, 24 feature demos; release execution (v0.1.0) awaits the maintainer's
+  go; the English docs pass is tracked as follow-up.
 
 **Historical note (Q94)**: PyPI `0.0.1` is a **name-reservation placeholder**
 (`import freechain` returns only the version number). The capability now exists; the
