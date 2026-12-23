@@ -151,7 +151,24 @@
 | `profile` / `model_profile` 属性默认形态 | `…::test_diff_profile_attribute_defaults` | DIFF |
 | 多模态内容块 ↔ OpenAI parts 翻译（text/image/audio/file；video 不支持） | `…::test_diff_convert_to_openai_messages_multimodal` | SAME（多模态映射）/ DIFF（file filename 补全） |
 
-合计 25 场景：SAME 18 / DIFF 7 / STRICTER 0（含 2 个双态场景）。
+| M3 model retry 耗尽 continue 消息 | `test_diff_m3.py::test_model_retry_exhausted_continue_message_same` | SAME |
+| M3 model retry 瞬态成功 | `…::test_model_retry_transient_success_same` | SAME |
+| M3 tool retry 失败消息 | `…::test_tool_retry_failure_message_same` | SAME |
+| M3 model fallback 顺序 | `…::test_model_fallback_same` | SAME |
+| M3 model call limit end 消息 | `…::test_model_call_limit_end_message_same` | SAME |
+| M3 tool call limit continue 消息 | `…::test_tool_call_limit_continue_messages_same` | SAME |
+| M3 summarization 前缀 / 溯源元数据 | `…::test_summarization_prefix_same_and_metadata_diff` | SAME（前缀）/ DIFF（`lc_source` vs `freechain_source`） |
+| M3 ClearToolUsesEdit 占位符与 apply | `…::test_clear_tool_uses_placeholder_and_apply_same` | SAME |
+| M3 PII 输入脱敏 | `…::test_pii_input_redaction_same` | SAME |
+| M3 todo 并发写保护消息 | `…::test_todo_parallel_guard_message_same` | SAME |
+| M3 tool_search 初始可见性 | `…::test_tool_search_initial_visibility_same` | SAME |
+| M3 tool_search 结果格式 | `…::test_tool_search_result_format_diff` | DIFF |
+| M3 HITL API 形态（batched vs per-call） | `…::test_hitl_api_shape_diff` | DIFF |
+| M3 harness 工厂（自研，无 LC 对等） | `…::test_harness_factory_diff` | DIFF |
+
+合计 39 场景：SAME 29 / DIFF 10 / STRICTER 0（含 3 个双态场景）。
+
+**M3 覆盖说明**：M3 中间件差分见上表（`tests/differential/test_diff_m3.py`，14 个场景）——retry/fallback/限额/摘要前缀/上下文编辑/PII/todo 守卫/tool_search 初始可见性为 SAME；tool_search 结果格式、HITL API 形态（freechain 仅 per-call）、harness 工厂（自研）为 DIFF。Summarization 溯源元数据键差异登记为双态（前缀 SAME / 元数据 DIFF）。仍未差分：Shell/ripgrep/异步子代理（LC 无对等组件）、MCP/Skills 适配器（LC 侧为独立包）；按需补充。
 
 **M2 覆盖说明**：M2 首批差分场景见上表（`tests/differential/test_diff_m2.py`，4 个）——覆盖
 `with_structured_output` 基类默认、`init_chat_model` 未知 provider 错误、结构化输出 schema 工具语义、
