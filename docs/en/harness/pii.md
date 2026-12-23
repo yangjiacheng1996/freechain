@@ -1,6 +1,6 @@
 # PII redaction
 
-**English** · [简体中文](../../harness/pii.md)
+**English** · [简体中文](../../zh/harness/pii.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

@@ -1,6 +1,6 @@
 # Quickstart
 
-**简体中文** · [English](en/quickstart.md)
+**简体中文** · [English](../en/quickstart.md)
 
 > 目标：五分钟跑通「离线零密钥」与「真实模型」两条路径。全程不读源码。
 
@@ -120,4 +120,4 @@ agent = create_agent(
 
 - 想知道每个能力的细节：[概念篇](index.md#概念篇concepts) / [Harness 篇](index.md#harness-能力篇harness)
 - 想从 LangChain 迁移：[迁移指南](migration.md)
-- 想知道和 LangChain 行为差异：[`COMPAT.md`](../COMPAT.md)
+- 想知道和 LangChain 行为差异：[`COMPAT.md`](../../COMPAT.md)

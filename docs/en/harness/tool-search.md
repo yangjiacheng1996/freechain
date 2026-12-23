@@ -1,6 +1,6 @@
 # Tool search and selection
 
-**English** · [简体中文](../../harness/tool-search.md)
+**English** · [简体中文](../../zh/harness/tool-search.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

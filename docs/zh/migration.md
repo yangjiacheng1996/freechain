@@ -1,6 +1,6 @@
 # 从 LangChain 迁移
 
-**简体中文** · [English](en/migration.md)
+**简体中文** · [English](../en/migration.md)
 
 freechain 运行期与 LangChain **毫无关系**（零依赖、不承载其对象），但 v1 范围内
 公开符号尽量同名同签名、关键行为等价，迁移以「改 import + 换模型初始化」为主。
@@ -30,7 +30,7 @@ freechain 运行期与 LangChain **毫无关系**（零依赖、不承载其对�
 
 ## 迁移验证
 
-1. 对照 [`COMPAT.md`](../COMPAT.md) 检查用到的符号判词；
+1. 对照 [`COMPAT.md`](../../COMPAT.md) 检查用到的符号判词；
 2. 跑差分场景确认重叠行为（`uv run pytest tests/differential`）；
 3. 用 `FakeChatModel` 回放既有测试响应序列验证 Agent 循环行为。
 
@@ -40,4 +40,4 @@ freechain 运行期与 LangChain **毫无关系**（零依赖、不承载其对�
 AI 生成的 LangChain 风格代码大概率直接可用；差异处（如 freechain 强制 Goal、
 中间件按需节点编译）会在错误信息或文档中显式提示。
 
-相关：[index](index.md) · [`COMPAT.md`](../COMPAT.md)
+相关：[index](index.md) · [`COMPAT.md`](../../COMPAT.md)

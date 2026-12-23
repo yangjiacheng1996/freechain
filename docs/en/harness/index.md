@@ -1,6 +1,6 @@
 # Harness capabilities overview & selection
 
-**English** · [简体中文](../../harness/index.md)
+**English** · [简体中文](../../zh/harness/index.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

@@ -142,7 +142,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "Weather in Beijing
 
 More runnable examples: [`examples/middleware_tour.py`](examples/middleware_tour.py)
 (offline tour of PII / todo / tool search / HITL / summarization / call limits) and
-the 24 per-feature demos under [`examples/features/`](examples/features/).
+the 24 per-feature demos under [`examples/features/`](examples/features).
 
 ## How low is the onboarding cost
 
@@ -168,7 +168,7 @@ the 24 per-feature demos under [`examples/features/`](examples/features/).
 
 ## User documentation (docs/)
 
-Full docs entry: **[`docs/en/index.md`](docs/en/index.md)** (English; Overview + full table of contents; the Chinese original is [`docs/index.md`](docs/index.md)). Pick a path by who you are:
+Full docs entry: **[`docs/en/index.md`](docs/en/index.md)** (English; Overview + full table of contents; the Chinese original is [`docs/index.md`](docs/zh/index.md)). Pick a path by who you are:
 
 | You are… | Path |
 |---|---|
@@ -183,13 +183,13 @@ Full docs entry: **[`docs/en/index.md`](docs/en/index.md)** (English; Overview +
 | File | Content |
 |---|---|
 | [`docs/en/`](docs/en/index.md) | English user docs (mirror of `docs/`, translated from the 0.1.1 originals) |
-| [`docs/readme/`](docs/readme/) | Translated READMEs (currently 简体中文) |
+| [`docs/readme/`](docs/readme) | Translated READMEs (currently 简体中文) |
 | [`AGENTS.md`](AGENTS.md) | Constitution-level development guide (100 confirmed decisions) |
 | [`COMPAT.md`](COMPAT.md) | LangChain concept matrix (SAME / STRICTER / DIFF / DEFERRED) + differential baseline |
 | [`CHANGELOG.md`](CHANGELOG.md) | Version history |
 | [`RELEASING.md`](RELEASING.md) | Release runbook (Release → PyPI auto-publish) |
-| [`harness/weekly/`](harness/weekly/) | Weekly progress reports |
-| [`examples/`](examples/) | Runnable examples (offline) |
+| [`harness/weekly/`](harness/weekly) | Weekly progress reports |
+| [`examples/`](examples) | Runnable examples (offline) |
 
 ## Roadmap
 

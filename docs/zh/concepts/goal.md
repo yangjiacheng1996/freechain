@@ -1,6 +1,6 @@
 # Goal 强制评审
 
-**简体中文** · [English](../en/concepts/goal.md)
+**简体中文** · [English](../../en/concepts/goal.md)
 
 Goal 插件回答一个问题：**模型说做完了，真做完了吗？** 它在循环想收尾的 idle
 边界强制运行，防止「假完成」。

@@ -57,30 +57,30 @@ OpenAI-compatible provider 适配。
 
 | 插图 | 特性 | demo 证明 | 文档 |
 |---|---|---|---|
-| ![消息与归约](../assets/features/01_messages.svg) | **消息与归约** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../concepts/messages.md) |
-| ![工具系统](../assets/features/02_tools.svg) | **工具系统** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../concepts/tools.md) |
-| ![模型契约](../assets/features/03_models.svg) | **模型契约** | [`03_models.py`](../../examples/features/03_models.py) | [models](../concepts/models.md) |
-| ![结构化输出](../assets/features/04_structured_output.svg) | **结构化输出** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../concepts/structured-output.md) |
-| ![流式](../assets/features/05_streaming.svg) | **流式** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../concepts/streaming.md) |
-| ![Agent 与 ReAct 循环](../assets/features/06_agents.svg) | **Agent 与 ReAct 循环** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../concepts/agents.md) |
-| ![Goal 强制评审](../assets/features/07_goal.svg) | **Goal 强制评审** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../concepts/goal.md) |
-| ![Middleware 双轨](../assets/features/08_middleware.svg) | **Middleware 双轨** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../concepts/middleware.md) |
-| ![持久化 / 中断 / Store](../assets/features/09_persistence.svg) | **持久化 / 中断 / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../concepts/persistence.md) |
-| ![重试与回退](../assets/features/10_retry_fallback.svg) | **重试与回退** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [index](../harness/index.md) |
-| ![调用限额](../assets/features/11_call_limits.svg) | **调用限额** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [index](../harness/index.md) |
-| ![摘要与上下文编辑](../assets/features/12_context.svg) | **摘要与上下文编辑** | [`12_context.py`](../../examples/features/12_context.py) | [index](../harness/index.md) |
-| ![HITL 人工审批](../assets/features/13_hitl.svg) | **HITL 人工审批** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../harness/hitl.md) |
-| ![PII 脱敏](../assets/features/14_pii.svg) | **PII 脱敏** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../harness/pii.md) |
-| ![Todo 规划](../assets/features/15_todo.svg) | **Todo 规划** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../harness/todo.md) |
-| ![工具搜索与选择](../assets/features/16_tool_search.svg) | **工具搜索与选择** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../harness/tool-search.md) |
-| ![子智能体](../assets/features/17_subagent.svg) | **子智能体** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../harness/subagent.md) |
-| ![Skills 技能](../assets/features/18_skills.svg) | **Skills 技能** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../harness/skills.md) |
-| ![文件系统与文件搜索](../assets/features/19_filesystem.svg) | **文件系统与文件搜索** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../harness/filesystem.md) |
-| ![长期记忆](../assets/features/20_memory.svg) | **长期记忆** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../harness/memory.md) |
-| ![Shell 命令](../assets/features/21_shell.svg) | **Shell 命令** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../harness/shell.md) |
-| ![MCP 适配器](../assets/features/22_mcp.svg) | **MCP 适配器** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../providers/mcp.md) |
-| ![OpenAI-compatible provider](../assets/features/23_providers.svg) | **OpenAI-compatible provider** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../providers/openai-compatible.md) |
-| ![Harness 预装配工厂](../assets/features/24_harness_factory.svg) | **Harness 预装配工厂** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search.md#预装配工厂](../harness/tool-search.md#预装配工厂) |
+| ![消息与归约](../assets/features/01_messages.svg) | **消息与归约** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
+| ![工具系统](../assets/features/02_tools.svg) | **工具系统** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
+| ![模型契约](../assets/features/03_models.svg) | **模型契约** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
+| ![结构化输出](../assets/features/04_structured_output.svg) | **结构化输出** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
+| ![流式](../assets/features/05_streaming.svg) | **流式** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
+| ![Agent 与 ReAct 循环](../assets/features/06_agents.svg) | **Agent 与 ReAct 循环** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
+| ![Goal 强制评审](../assets/features/07_goal.svg) | **Goal 强制评审** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
+| ![Middleware 双轨](../assets/features/08_middleware.svg) | **Middleware 双轨** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
+| ![持久化 / 中断 / Store](../assets/features/09_persistence.svg) | **持久化 / 中断 / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
+| ![重试与回退](../assets/features/10_retry_fallback.svg) | **重试与回退** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [index](../zh/harness/index.md) |
+| ![调用限额](../assets/features/11_call_limits.svg) | **调用限额** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [index](../zh/harness/index.md) |
+| ![摘要与上下文编辑](../assets/features/12_context.svg) | **摘要与上下文编辑** | [`12_context.py`](../../examples/features/12_context.py) | [index](../zh/harness/index.md) |
+| ![HITL 人工审批](../assets/features/13_hitl.svg) | **HITL 人工审批** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
+| ![PII 脱敏](../assets/features/14_pii.svg) | **PII 脱敏** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
+| ![Todo 规划](../assets/features/15_todo.svg) | **Todo 规划** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
+| ![工具搜索与选择](../assets/features/16_tool_search.svg) | **工具搜索与选择** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
+| ![子智能体](../assets/features/17_subagent.svg) | **子智能体** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
+| ![Skills 技能](../assets/features/18_skills.svg) | **Skills 技能** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
+| ![文件系统与文件搜索](../assets/features/19_filesystem.svg) | **文件系统与文件搜索** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
+| ![长期记忆](../assets/features/20_memory.svg) | **长期记忆** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
+| ![Shell 命令](../assets/features/21_shell.svg) | **Shell 命令** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
+| ![MCP 适配器](../assets/features/22_mcp.svg) | **MCP 适配器** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
+| ![OpenAI-compatible provider](../assets/features/23_providers.svg) | **OpenAI-compatible provider** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
+| ![Harness 预装配工厂](../assets/features/24_harness_factory.svg) | **Harness 预装配工厂** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search.md#预装配工厂](../zh/harness/tool-search.md#预装配工厂) |
 
 ## ReAct 循环与 middleware 双轨：钩子长在哪
 
@@ -155,30 +155,30 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 
 ## 用户文档（docs/）
 
-完整文档入口：**[`docs/index.md`](../index.md)**（Overview + 全目录）。按你的身份选路径：
+完整文档入口：**[`docs/index.md`](../zh/index.md)**（Overview + 全目录）。按你的身份选路径：
 
 | 你是谁 | 路径 |
 |---|---|
-| 第一次听说 | [Quickstart](../quickstart.md)（5 分钟离线 + 真实模型跑通） |
-| 评估是否采用 | [设计理念](../philosophy.md) → 本 README 特性地图 → [COMPAT.md](../../COMPAT.md) |
+| 第一次听说 | [Quickstart](../zh/quickstart.md)（5 分钟离线 + 真实模型跑通） |
+| 评估是否采用 | [设计理念](../zh/philosophy.md) → 本 README 特性地图 → [COMPAT.md](../../COMPAT.md) |
 | 写代码查能力 | 概念篇 / Harness 篇 / Provider 篇（下面直达链接） |
-| 从 LangChain 迁移 | [迁移指南](../migration.md) |
-| 写测试 / 排查 | [测试与离线验收](../testing.md) |
+| 从 LangChain 迁移 | [迁移指南](../zh/migration.md) |
+| 写测试 / 排查 | [测试与离线验收](../zh/testing.md) |
 
-**概念篇**：[消息](../concepts/messages.md) · [工具](../concepts/tools.md) ·
-[模型契约](../concepts/models.md) · [结构化输出](../concepts/structured-output.md) ·
-[流式](../concepts/streaming.md) · [Agent 与 ReAct 循环](../concepts/agents.md) ·
-[Goal 强制评审](../concepts/goal.md) · [Middleware 双轨](../concepts/middleware.md) ·
-[持久化/中断/Store](../concepts/persistence.md)
+**概念篇**：[消息](../zh/concepts/messages.md) · [工具](../zh/concepts/tools.md) ·
+[模型契约](../zh/concepts/models.md) · [结构化输出](../zh/concepts/structured-output.md) ·
+[流式](../zh/concepts/streaming.md) · [Agent 与 ReAct 循环](../zh/concepts/agents.md) ·
+[Goal 强制评审](../zh/concepts/goal.md) · [Middleware 双轨](../zh/concepts/middleware.md) ·
+[持久化/中断/Store](../zh/concepts/persistence.md)
 
-**Harness 能力篇**：[总览与选型](../harness/index.md) · [HITL 审批](../harness/hitl.md) ·
-[PII 脱敏](../harness/pii.md) · [Todo 规划](../harness/todo.md) · [子智能体](../harness/subagent.md) ·
-[Skills 技能](../harness/skills.md) · [文件系统](../harness/filesystem.md) ·
-[长期记忆](../harness/memory.md) · [Shell 命令](../harness/shell.md) ·
-[工具搜索与选择](../harness/tool-search.md)
+**Harness 能力篇**：[总览与选型](../zh/harness/index.md) · [HITL 审批](../zh/harness/hitl.md) ·
+[PII 脱敏](../zh/harness/pii.md) · [Todo 规划](../zh/harness/todo.md) · [子智能体](../zh/harness/subagent.md) ·
+[Skills 技能](../zh/harness/skills.md) · [文件系统](../zh/harness/filesystem.md) ·
+[长期记忆](../zh/harness/memory.md) · [Shell 命令](../zh/harness/shell.md) ·
+[工具搜索与选择](../zh/harness/tool-search.md)
 
-**Provider 与工程**：[OpenAI-compatible 适配器](../providers/openai-compatible.md) ·
-[MCP 适配器](../providers/mcp.md) · [测试](../testing.md) · [迁移](../migration.md)
+**Provider 与工程**：[OpenAI-compatible 适配器](../zh/providers/openai-compatible.md) ·
+[MCP 适配器](../zh/providers/mcp.md) · [测试](../zh/testing.md) · [迁移](../zh/migration.md)
 
 ### 仓库其他文档
 
@@ -188,8 +188,8 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 | [`COMPAT.md`](../../COMPAT.md) | LangChain 概念对照（SAME / STRICTER / DIFF / DEFERRED）+ 差分测试基线 |
 | [`CHANGELOG.md`](../../CHANGELOG.md) | 版本变更记录 |
 | [`RELEASING.md`](../../RELEASING.md) | 发布手册（Releases 打包 → PyPI 自动发布） |
-| [`harness/weekly/`](../../harness/weekly/) | 进度周报 |
-| [`examples/`](../../examples/) | 可运行示例（离线） |
+| [`harness/weekly/`](../../harness/weekly) | 进度周报 |
+| [`examples/`](../../examples) | 可运行示例（离线） |
 
 ## 路线图
 
@@ -199,7 +199,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 - **M4 ✅**：兼容、文档与发布准备——公共契约冻结（已批准并声明于 COMPAT §0）、
   CHANGELOG、RELEASING 手册、16 语 README、24 个特性 demo；发布已执行
   （v0.1.1 为 PyPI 当前版本，0.1.0 已 yank）；英文文档轮次已完成
-  （[`docs/en/`](../../docs/en/index.md)）。
+  （[`docs/en/`](../en/index.md)）。
 
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
 placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，

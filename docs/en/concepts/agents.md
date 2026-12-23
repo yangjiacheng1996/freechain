@@ -1,6 +1,6 @@
 # Agents and the ReAct loop
 
-**English** · [简体中文](../../concepts/agents.md)
+**English** · [简体中文](../../zh/concepts/agents.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

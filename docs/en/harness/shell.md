@@ -1,6 +1,6 @@
 # Shell commands
 
-**English** · [简体中文](../../harness/shell.md)
+**English** · [简体中文](../../zh/harness/shell.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

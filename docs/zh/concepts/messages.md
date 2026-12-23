@@ -1,6 +1,6 @@
 # 消息（Messages）
 
-**简体中文** · [English](../en/concepts/messages.md)
+**简体中文** · [English](../../en/concepts/messages.md)
 
 消息是 Agent 的唯一状态材料：模型 sees 消息列表，工具结果也回填为消息。
 freechain 的消息基于 Pydantic v2，归约器**复用 freegraph 的 `add_messages`**。
@@ -67,6 +67,6 @@ filter_messages(messages, include_types=["human"])
 - 消息对象**可序列化、随 State 持久化**；**不**进持久化 State 的是活对象——模型 /
   工具 / middleware 走图配置或运行时注入。
 - `ToolMessage.status="error"` 是工具失败的标准形态（Q55）；模型会看到它并调整策略。
-- 与 LangChain 的差异（id 分配时机、chunk 键等）见 [`COMPAT.md`](../../COMPAT.md)。
+- 与 LangChain 的差异（id 分配时机、chunk 键等）见 [`COMPAT.md`](../../../COMPAT.md)。
 
 相关：[工具](tools.md) · [流式](streaming.md) · [持久化](persistence.md)

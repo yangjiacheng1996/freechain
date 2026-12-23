@@ -1,6 +1,6 @@
 # 设计理念（Philosophy）
 
-**简体中文** · [English](en/philosophy.md)
+**简体中文** · [English](../en/philosophy.md)
 
 > freechain 存在的目的：让开发者用最小、最稳的原语构建**可靠**的智能体，
 > 而不是堆砌抽象。以下信念贯穿全部设计决策（逐条对应 AGENTS.md 的 100 问裁定）。
@@ -32,7 +32,7 @@ CI 以 socket 门禁 + 源码静态扫描强制该承诺。
 运行期与 LangChain 毫无关系：不 import、不承载其消息 / 工具对象、依赖闭包扫描
 禁止出现 `langchain*` / `langgraph*` / `langsmith*` / `deepagents`。
 但 v1 范围内的公开符号**尽量与 LangChain v1 同名同签名、关键行为等价**，
-降低迁移成本；逐符号差异登记在 [`COMPAT.md`](../COMPAT.md)，并用 39 个差分
+降低迁移成本；逐符号差异登记在 [`COMPAT.md`](../../COMPAT.md)，并用 39 个差分
 场景锚定行为。独立实现声明：非 LangChain Inc. 产品。
 
 ## 5. 强制 Goal：不允许「假完成」

@@ -1,6 +1,6 @@
 # Agent 与 ReAct 循环
 
-**简体中文** · [English](../en/concepts/agents.md)
+**简体中文** · [English](../../en/concepts/agents.md)
 
 `create_agent` 是唯一装配入口：把模型、工具、middleware、持久化等配置组装成
 freegraph 编译图，返回可 `invoke` / `stream` 的可执行对象。

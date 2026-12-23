@@ -1,6 +1,6 @@
 # 长期记忆（Memory）
 
-**简体中文** · [English](../en/harness/memory.md)
+**简体中文** · [English](../../en/harness/memory.md)
 
 跨会话 / 跨线程的长期记忆，透传 freegraph **Store**（命名空间键值）。短期记忆
 仍是 State + messages + checkpointer（见 [持久化](../concepts/persistence.md)）。

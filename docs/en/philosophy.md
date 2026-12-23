@@ -1,6 +1,6 @@
 # Philosophy
 
-**English** · [简体中文](../philosophy.md)
+**English** · [简体中文](../zh/philosophy.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

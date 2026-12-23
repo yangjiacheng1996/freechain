@@ -1,6 +1,6 @@
 # Long-term memory
 
-**English** · [简体中文](../../harness/memory.md)
+**English** · [简体中文](../../zh/harness/memory.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

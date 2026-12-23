@@ -1,6 +1,6 @@
 # 模型契约（Models）
 
-**简体中文** · [English](../en/concepts/models.md)
+**简体中文** · [English](../../en/concepts/models.md)
 
 `BaseChatModel` 是 provider 无关的最小可调用抽象：agent 循环与你的代码只依赖
 公开方法，厂商差异藏在适配器里。
@@ -52,6 +52,6 @@ model = FakeChatModel(
 - 凭据只走显式参数；无 `api_key` 时适配器不会隐式出网；
 - 模型实例**不进持久化 State**（图配置 / 依赖注入）；
 - 与 LangChain `BaseChatModel` 的差异（回调 / 缓存 / 序列化体系不照搬）见
-  [`COMPAT.md`](../../COMPAT.md)。
+  [`COMPAT.md`](../../../COMPAT.md)。
 
 相关：[结构化输出](structured-output.md) · [providers/openai-compatible](../providers/openai-compatible.md)

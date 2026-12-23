@@ -1,6 +1,6 @@
 # MCP adapter
 
-**English** · [简体中文](../../providers/mcp.md)
+**English** · [简体中文](../../zh/providers/mcp.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

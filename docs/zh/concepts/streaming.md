@@ -1,6 +1,6 @@
 # 流式（Streaming）
 
-**简体中文** · [English](../en/concepts/streaming.md)
+**简体中文** · [English](../../en/concepts/streaming.md)
 
 流式有两层：**模型层**（chunk 增量）与 **Agent 图层**（freegraph 的 stream 模式）。
 
@@ -33,6 +33,6 @@ for mode_chunk in agent.stream({"messages": [...]}, stream_mode="updates"):
 - 同步 `invoke` 与流式互斥使用时，注意 FakeChatModel 的块序列响应（stream 逐块、
   invoke 自动聚合）；
 - 后台 / 异步流式用 `astream`（异步图由异步工具或纯异步中间件触发）；
-- 与 LangChain 流式事件格式的差异登记在 [`COMPAT.md`](../../COMPAT.md)。
+- 与 LangChain 流式事件格式的差异登记在 [`COMPAT.md`](../../../COMPAT.md)。
 
 相关：[消息](messages.md) · [模型契约](models.md)

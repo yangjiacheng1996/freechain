@@ -1,6 +1,6 @@
 # Models
 
-**English** · [简体中文](../../concepts/models.md)
+**English** · [简体中文](../../zh/concepts/models.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

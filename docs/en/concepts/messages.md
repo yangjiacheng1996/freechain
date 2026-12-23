@@ -1,6 +1,6 @@
 # Messages
 
-**English** · [简体中文](../../concepts/messages.md)
+**English** · [简体中文](../../zh/concepts/messages.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

@@ -1,6 +1,6 @@
 # 文件系统
 
-**简体中文** · [English](../en/harness/filesystem.md)
+**简体中文** · [English](../../en/harness/filesystem.md)
 
 两个中间件覆盖文件场景，全部**显式 `root_path` 根目录隔离**（无 root 不启用，
 绝不隐式触达工作目录之外）。

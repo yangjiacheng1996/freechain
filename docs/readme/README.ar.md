@@ -62,30 +62,30 @@ OpenAI دون SDK للبائع.
 
 | الرسم | الميزة | demo | التوثيق |
 |---|---|---|---|
-| ![الرسائل والمرجات](../assets/features/01_messages.svg) | **الرسائل والمرجات** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../concepts/messages.md) |
-| ![نظام الأدوات](../assets/features/02_tools.svg) | **نظام الأدوات** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../concepts/tools.md) |
-| ![عقد النموذج](../assets/features/03_models.svg) | **عقد النموذج** | [`03_models.py`](../../examples/features/03_models.py) | [models](../concepts/models.md) |
-| ![مخرجات مهيكلة](../assets/features/04_structured_output.svg) | **مخرجات مهيكلة** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../concepts/structured-output.md) |
-| ![بث](../assets/features/05_streaming.svg) | **بث** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../concepts/streaming.md) |
-| ![الوكيل وحلقة ReAct](../assets/features/06_agents.svg) | **الوكيل وحلقة ReAct** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../concepts/agents.md) |
-| ![مراجعة Goal الإجبارية](../assets/features/07_goal.svg) | **مراجعة Goal الإجبارية** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../concepts/goal.md) |
-| ![الوسيط المزدوج المسار](../assets/features/08_middleware.svg) | **الوسيط المزدوج المسار** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../concepts/middleware.md) |
-| ![استمرارية / قطع / مخزن](../assets/features/09_persistence.svg) | **استمرارية / قطع / مخزن** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../concepts/persistence.md) |
-| ![إعادة المحاولة والرجوع](../assets/features/10_retry_fallback.svg) | **إعادة المحاولة والرجوع** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [فهرس harness](../harness/index.md) |
-| ![حدود النداءات](../assets/features/11_call_limits.svg) | **حدود النداءات** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [فهرس harness](../harness/index.md) |
-| ![تلخيص وتحرير السياق](../assets/features/12_context.svg) | **تلخيص وتحرير السياق** | [`12_context.py`](../../examples/features/12_context.py) | [فهرس harness](../harness/index.md) |
-| ![موافقة HITL](../assets/features/13_hitl.svg) | **موافقة HITL** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../harness/hitl.md) |
-| ![تنقية PII](../assets/features/14_pii.svg) | **تنقية PII** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../harness/pii.md) |
-| ![تخطيط Todo](../assets/features/15_todo.svg) | **تخطيط Todo** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../harness/todo.md) |
-| ![بحث الأدوات واختيارها](../assets/features/16_tool_search.svg) | **بحث الأدوات واختيارها** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../harness/tool-search.md) |
-| ![الوكلاء الفرعيون](../assets/features/17_subagent.svg) | **الوكلاء الفرعيون** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../harness/subagent.md) |
-| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../harness/skills.md) |
-| ![نظام الملفات والبحث](../assets/features/19_filesystem.svg) | **نظام الملفات والبحث** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../harness/filesystem.md) |
-| ![ذاكرة طويلة الأمد](../assets/features/20_memory.svg) | **ذاكرة طويلة الأمد** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../harness/memory.md) |
-| ![أوامر Shell](../assets/features/21_shell.svg) | **أوامر Shell** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../harness/shell.md) |
-| ![محول MCP](../assets/features/22_mcp.svg) | **محول MCP** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../providers/mcp.md) |
-| ![مزود متوافق مع OpenAI](../assets/features/23_providers.svg) | **مزود متوافق مع OpenAI** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../providers/openai-compatible.md) |
-| ![مصنع harness](../assets/features/24_harness_factory.svg) | **مصنع harness** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../harness/tool-search.md#预装配工厂) |
+| ![الرسائل والمرجات](../assets/features/01_messages.svg) | **الرسائل والمرجات** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
+| ![نظام الأدوات](../assets/features/02_tools.svg) | **نظام الأدوات** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
+| ![عقد النموذج](../assets/features/03_models.svg) | **عقد النموذج** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
+| ![مخرجات مهيكلة](../assets/features/04_structured_output.svg) | **مخرجات مهيكلة** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
+| ![بث](../assets/features/05_streaming.svg) | **بث** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
+| ![الوكيل وحلقة ReAct](../assets/features/06_agents.svg) | **الوكيل وحلقة ReAct** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
+| ![مراجعة Goal الإجبارية](../assets/features/07_goal.svg) | **مراجعة Goal الإجبارية** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
+| ![الوسيط المزدوج المسار](../assets/features/08_middleware.svg) | **الوسيط المزدوج المسار** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
+| ![استمرارية / قطع / مخزن](../assets/features/09_persistence.svg) | **استمرارية / قطع / مخزن** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
+| ![إعادة المحاولة والرجوع](../assets/features/10_retry_fallback.svg) | **إعادة المحاولة والرجوع** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [فهرس harness](../zh/harness/index.md) |
+| ![حدود النداءات](../assets/features/11_call_limits.svg) | **حدود النداءات** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [فهرس harness](../zh/harness/index.md) |
+| ![تلخيص وتحرير السياق](../assets/features/12_context.svg) | **تلخيص وتحرير السياق** | [`12_context.py`](../../examples/features/12_context.py) | [فهرس harness](../zh/harness/index.md) |
+| ![موافقة HITL](../assets/features/13_hitl.svg) | **موافقة HITL** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
+| ![تنقية PII](../assets/features/14_pii.svg) | **تنقية PII** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
+| ![تخطيط Todo](../assets/features/15_todo.svg) | **تخطيط Todo** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
+| ![بحث الأدوات واختيارها](../assets/features/16_tool_search.svg) | **بحث الأدوات واختيارها** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
+| ![الوكلاء الفرعيون](../assets/features/17_subagent.svg) | **الوكلاء الفرعيون** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
+| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
+| ![نظام الملفات والبحث](../assets/features/19_filesystem.svg) | **نظام الملفات والبحث** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
+| ![ذاكرة طويلة الأمد](../assets/features/20_memory.svg) | **ذاكرة طويلة الأمد** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
+| ![أوامر Shell](../assets/features/21_shell.svg) | **أوامر Shell** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
+| ![محول MCP](../assets/features/22_mcp.svg) | **محول MCP** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
+| ![مزود متوافق مع OpenAI](../assets/features/23_providers.svg) | **مزود متوافق مع OpenAI** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
+| ![مصنع harness](../assets/features/24_harness_factory.svg) | **مصنع harness** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
 
 ## حلقة ReAct والوسيط المزدوج: أين تعيش الخطافات
 
@@ -139,7 +139,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "طقس بكين؟"
 
 أمثلة أخرى قابلة للتشغيل: [`examples/middleware_tour.py`](../../examples/middleware_tour.py)
 (جولة دون اتصال عبر PII / todo / بحث الأدوات / HITL / التلخيص / الحدود) و24 عرض
-ميزات تحت [`examples/features/`](../../examples/features/).
+ميزات تحت [`examples/features/`](../../examples/features).
 
 ## ما مدى انخفاض تكلفة البدء
 
@@ -164,16 +164,16 @@ print(agent.invoke({"messages": [{"role": "user", "content": "طقس بكين؟"
 
 ## توثيق المستخدم (docs/)
 
-المدخل الكامل: **[`docs/index.md`](../index.md)** (Overview + جدول المحتويات الكامل).
+المدخل الكامل: **[`docs/index.md`](../zh/index.md)** (Overview + جدول المحتويات الكامل).
 اختر مسارك:
 
 | أنت… | المسار |
 |---|---|
-| تسمع عن freechain لأول مرة | [Quickstart](../quickstart.md) (5 دقائق دون اتصال + نموذج حقيقي) |
-| تقيّم التبنّي | [الفلسفة](../philosophy.md) → جدول الميزات أعلاه → [COMPAT.md](../../COMPAT.md) |
+| تسمع عن freechain لأول مرة | [Quickstart](../zh/quickstart.md) (5 دقائق دون اتصال + نموذج حقيقي) |
+| تقيّم التبنّي | [الفلسفة](../zh/philosophy.md) → جدول الميزات أعلاه → [COMPAT.md](../../COMPAT.md) |
 | تكتب كودًا وتبحث عن قدرات | فصول concepts / harness / provider (روابط في الجدول)؛ demo دون اتصال لكل ميزة: [`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| ترحّل من LangChain | [دليل الترحيل](../migration.md) |
-| تكتب اختبارات / تصحيحات | [الاختبارات والقبول دون اتصال](../testing.md) |
+| ترحّل من LangChain | [دليل الترحيل](../zh/migration.md) |
+| تكتب اختبارات / تصحيحات | [الاختبارات والقبول دون اتصال](../zh/testing.md) |
 
 ### مستندات أخرى في المستودع
 
@@ -184,8 +184,8 @@ print(agent.invoke({"messages": [{"role": "user", "content": "طقس بكين؟"
 | [`COMPAT.md`](../../COMPAT.md) | مصفوفة مفاهيم LangChain (SAME / STRICTER / DIFF / DEFERRED) + خط أساس الاختلاف |
 | [`CHANGELOG.md`](../../CHANGELOG.md) | سجل الإصدارات |
 | [`RELEASING.md`](../../RELEASING.md) | دليل الإصدار (Release → نشر تلقائي إلى PyPI) |
-| [`harness/weekly/`](../../harness/weekly/) | تقارير تقدم أسبوعية |
-| [`examples/`](../../examples/) | أمثلة قابلة للتشغيل (دون اتصال) |
+| [`harness/weekly/`](../../harness/weekly) | تقارير تقدم أسبوعية |
+| [`examples/`](../../examples) | أمثلة قابلة للتشغيل (دون اتصال) |
 
 ## خارطة الطريق
 

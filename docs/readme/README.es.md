@@ -64,30 +64,30 @@ streaming; a la derecha, el provider OpenAI-compatible sin SDK de vendor.
 
 | Ilustración | Función | Demo | Doc |
 |---|---|---|---|
-| ![Mensajes & reducers](../assets/features/01_messages.svg) | **Mensajes & reducers** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../concepts/messages.md) |
-| ![Sistema de herramientas](../assets/features/02_tools.svg) | **Sistema de herramientas** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../concepts/tools.md) |
-| ![Contrato de modelo](../assets/features/03_models.svg) | **Contrato de modelo** | [`03_models.py`](../../examples/features/03_models.py) | [models](../concepts/models.md) |
-| ![Salida estructurada](../assets/features/04_structured_output.svg) | **Salida estructurada** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../concepts/structured-output.md) |
-| ![Streaming](../assets/features/05_streaming.svg) | **Streaming** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../concepts/streaming.md) |
-| ![Agente & bucle ReAct](../assets/features/06_agents.svg) | **Agente & bucle ReAct** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../concepts/agents.md) |
-| ![Revisión Goal obligatoria](../assets/features/07_goal.svg) | **Revisión Goal obligatoria** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../concepts/goal.md) |
-| ![Middleware doble pista](../assets/features/08_middleware.svg) | **Middleware doble pista** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../concepts/middleware.md) |
-| ![Persistencia / interrupt / Store](../assets/features/09_persistence.svg) | **Persistencia / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../concepts/persistence.md) |
-| ![Retry & fallback](../assets/features/10_retry_fallback.svg) | **Retry & fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [índice harness](../harness/index.md) |
-| ![Límites de llamadas](../assets/features/11_call_limits.svg) | **Límites de llamadas** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [índice harness](../harness/index.md) |
-| ![Resumen & edición de contexto](../assets/features/12_context.svg) | **Resumen & edición de contexto** | [`12_context.py`](../../examples/features/12_context.py) | [índice harness](../harness/index.md) |
-| ![Aprobación HITL](../assets/features/13_hitl.svg) | **Aprobación HITL** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../harness/hitl.md) |
-| ![Redacción PII](../assets/features/14_pii.svg) | **Redacción PII** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../harness/pii.md) |
-| ![Planificación Todo](../assets/features/15_todo.svg) | **Planificación Todo** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../harness/todo.md) |
-| ![Búsqueda & selección de herramientas](../assets/features/16_tool_search.svg) | **Búsqueda & selección de herramientas** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../harness/tool-search.md) |
-| ![Subagentes](../assets/features/17_subagent.svg) | **Subagentes** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../harness/subagent.md) |
-| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../harness/skills.md) |
-| ![Sistema de archivos & búsqueda](../assets/features/19_filesystem.svg) | **Sistema de archivos & búsqueda** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../harness/filesystem.md) |
-| ![Memoria de largo plazo](../assets/features/20_memory.svg) | **Memoria de largo plazo** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../harness/memory.md) |
-| ![Comandos Shell](../assets/features/21_shell.svg) | **Comandos Shell** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../harness/shell.md) |
-| ![Adaptador MCP](../assets/features/22_mcp.svg) | **Adaptador MCP** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../providers/mcp.md) |
-| ![Provider OpenAI-compatible](../assets/features/23_providers.svg) | **Provider OpenAI-compatible** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../providers/openai-compatible.md) |
-| ![Fábrica de harness](../assets/features/24_harness_factory.svg) | **Fábrica de harness** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../harness/tool-search.md#预装配工厂) |
+| ![Mensajes & reducers](../assets/features/01_messages.svg) | **Mensajes & reducers** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
+| ![Sistema de herramientas](../assets/features/02_tools.svg) | **Sistema de herramientas** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
+| ![Contrato de modelo](../assets/features/03_models.svg) | **Contrato de modelo** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
+| ![Salida estructurada](../assets/features/04_structured_output.svg) | **Salida estructurada** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
+| ![Streaming](../assets/features/05_streaming.svg) | **Streaming** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
+| ![Agente & bucle ReAct](../assets/features/06_agents.svg) | **Agente & bucle ReAct** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
+| ![Revisión Goal obligatoria](../assets/features/07_goal.svg) | **Revisión Goal obligatoria** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
+| ![Middleware doble pista](../assets/features/08_middleware.svg) | **Middleware doble pista** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
+| ![Persistencia / interrupt / Store](../assets/features/09_persistence.svg) | **Persistencia / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
+| ![Retry & fallback](../assets/features/10_retry_fallback.svg) | **Retry & fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [índice harness](../zh/harness/index.md) |
+| ![Límites de llamadas](../assets/features/11_call_limits.svg) | **Límites de llamadas** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [índice harness](../zh/harness/index.md) |
+| ![Resumen & edición de contexto](../assets/features/12_context.svg) | **Resumen & edición de contexto** | [`12_context.py`](../../examples/features/12_context.py) | [índice harness](../zh/harness/index.md) |
+| ![Aprobación HITL](../assets/features/13_hitl.svg) | **Aprobación HITL** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
+| ![Redacción PII](../assets/features/14_pii.svg) | **Redacción PII** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
+| ![Planificación Todo](../assets/features/15_todo.svg) | **Planificación Todo** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
+| ![Búsqueda & selección de herramientas](../assets/features/16_tool_search.svg) | **Búsqueda & selección de herramientas** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
+| ![Subagentes](../assets/features/17_subagent.svg) | **Subagentes** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
+| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
+| ![Sistema de archivos & búsqueda](../assets/features/19_filesystem.svg) | **Sistema de archivos & búsqueda** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
+| ![Memoria de largo plazo](../assets/features/20_memory.svg) | **Memoria de largo plazo** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
+| ![Comandos Shell](../assets/features/21_shell.svg) | **Comandos Shell** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
+| ![Adaptador MCP](../assets/features/22_mcp.svg) | **Adaptador MCP** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
+| ![Provider OpenAI-compatible](../assets/features/23_providers.svg) | **Provider OpenAI-compatible** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
+| ![Fábrica de harness](../assets/features/24_harness_factory.svg) | **Fábrica de harness** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
 
 ## Bucle ReAct & doble pista de middleware: dónde viven los hooks
 
@@ -142,7 +142,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "¿Clima en Pekín?
 
 Más ejemplos ejecutables: [`examples/middleware_tour.py`](../../examples/middleware_tour.py)
 (tour offline de PII / todo / búsqueda de herramientas / HITL / resumen / límites) y
-24 demos de funciones en [`examples/features/`](../../examples/features/).
+24 demos de funciones en [`examples/features/`](../../examples/features).
 
 ## Qué tan bajo es el costo de entrada
 
@@ -171,16 +171,16 @@ Más ejemplos ejecutables: [`examples/middleware_tour.py`](../../examples/middle
 
 ## Documentación de usuario (docs/)
 
-Entrada completa: **[`docs/index.md`](../index.md)** (Overview + índice completo).
+Entrada completa: **[`docs/index.md`](../zh/index.md)** (Overview + índice completo).
 Elige tu ruta:
 
 | Eres… | Ruta |
 |---|---|
-| escuchas hablar de freechain por primera vez | [Quickstart](../quickstart.md) (5 minutos offline + modelo real) |
-| evalúas la adopción | [Filosofía](../philosophy.md) → tabla de funciones arriba → [COMPAT.md](../../COMPAT.md) |
+| escuchas hablar de freechain por primera vez | [Quickstart](../zh/quickstart.md) (5 minutos offline + modelo real) |
+| evalúas la adopción | [Filosofía](../zh/philosophy.md) → tabla de funciones arriba → [COMPAT.md](../../COMPAT.md) |
 | escribes código y buscas capacidades | capítulos concepts / harness / provider (enlaces en la tabla); demo offline por función: [`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| migras desde LangChain | [guía de migración](../migration.md) |
-| escribes tests / depuras | [tests & aceptación offline](../testing.md) |
+| migras desde LangChain | [guía de migración](../zh/migration.md) |
+| escribes tests / depuras | [tests & aceptación offline](../zh/testing.md) |
 
 ### Otros documentos del repositorio
 
@@ -191,8 +191,8 @@ Elige tu ruta:
 | [`COMPAT.md`](../../COMPAT.md) | matriz de conceptos LangChain (SAME / STRICTER / DIFF / DEFERRED) + baseline de diferencia |
 | [`CHANGELOG.md`](../../CHANGELOG.md) | historial de versiones |
 | [`RELEASING.md`](../../RELEASING.md) | runbook de publicación (Release → PyPI auto-publish) |
-| [`harness/weekly/`](../../harness/weekly/) | reportes semanales |
-| [`examples/`](../../examples/) | ejemplos ejecutables (offline) |
+| [`harness/weekly/`](../../harness/weekly) | reportes semanales |
+| [`examples/`](../../examples) | ejemplos ejecutables (offline) |
 
 ## Roadmap
 

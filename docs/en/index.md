@@ -1,6 +1,6 @@
 # freechain User Documentation
 
-**English** · [简体中文](../index.md)
+**English** · [简体中文](../zh/index.md)
 
 > An agent framework with **zero accounts, zero license keys, zero active
 > egress, zero LangChain dependency**, built on the [freegraph](https://github.com/yangjiacheng1996/freegraph)
@@ -16,7 +16,7 @@
 |---|---|
 | Hearing about freechain for the first time | [Overview (this page)](index.md) → [Quickstart](quickstart.md) |
 | Evaluating whether to adopt it | [Philosophy](philosophy.md) → [Feature map (README)](../../README.md#features-at-a-glance-feature--demo--docs-one-to-one) → [Differences vs. LangChain](../../COMPAT.md) |
-| Already writing code | Look up chapters by feature: Concepts → [concepts/](concepts/); middleware capabilities → [harness/](harness/); model integration → [providers/](providers/) |
+| Already writing code | Look up chapters by feature: Concepts → [concepts/](concepts); middleware capabilities → [harness/](harness); model integration → [providers/](providers) |
 | Migrating from LangChain | [Migrating from LangChain](migration.md) |
 | Writing tests for freechain / troubleshooting | [Testing and offline acceptance](testing.md) |
 

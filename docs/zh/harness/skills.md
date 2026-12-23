@@ -1,6 +1,6 @@
 # Skills 技能
 
-**简体中文** · [English](../en/harness/skills.md)
+**简体中文** · [English](../../en/harness/skills.md)
 
 把「技能目录」（`SKILL.md`：frontmatter `name` / `description` + 正文指令）变成
 Agent 可**渐进披露**的能力：系统提示只列清单，模型按需加载完整指令。

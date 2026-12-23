@@ -1,6 +1,6 @@
 # 结构化输出（Structured Output）
 
-**简体中文** · [English](../en/concepts/structured-output.md)
+**简体中文** · [English](../../en/concepts/structured-output.md)
 
 让模型返回**通过 schema 校验**的结构化数据，而不是自由文本。freechain 支持
 provider 原生与 tool-calling 双策略，按模型能力自动选择或显式指定。
@@ -48,6 +48,6 @@ result["structured_response"]  # Answer 实例
 - `json_object` 是**软提示**端点（如 MiniMax-M4 不强制 response_format）时，
   freechain 会自动前置 schema 说明 `SystemMessage` 保证可靠性；
 - 校验失败抛 `StructuredOutputError`（保留 raw_output / schema / validation_error）；
-- 与 LangChain 的差异（默认实现形态、schema 修饰键）见 [`COMPAT.md`](../../COMPAT.md)。
+- 与 LangChain 的差异（默认实现形态、schema 修饰键）见 [`COMPAT.md`](../../../COMPAT.md)。
 
 相关：[模型契约](models.md) · [Agent](agents.md)

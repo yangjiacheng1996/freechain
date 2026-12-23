@@ -1,6 +1,6 @@
 # Migrating from LangChain
 
-**English** · [简体中文](../migration.md)
+**English** · [简体中文](../zh/migration.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

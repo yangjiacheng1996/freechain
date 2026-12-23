@@ -1,6 +1,6 @@
 # PII 脱敏
 
-**简体中文** · [English](../en/harness/pii.md)
+**简体中文** · [English](../../en/harness/pii.md)
 
 检测并处理文本中的个人身份信息：输入（用户消息）、模型输出、工具结果三个边界。
 

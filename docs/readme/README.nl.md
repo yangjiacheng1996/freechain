@@ -64,30 +64,30 @@ streaming; rechts de OpenAI-compatibele provider zonder vendor-SDK.
 
 | Illustratie | Functie | Demo | Doc |
 |---|---|---|---|
-| ![Berichten & reducers](../assets/features/01_messages.svg) | **Berichten & reducers** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../concepts/messages.md) |
-| ![Gereedschapssysteem](../assets/features/02_tools.svg) | **Gereedschapssysteem** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../concepts/tools.md) |
-| ![Modelcontract](../assets/features/03_models.svg) | **Modelcontract** | [`03_models.py`](../../examples/features/03_models.py) | [models](../concepts/models.md) |
-| ![Gestructureerde output](../assets/features/04_structured_output.svg) | **Gestructureerde output** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../concepts/structured-output.md) |
-| ![Streaming](../assets/features/05_streaming.svg) | **Streaming** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../concepts/streaming.md) |
-| ![Agent & ReAct-lus](../assets/features/06_agents.svg) | **Agent & ReAct-lus** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../concepts/agents.md) |
-| ![Verplichte Goal-review](../assets/features/07_goal.svg) | **Verplichte Goal-review** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../concepts/goal.md) |
-| ![Middleware dubbel spoor](../assets/features/08_middleware.svg) | **Middleware dubbel spoor** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../concepts/middleware.md) |
-| ![Persistentie / interrupt / Store](../assets/features/09_persistence.svg) | **Persistentie / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../concepts/persistence.md) |
-| ![Retry & fallback](../assets/features/10_retry_fallback.svg) | **Retry & fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness-index](../harness/index.md) |
-| ![Oproep-limieten](../assets/features/11_call_limits.svg) | **Oproep-limieten** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness-index](../harness/index.md) |
-| ![Samenvatting & context-editing](../assets/features/12_context.svg) | **Samenvatting & context-editing** | [`12_context.py`](../../examples/features/12_context.py) | [harness-index](../harness/index.md) |
-| ![HITL-goedkeuring](../assets/features/13_hitl.svg) | **HITL-goedkeuring** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../harness/hitl.md) |
-| ![PII-redactie](../assets/features/14_pii.svg) | **PII-redactie** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../harness/pii.md) |
-| ![Todo-planning](../assets/features/15_todo.svg) | **Todo-planning** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../harness/todo.md) |
-| ![Gereedschap zoeken & kiezen](../assets/features/16_tool_search.svg) | **Gereedschap zoeken & kiezen** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../harness/tool-search.md) |
-| ![Sub-agents](../assets/features/17_subagent.svg) | **Sub-agents** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../harness/subagent.md) |
-| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../harness/skills.md) |
-| ![Bestandssysteem & zoeken](../assets/features/19_filesystem.svg) | **Bestandssysteem & zoeken** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../harness/filesystem.md) |
-| ![Langdurig geheugen](../assets/features/20_memory.svg) | **Langdurig geheugen** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../harness/memory.md) |
-| ![Shell-opdrachten](../assets/features/21_shell.svg) | **Shell-opdrachten** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../harness/shell.md) |
-| ![MCP-adapter](../assets/features/22_mcp.svg) | **MCP-adapter** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../providers/mcp.md) |
-| ![OpenAI-compatibele provider](../assets/features/23_providers.svg) | **OpenAI-compatibele provider** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../providers/openai-compatible.md) |
-| ![Harness-fabriek](../assets/features/24_harness_factory.svg) | **Harness-fabriek** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../harness/tool-search.md#预装配工厂) |
+| ![Berichten & reducers](../assets/features/01_messages.svg) | **Berichten & reducers** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
+| ![Gereedschapssysteem](../assets/features/02_tools.svg) | **Gereedschapssysteem** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
+| ![Modelcontract](../assets/features/03_models.svg) | **Modelcontract** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
+| ![Gestructureerde output](../assets/features/04_structured_output.svg) | **Gestructureerde output** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
+| ![Streaming](../assets/features/05_streaming.svg) | **Streaming** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
+| ![Agent & ReAct-lus](../assets/features/06_agents.svg) | **Agent & ReAct-lus** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
+| ![Verplichte Goal-review](../assets/features/07_goal.svg) | **Verplichte Goal-review** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
+| ![Middleware dubbel spoor](../assets/features/08_middleware.svg) | **Middleware dubbel spoor** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
+| ![Persistentie / interrupt / Store](../assets/features/09_persistence.svg) | **Persistentie / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
+| ![Retry & fallback](../assets/features/10_retry_fallback.svg) | **Retry & fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness-index](../zh/harness/index.md) |
+| ![Oproep-limieten](../assets/features/11_call_limits.svg) | **Oproep-limieten** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness-index](../zh/harness/index.md) |
+| ![Samenvatting & context-editing](../assets/features/12_context.svg) | **Samenvatting & context-editing** | [`12_context.py`](../../examples/features/12_context.py) | [harness-index](../zh/harness/index.md) |
+| ![HITL-goedkeuring](../assets/features/13_hitl.svg) | **HITL-goedkeuring** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
+| ![PII-redactie](../assets/features/14_pii.svg) | **PII-redactie** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
+| ![Todo-planning](../assets/features/15_todo.svg) | **Todo-planning** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
+| ![Gereedschap zoeken & kiezen](../assets/features/16_tool_search.svg) | **Gereedschap zoeken & kiezen** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
+| ![Sub-agents](../assets/features/17_subagent.svg) | **Sub-agents** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
+| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
+| ![Bestandssysteem & zoeken](../assets/features/19_filesystem.svg) | **Bestandssysteem & zoeken** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
+| ![Langdurig geheugen](../assets/features/20_memory.svg) | **Langdurig geheugen** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
+| ![Shell-opdrachten](../assets/features/21_shell.svg) | **Shell-opdrachten** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
+| ![MCP-adapter](../assets/features/22_mcp.svg) | **MCP-adapter** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
+| ![OpenAI-compatibele provider](../assets/features/23_providers.svg) | **OpenAI-compatibele provider** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
+| ![Harness-fabriek](../assets/features/24_harness_factory.svg) | **Harness-fabriek** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
 
 ## ReAct-lus & middleware dubbel spoor: waar de hooks wonen
 
@@ -142,7 +142,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "Weer in Peking?"}]
 
 Meer uitvoerbare voorbeelden: [`examples/middleware_tour.py`](../../examples/middleware_tour.py)
 (offlinetour door PII / todo / gereedschap zoeken / HITL / samenvatting / limieten) en
-24 functiedemo's onder [`examples/features/`](../../examples/features/).
+24 functiedemo's onder [`examples/features/`](../../examples/features).
 
 ## Hoe laag is de instapkosten
 
@@ -170,16 +170,16 @@ Meer uitvoerbare voorbeelden: [`examples/middleware_tour.py`](../../examples/mid
 
 ## Gebruikersdocumentatie (docs/)
 
-Volledige ingang: **[`docs/index.md`](../index.md)** (Overview + volledige
+Volledige ingang: **[`docs/index.md`](../zh/index.md)** (Overview + volledige
 inhoudsopgave). Kies je pad:
 
 | Je bent… | Pad |
 |---|---|
-| hoort voor het eerst van freechain | [Quickstart](../quickstart.md) (5 minuten offline + echt model) |
-| evalueert adoptie | [Filosofie](../philosophy.md) → functietabel hierboven → [COMPAT.md](../../COMPAT.md) |
+| hoort voor het eerst van freechain | [Quickstart](../zh/quickstart.md) (5 minuten offline + echt model) |
+| evalueert adoptie | [Filosofie](../zh/philosophy.md) → functietabel hierboven → [COMPAT.md](../../COMPAT.md) |
 | schrijft code en zoekt capaciteiten | concepts / harness / provider-hoofdstukken (links in de tabel); offline demo per functie: [`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| migreert van LangChain | [migratiegids](../migration.md) |
-| schrijft tests / debugt | [tests & offline-acceptatie](../testing.md) |
+| migreert van LangChain | [migratiegids](../zh/migration.md) |
+| schrijft tests / debugt | [tests & offline-acceptatie](../zh/testing.md) |
 
 ### Andere repository-documenten
 
@@ -190,8 +190,8 @@ inhoudsopgave). Kies je pad:
 | [`COMPAT.md`](../../COMPAT.md) | LangChain-conceptmatrix (SAME / STRICTER / DIFF / DEFERRED) + differentie-baseline |
 | [`CHANGELOG.md`](../../CHANGELOG.md) | versiegeschiedenis |
 | [`RELEASING.md`](../../RELEASING.md) | release-runbook (Release → PyPI auto-publicatie) |
-| [`harness/weekly/`](../../harness/weekly/) | wekelijkse voortgangsrapporten |
-| [`examples/`](../../examples/) | uitvoerbare voorbeelden (offline) |
+| [`harness/weekly/`](../../harness/weekly) | wekelijkse voortgangsrapporten |
+| [`examples/`](../../examples) | uitvoerbare voorbeelden (offline) |
 
 ## Roadmap
 

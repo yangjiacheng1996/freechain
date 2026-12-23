@@ -1,6 +1,6 @@
 # HITL human approval
 
-**English** · [简体中文](../../harness/hitl.md)
+**English** · [简体中文](../../zh/harness/hitl.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

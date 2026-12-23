@@ -1,6 +1,6 @@
 # Structured output
 
-**English** · [简体中文](../../concepts/structured-output.md)
+**English** · [简体中文](../../zh/concepts/structured-output.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

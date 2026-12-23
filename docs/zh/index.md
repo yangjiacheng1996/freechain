@@ -1,6 +1,6 @@
 # freechain 用户文档
 
-**简体中文** · [English](en/index.md)
+**简体中文** · [English](../en/index.md)
 
 > **零账号 · 零 license key · 零主动出站 · 零 LangChain 依赖** 的 Agent 框架，
 > 构建在 [freegraph](https://github.com/yangjiacheng1996/freegraph) 图运行内核之上。
@@ -10,8 +10,8 @@
 | 你是谁 | 建议路径 |
 |---|---|
 | 第一次听说 freechain | [Overview（本页）](index.md) → [Quickstart](quickstart.md) |
-| 想评估是否采用 | [设计理念](philosophy.md) → [特性地图（README）](../README.md#5-分钟看懂特性地图) → [与 LangChain 的差异](../COMPAT.md) |
-| 已经在写代码 | 按特性查章节：概念篇 → [concepts/](concepts/)；中间件能力 → [harness/](harness/)；模型接入 → [providers/](providers/) |
+| 想评估是否采用 | [设计理念](philosophy.md) → [特性地图（README）](../../README.md#5-分钟看懂特性地图) → [与 LangChain 的差异](../../COMPAT.md) |
+| 已经在写代码 | 按特性查章节：概念篇 → [concepts/](concepts)；中间件能力 → [harness/](harness)；模型接入 → [providers/](providers) |
 | 要从 LangChain 迁移 | [迁移指南](migration.md) |
 | 要给 freechain 写测试 / 排查问题 | [测试与离线验收](testing.md) |
 
@@ -62,5 +62,5 @@
 - [测试与离线验收](testing.md)
 - [从 LangChain 迁移](migration.md)
 
-> 概念对照与差异登记（SAME / STRICTER / DIFF）见仓库根 [`COMPAT.md`](../COMPAT.md)；
-> 版本变更记录见 [`CHANGELOG.md`](../CHANGELOG.md)。
+> 概念对照与差异登记（SAME / STRICTER / DIFF）见仓库根 [`COMPAT.md`](../../COMPAT.md)；
+> 版本变更记录见 [`CHANGELOG.md`](../../CHANGELOG.md)。

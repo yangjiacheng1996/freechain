@@ -1,6 +1,6 @@
 # Middleware dual-track mechanism
 
-**English** · [简体中文](../../concepts/middleware.md)
+**English** · [简体中文](../../zh/concepts/middleware.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

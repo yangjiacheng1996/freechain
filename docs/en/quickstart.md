@@ -1,6 +1,6 @@
 # Quickstart
 
-**English** · [简体中文](../quickstart.md)
+**English** · [简体中文](../zh/quickstart.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1. The English
 > mirror is filled in chapter by chapter; links to chapters that are not yet

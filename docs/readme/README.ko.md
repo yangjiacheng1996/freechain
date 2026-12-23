@@ -60,30 +60,30 @@ flowchart LR
 
 | 일러스트 | 기능 | demo 증명 | 문서 |
 |---|---|---|---|
-| ![메시지와 리듀서](../assets/features/01_messages.svg) | **메시지와 리듀서** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../concepts/messages.md) |
-| ![도구 시스템](../assets/features/02_tools.svg) | **도구 시스템** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../concepts/tools.md) |
-| ![모델 계약](../assets/features/03_models.svg) | **모델 계약** | [`03_models.py`](../../examples/features/03_models.py) | [models](../concepts/models.md) |
-| ![구조화 출력](../assets/features/04_structured_output.svg) | **구조화 출력** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../concepts/structured-output.md) |
-| ![스트리밍](../assets/features/05_streaming.svg) | **스트리밍** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../concepts/streaming.md) |
-| ![에이전트와 ReAct 루프](../assets/features/06_agents.svg) | **에이전트와 ReAct 루프** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../concepts/agents.md) |
-| ![Goal 강제 검토](../assets/features/07_goal.svg) | **Goal 강제 검토** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../concepts/goal.md) |
-| ![Middleware 듀얼 트랙](../assets/features/08_middleware.svg) | **Middleware 듀얼 트랙** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../concepts/middleware.md) |
-| ![영속화 / 중단 / Store](../assets/features/09_persistence.svg) | **영속화 / 중단 / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../concepts/persistence.md) |
-| ![재시도와 폴백](../assets/features/10_retry_fallback.svg) | **재시도와 폴백** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness 일람](../harness/index.md) |
-| ![호출 한도](../assets/features/11_call_limits.svg) | **호출 한도** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness 일람](../harness/index.md) |
-| ![요약과 컨텍스트 편집](../assets/features/12_context.svg) | **요약과 컨텍스트 편집** | [`12_context.py`](../../examples/features/12_context.py) | [harness 일람](../harness/index.md) |
-| ![HITL 승인](../assets/features/13_hitl.svg) | **HITL 승인** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../harness/hitl.md) |
-| ![PII 마스킹](../assets/features/14_pii.svg) | **PII 마스킹** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../harness/pii.md) |
-| ![Todo 계획](../assets/features/15_todo.svg) | **Todo 계획** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../harness/todo.md) |
-| ![도구 검색과 선택](../assets/features/16_tool_search.svg) | **도구 검색과 선택** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../harness/tool-search.md) |
-| ![서브 에이전트](../assets/features/17_subagent.svg) | **서브 에이전트** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../harness/subagent.md) |
-| ![Skills 스킬](../assets/features/18_skills.svg) | **Skills 스킬** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../harness/skills.md) |
-| ![파일시스템과 검색](../assets/features/19_filesystem.svg) | **파일시스템과 검색** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../harness/filesystem.md) |
-| ![장기 기억](../assets/features/20_memory.svg) | **장기 기억** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../harness/memory.md) |
-| ![Shell 명령](../assets/features/21_shell.svg) | **Shell 명령** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../harness/shell.md) |
-| ![MCP 어댑터](../assets/features/22_mcp.svg) | **MCP 어댑터** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../providers/mcp.md) |
-| ![OpenAI 호환 프로바이더](../assets/features/23_providers.svg) | **OpenAI 호환 프로바이더** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../providers/openai-compatible.md) |
-| ![Harness 팩토리](../assets/features/24_harness_factory.svg) | **Harness 팩토리** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../harness/tool-search.md#预装配工厂) |
+| ![메시지와 리듀서](../assets/features/01_messages.svg) | **메시지와 리듀서** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
+| ![도구 시스템](../assets/features/02_tools.svg) | **도구 시스템** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
+| ![모델 계약](../assets/features/03_models.svg) | **모델 계약** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
+| ![구조화 출력](../assets/features/04_structured_output.svg) | **구조화 출력** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
+| ![스트리밍](../assets/features/05_streaming.svg) | **스트리밍** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
+| ![에이전트와 ReAct 루프](../assets/features/06_agents.svg) | **에이전트와 ReAct 루프** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
+| ![Goal 강제 검토](../assets/features/07_goal.svg) | **Goal 강제 검토** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
+| ![Middleware 듀얼 트랙](../assets/features/08_middleware.svg) | **Middleware 듀얼 트랙** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
+| ![영속화 / 중단 / Store](../assets/features/09_persistence.svg) | **영속화 / 중단 / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
+| ![재시도와 폴백](../assets/features/10_retry_fallback.svg) | **재시도와 폴백** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness 일람](../zh/harness/index.md) |
+| ![호출 한도](../assets/features/11_call_limits.svg) | **호출 한도** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness 일람](../zh/harness/index.md) |
+| ![요약과 컨텍스트 편집](../assets/features/12_context.svg) | **요약과 컨텍스트 편집** | [`12_context.py`](../../examples/features/12_context.py) | [harness 일람](../zh/harness/index.md) |
+| ![HITL 승인](../assets/features/13_hitl.svg) | **HITL 승인** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
+| ![PII 마스킹](../assets/features/14_pii.svg) | **PII 마스킹** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
+| ![Todo 계획](../assets/features/15_todo.svg) | **Todo 계획** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
+| ![도구 검색과 선택](../assets/features/16_tool_search.svg) | **도구 검색과 선택** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
+| ![서브 에이전트](../assets/features/17_subagent.svg) | **서브 에이전트** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
+| ![Skills 스킬](../assets/features/18_skills.svg) | **Skills 스킬** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
+| ![파일시스템과 검색](../assets/features/19_filesystem.svg) | **파일시스템과 검색** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
+| ![장기 기억](../assets/features/20_memory.svg) | **장기 기억** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
+| ![Shell 명령](../assets/features/21_shell.svg) | **Shell 명령** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
+| ![MCP 어댑터](../assets/features/22_mcp.svg) | **MCP 어댑터** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
+| ![OpenAI 호환 프로바이더](../assets/features/23_providers.svg) | **OpenAI 호환 프로바이더** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
+| ![Harness 팩토리](../assets/features/24_harness_factory.svg) | **Harness 팩토리** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
 
 ## ReAct 루프와 middleware 듀얼 트랙: 훅의 위치
 
@@ -137,7 +137,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "베이징 날씨�
 
 기타 실행 가능한 예: [`examples/middleware_tour.py`](../../examples/middleware_tour.py)
 (PII / todo / 도구 검색 / HITL / 요약 / 한도 오프라인 투어)와
-[`examples/features/`](../../examples/features/) 아래 24 개의 기능 demo.
+[`examples/features/`](../../examples/features) 아래 24 개의 기능 demo.
 
 ## 도입 비용은 얼마나 낮은가
 
@@ -162,16 +162,16 @@ print(agent.invoke({"messages": [{"role": "user", "content": "베이징 날씨�
 
 ## 사용자 문서(docs/)
 
-전체入口: **[`docs/index.md`](../index.md)**(Overview + 전체 목차). 당신의 위치에서
+전체入口: **[`docs/index.md`](../zh/index.md)**(Overview + 전체 목차). 당신의 위치에서
 경로를 고르세요:
 
 | 당신은… | 경로 |
 |---|---|
-| freechain 을 처음 들어봄 | [Quickstart](../quickstart.md)(5 분 오프라인 + 실제 모델 실행) |
-| 도입을 평가 중 | [설계 사상](../philosophy.md) → 본 README 기능 지도 → [COMPAT.md](../../COMPAT.md) |
+| freechain 을 처음 들어봄 | [Quickstart](../zh/quickstart.md)(5 분 오프라인 + 실제 모델 실행) |
+| 도입을 평가 중 | [설계 사상](../zh/philosophy.md) → 본 README 기능 지도 → [COMPAT.md](../../COMPAT.md) |
 | 코드를 작성하며 기능 검색 | 개념편 / Harness 편 / Provider 편(위 표 직접 링크); 각 기능에 오프라인 demo: [`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| LangChain 에서 마이그레이션 중 | [마이그레이션 가이드](../migration.md) |
-| 테스트 작성 / 트러블슈팅 | [테스트와 오프라인 검수](../testing.md) |
+| LangChain 에서 마이그레이션 중 | [마이그레이션 가이드](../zh/migration.md) |
+| 테스트 작성 / 트러블슈팅 | [테스트와 오프라인 검수](../zh/testing.md) |
 
 ### 저장소의 기타 문서
 
@@ -182,8 +182,8 @@ print(agent.invoke({"messages": [{"role": "user", "content": "베이징 날씨�
 | [`COMPAT.md`](../../COMPAT.md) | LangChain 개념 대조(SAME / STRICTER / DIFF / DEFERRED) +差分 베이스라인 |
 | [`CHANGELOG.md`](../../CHANGELOG.md) | 버전 변경 기록 |
 | [`RELEASING.md`](../../RELEASING.md) | 릴리스 매뉴얼(Releases → PyPI 자동 공개) |
-| [`harness/weekly/`](../../harness/weekly/) | 주간 진행 보고서 |
-| [`examples/`](../../examples/) | 실행 가능한 예(오프라인) |
+| [`harness/weekly/`](../../harness/weekly) | 주간 진행 보고서 |
+| [`examples/`](../../examples) | 실행 가능한 예(오프라인) |
 
 ## 로드맵
 

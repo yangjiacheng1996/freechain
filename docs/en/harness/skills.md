@@ -1,6 +1,6 @@
 # Skills
 
-**English** · [简体中文](../../harness/skills.md)
+**English** · [简体中文](../../zh/harness/skills.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

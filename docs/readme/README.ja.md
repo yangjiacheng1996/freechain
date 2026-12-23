@@ -61,30 +61,30 @@ ReAct ループで往復し、Goal プラグインはアイドル境界で「目
 
 | イラスト | 機能 | demo 証明 | ドキュメント |
 |---|---|---|---|
-| ![メッセージとリデューサ](../assets/features/01_messages.svg) | **メッセージとリデューサ** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../concepts/messages.md) |
-| ![ツールシステム](../assets/features/02_tools.svg) | **ツールシステム** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../concepts/tools.md) |
-| ![モデル契約](../assets/features/03_models.svg) | **モデル契約** | [`03_models.py`](../../examples/features/03_models.py) | [models](../concepts/models.md) |
-| ![構造化出力](../assets/features/04_structured_output.svg) | **構造化出力** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../concepts/structured-output.md) |
-| ![ストリーミング](../assets/features/05_streaming.svg) | **ストリーミング** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../concepts/streaming.md) |
-| ![エージェントと ReAct ループ](../assets/features/06_agents.svg) | **エージェントと ReAct ループ** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../concepts/agents.md) |
-| ![Goal 強制レビュー](../assets/features/07_goal.svg) | **Goal 強制レビュー** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../concepts/goal.md) |
-| ![Middleware デュアルトラック](../assets/features/08_middleware.svg) | **Middleware デュアルトラック** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../concepts/middleware.md) |
-| ![永続化 / 中断 / Store](../assets/features/09_persistence.svg) | **永続化 / 中断 / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../concepts/persistence.md) |
-| ![再試行とフォールバック](../assets/features/10_retry_fallback.svg) | **再試行とフォールバック** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness 一覧](../harness/index.md) |
-| ![呼び出し上限](../assets/features/11_call_limits.svg) | **呼び出し上限** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness 一覧](../harness/index.md) |
-| ![要約とコンテキスト編集](../assets/features/12_context.svg) | **要約とコンテキスト編集** | [`12_context.py`](../../examples/features/12_context.py) | [harness 一覧](../harness/index.md) |
-| ![HITL 承認](../assets/features/13_hitl.svg) | **HITL 承認** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../harness/hitl.md) |
-| ![PII マスキング](../assets/features/14_pii.svg) | **PII マスキング** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../harness/pii.md) |
-| ![Todo 計画](../assets/features/15_todo.svg) | **Todo 計画** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../harness/todo.md) |
-| ![ツール検索と選択](../assets/features/16_tool_search.svg) | **ツール検索と選択** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../harness/tool-search.md) |
-| ![サブエージェント](../assets/features/17_subagent.svg) | **サブエージェント** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../harness/subagent.md) |
-| ![Skills スキル](../assets/features/18_skills.svg) | **Skills スキル** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../harness/skills.md) |
-| ![ファイルシステムと検索](../assets/features/19_filesystem.svg) | **ファイルシステムと検索** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../harness/filesystem.md) |
-| ![長期記憶](../assets/features/20_memory.svg) | **長期記憶** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../harness/memory.md) |
-| ![Shell コマンド](../assets/features/21_shell.svg) | **Shell コマンド** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../harness/shell.md) |
-| ![MCP アダプタ](../assets/features/22_mcp.svg) | **MCP アダプタ** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../providers/mcp.md) |
-| ![OpenAI 互換プロバイダ](../assets/features/23_providers.svg) | **OpenAI 互換プロバイダ** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../providers/openai-compatible.md) |
-| ![Harness ファクトリ](../assets/features/24_harness_factory.svg) | **Harness ファクトリ** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../harness/tool-search.md#预装配工厂) |
+| ![メッセージとリデューサ](../assets/features/01_messages.svg) | **メッセージとリデューサ** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
+| ![ツールシステム](../assets/features/02_tools.svg) | **ツールシステム** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
+| ![モデル契約](../assets/features/03_models.svg) | **モデル契約** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
+| ![構造化出力](../assets/features/04_structured_output.svg) | **構造化出力** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
+| ![ストリーミング](../assets/features/05_streaming.svg) | **ストリーミング** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
+| ![エージェントと ReAct ループ](../assets/features/06_agents.svg) | **エージェントと ReAct ループ** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
+| ![Goal 強制レビュー](../assets/features/07_goal.svg) | **Goal 強制レビュー** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
+| ![Middleware デュアルトラック](../assets/features/08_middleware.svg) | **Middleware デュアルトラック** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
+| ![永続化 / 中断 / Store](../assets/features/09_persistence.svg) | **永続化 / 中断 / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
+| ![再試行とフォールバック](../assets/features/10_retry_fallback.svg) | **再試行とフォールバック** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness 一覧](../zh/harness/index.md) |
+| ![呼び出し上限](../assets/features/11_call_limits.svg) | **呼び出し上限** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness 一覧](../zh/harness/index.md) |
+| ![要約とコンテキスト編集](../assets/features/12_context.svg) | **要約とコンテキスト編集** | [`12_context.py`](../../examples/features/12_context.py) | [harness 一覧](../zh/harness/index.md) |
+| ![HITL 承認](../assets/features/13_hitl.svg) | **HITL 承認** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
+| ![PII マスキング](../assets/features/14_pii.svg) | **PII マスキング** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
+| ![Todo 計画](../assets/features/15_todo.svg) | **Todo 計画** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
+| ![ツール検索と選択](../assets/features/16_tool_search.svg) | **ツール検索と選択** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
+| ![サブエージェント](../assets/features/17_subagent.svg) | **サブエージェント** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
+| ![Skills スキル](../assets/features/18_skills.svg) | **Skills スキル** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
+| ![ファイルシステムと検索](../assets/features/19_filesystem.svg) | **ファイルシステムと検索** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
+| ![長期記憶](../assets/features/20_memory.svg) | **長期記憶** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
+| ![Shell コマンド](../assets/features/21_shell.svg) | **Shell コマンド** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
+| ![MCP アダプタ](../assets/features/22_mcp.svg) | **MCP アダプタ** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
+| ![OpenAI 互換プロバイダ](../assets/features/23_providers.svg) | **OpenAI 互換プロバイダ** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
+| ![Harness ファクトリ](../assets/features/24_harness_factory.svg) | **Harness ファクトリ** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
 
 ## ReAct ループと middleware デュアルトラック：フックの位置
 
@@ -138,7 +138,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京の天気は
 
 その他の実行可能例：[`examples/middleware_tour.py`](../../examples/middleware_tour.py)
 （PII / todo / ツール検索 / HITL / 要約 / 上限のオフラインツアー）と
-[`examples/features/`](../../examples/features/) 配下の 24 個の特徴 demo。
+[`examples/features/`](../../examples/features) 配下の 24 個の特徴 demo。
 
 ## 導入コストはどれだけ低いか
 
@@ -164,16 +164,16 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京の天気は
 
 ## ユーザードキュメント（docs/）
 
-完全な入口：**[`docs/index.md`](../index.md)**（Overview + 全目次）。あなたの立場から
+完全な入口：**[`docs/index.md`](../zh/index.md)**（Overview + 全目次）。あなたの立場から
 パスを選んでください：
 
 | あなたは… | パス |
 |---|---|
-| はじめて freechain を知る | [Quickstart](../quickstart.md)（5 分のオフライン + 実モデル実行） |
-| 採用を評価している | [設計思想](../philosophy.md) → 本 README の機能マップ → [COMPAT.md](../../COMPAT.md) |
+| はじめて freechain を知る | [Quickstart](../zh/quickstart.md)（5 分のオフライン + 実モデル実行） |
+| 採用を評価している | [設計思想](../zh/philosophy.md) → 本 README の機能マップ → [COMPAT.md](../../COMPAT.md) |
 | コードを書いていて機能を調べる | 概念篇 / Harness 篇 / Provider 篇（上表の直リンク）；各機能にオフライン demo：[`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| LangChain から移行している | [移行ガイド](../migration.md) |
-| テストを書く / トラブルシュート | [テストとオフライン受け入れ](../testing.md) |
+| LangChain から移行している | [移行ガイド](../zh/migration.md) |
+| テストを書く / トラブルシュート | [テストとオフライン受け入れ](../zh/testing.md) |
 
 ### リポジトリのその他のドキュメント
 
@@ -184,8 +184,8 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京の天気は
 | [`COMPAT.md`](../../COMPAT.md) | LangChain 概念対照（SAME / STRICTER / DIFF / DEFERRED）+ 差分ベースライン |
 | [`CHANGELOG.md`](../../CHANGELOG.md) | バージョン履歴 |
 | [`RELEASING.md`](../../RELEASING.md) | リリース手册（Releases → PyPI 自動公開） |
-| [`harness/weekly/`](../../harness/weekly/) | 週次進捗レポート |
-| [`examples/`](../../examples/) | 実行可能な例（オフライン） |
+| [`harness/weekly/`](../../harness/weekly) | 週次進捗レポート |
+| [`examples/`](../../examples) | 実行可能な例（オフライン） |
 
 ## ロードマップ
 

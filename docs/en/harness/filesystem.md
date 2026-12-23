@@ -1,6 +1,6 @@
 # Filesystem
 
-**English** · [简体中文](../../harness/filesystem.md)
+**English** · [简体中文](../../zh/harness/filesystem.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

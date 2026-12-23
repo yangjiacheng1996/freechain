@@ -1,6 +1,6 @@
 # Mandatory Goal review
 
-**English** · [简体中文](../../concepts/goal.md)
+**English** · [简体中文](../../zh/concepts/goal.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

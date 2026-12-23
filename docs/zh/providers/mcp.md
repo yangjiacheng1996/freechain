@@ -1,6 +1,6 @@
 # MCP 适配器
 
-**简体中文** · [English](../en/providers/mcp.md)
+**简体中文** · [English](../../en/providers/mcp.md)
 
 把外部 MCP 服务器的工具接入 freechain `Tool` 契约：**零 MCP SDK 依赖**，
 原生 JSON-RPC 2.0 客户端。

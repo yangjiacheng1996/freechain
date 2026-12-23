@@ -1,6 +1,6 @@
 # SubAgent
 
-**English** · [简体中文](../../harness/subagent.md)
+**English** · [简体中文](../../zh/harness/subagent.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

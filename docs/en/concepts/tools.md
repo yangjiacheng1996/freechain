@@ -1,6 +1,6 @@
 # Tools
 
-**English** · [简体中文](../../concepts/tools.md)
+**English** · [简体中文](../../zh/concepts/tools.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 

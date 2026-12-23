@@ -1,6 +1,6 @@
 # Persistence / interrupts / Store
 
-**English** · [简体中文](../../concepts/persistence.md)
+**English** · [简体中文](../../zh/concepts/persistence.md)
 
 > Translated from the Chinese documentation of freechain 0.1.1.
 
