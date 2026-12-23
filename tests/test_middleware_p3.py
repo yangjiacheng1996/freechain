@@ -363,3 +363,27 @@ def test_file_search_validation_and_pure_python_flag(tmp_path: Path) -> None:
     )
     assert mw.use_ripgrep is False
     assert mw.max_file_size_bytes == 2 * 1024 * 1024
+
+
+def test_file_search_ripgrep_matches_python_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "a.txt").write_text("alpha\nneedle here\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("# needle\nprint('x')\n", encoding="utf-8")
+    (tmp_path / "c.log").write_text("nothing\n", encoding="utf-8")
+
+    rg_mw = FilesystemFileSearchMiddleware(root_path=str(tmp_path))
+    py_mw = FilesystemFileSearchMiddleware(root_path=str(tmp_path), use_ripgrep=False)
+    rg_tool = next(t for t in rg_mw.tools if t.name == "grep_search")
+    py_tool = next(t for t in py_mw.tools if t.name == "grep_search")
+    for kwargs in (
+        {"pattern": "needle"},
+        {"pattern": "needle", "output_mode": "content"},
+        {"pattern": "needle", "output_mode": "count"},
+        {"pattern": "needle", "include": "*.py"},
+    ):
+        assert rg_tool.invoke(kwargs) == py_tool.invoke(kwargs)
+
+    monkeypatch.setattr("freechain.agents.middleware.file_search.shutil.which", lambda name: None)
+    forced_fallback = rg_tool.invoke({"pattern": "needle", "output_mode": "content"})
+    assert forced_fallback == py_tool.invoke({"pattern": "needle", "output_mode": "content"})

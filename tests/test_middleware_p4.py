@@ -6,11 +6,12 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, cast
 
+import anyio
 import pytest
 from freegraph.contracts import Store
 from freegraph.persistence import InMemoryStore
 
-from freechain.agents import Runtime, create_agent
+from freechain.agents import DefaultGoalReviewer, Runtime, create_agent
 from freechain.agents.middleware import (
     FilesystemMiddleware,
     MemoryMiddleware,
@@ -693,3 +694,71 @@ def test_memory_tool_schema_hides_runtime_and_no_nodes() -> None:
     agent = create_agent(model, middleware=[mw], store=_store())
     nodes = {n.id for n in agent.get_graph().nodes}
     assert nodes - baseline == {"tools"}
+
+
+def test_tool_afunc_native_async_path() -> None:
+    from freechain.tools import Tool
+
+    def sync_impl() -> str:
+        return "sync"
+
+    async def async_impl() -> str:
+        return "async"
+
+    tool_obj = Tool(sync_impl, name="dual", afunc=async_impl)
+    assert tool_obj.invoke({}) == "sync"
+    assert anyio.run(tool_obj.ainvoke, {}) == "async"
+
+
+def test_subagent_async_main_and_async_subagent_tool() -> None:
+    @tool
+    async def async_add(a: int, b: int) -> int:
+        """Async add."""
+        return a + b
+
+    sub_model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "sa", "name": "async_add", "args": {"a": 2, "b": 3}}],
+            ),
+            AIMessage(content="sub async result"),
+        ]
+    )
+    main_model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "id": "t1",
+                        "name": "task",
+                        "args": {"subagent_type": "helper", "description": "add 2+3"},
+                    }
+                ],
+            ),
+            AIMessage(content="main done"),
+        ]
+    )
+    mw = SubAgentMiddleware(
+        [
+            SubAgentSpec(
+                name="helper",
+                description="math helper",
+                model=sub_model,
+                tools=[async_add],
+            )
+        ]
+    )
+    agent = create_agent(
+        main_model, [async_add], middleware=[mw], goal_reviewer=DefaultGoalReviewer()
+    )
+
+    async def run() -> dict[str, Any]:
+        result: dict[str, Any] = await agent.ainvoke({"messages": [HumanMessage("go")]})
+        return result
+
+    result = anyio.run(run)
+    tool_messages = [m for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert tool_messages[0].content == "sub async result"
+    assert result["messages"][-1].content == "main done"

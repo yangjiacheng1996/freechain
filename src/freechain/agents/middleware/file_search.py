@@ -7,16 +7,21 @@ Adds two tools scoped to an explicit ``root_path``:
 * ``grep_search(pattern, path="/", include=None, output_mode=...)`` — regex
   content search with ``files_with_matches`` / ``content`` / ``count`` output.
 
-The search is implemented in pure Python (no ``ripgrep`` subprocess) and
-enforces root containment after resolving symlinks; paths use virtual absolute
-paths rooted at ``root_path`` (``"/"`` = root).
+``grep_search`` uses ``ripgrep`` (``rg --json``) when available and
+``use_ripgrep=True`` (the default), falling back to a pure-Python walk
+otherwise; both paths enforce root containment after resolving symlinks and
+skip files above ``max_file_size_mb``.  Paths use virtual absolute paths rooted
+at ``root_path`` (``"/"`` = root).
 """
 
 from __future__ import annotations
 
 import fnmatch
+import json
 import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Literal
 
@@ -96,7 +101,7 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
         if max_file_size_mb <= 0:
             raise ValueError("max_file_size_mb must be > 0")
         self.root_path = Path(root_path).resolve()
-        #: Accepted for LangChain API compatibility; the search is pure Python.
+        #: Use ``ripgrep`` (``rg``) for ``grep_search`` when installed.
         self.use_ripgrep = use_ripgrep
         self.max_file_size_bytes = max_file_size_mb * 1024 * 1024
 
@@ -152,7 +157,7 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
                 return f"Invalid regex pattern: {exc}"
             if include and not _is_valid_include_pattern(include):
                 return "Invalid include pattern"
-            results = self._python_search(pattern, path, include)
+            results = self._search(pattern, path, include)
             if not results:
                 return "No matches found"
             return self._format_grep_results(results, output_mode)
@@ -173,6 +178,64 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
         except ValueError:
             raise ValueError(f"Path outside root directory: {path}") from None
         return full_path
+
+    def _search(
+        self, pattern: str, base_path: str, include: str | None
+    ) -> dict[str, list[tuple[int, str]]]:
+        try:
+            base_full = self._resolve_path(base_path)
+        except ValueError:
+            return {}
+        if self.use_ripgrep and shutil.which("rg") is not None:
+            ripgrep_results = self._ripgrep_search(pattern, base_full, include)
+            if ripgrep_results is not None:
+                return ripgrep_results
+        return self._python_search(pattern, base_path, include)
+
+    def _ripgrep_search(
+        self, pattern: str, base_full: Path, include: str | None
+    ) -> dict[str, list[tuple[int, str]]] | None:
+        cmd = ["rg", "--json", "--hidden", "--no-config"]
+        if include:
+            cmd.extend(["--glob", include])
+        cmd.extend(["--", pattern, str(base_full)])
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if proc.returncode not in (0, 1):
+            return None
+        results: dict[str, list[tuple[int, str]]] = {}
+        for line in proc.stdout.splitlines():
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(entry, dict) or entry.get("type") != "match":
+                continue
+            data = entry.get("data")
+            if not isinstance(data, dict):
+                continue
+            raw_path = data.get("path")
+            raw_text = isinstance(raw_path, dict) and raw_path.get("text")
+            if not isinstance(raw_text, str):
+                continue
+            file_path = Path(raw_text)
+            if not _is_within_root(file_path, self.root_path):
+                continue
+            try:
+                if file_path.stat().st_size > self.max_file_size_bytes:
+                    continue
+                relative = file_path.relative_to(self.root_path).as_posix()
+            except (OSError, ValueError):
+                continue
+            line_number = data.get("line_number")
+            lines = data.get("lines")
+            line_text = isinstance(lines, dict) and lines.get("text")
+            if not isinstance(line_number, int) or not isinstance(line_text, str):
+                continue
+            results.setdefault(f"/{relative}", []).append((line_number, line_text.rstrip("\n")))
+        return results
 
     def _python_search(
         self, pattern: str, base_path: str, include: str | None

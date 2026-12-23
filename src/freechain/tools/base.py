@@ -82,11 +82,14 @@ class Tool:
         description: str | None = None,
         args_schema: type[BaseModel] | None = None,
         return_direct: bool = False,
+        afunc: Callable[..., Any] | None = None,
     ) -> None:
         inferred_name = getattr(func, "__name__", None)
         if name is None and not isinstance(inferred_name, str):
             raise ValueError("Tool requires an explicit 'name' when the callable has no __name__")
         self.func = func
+        #: Optional native async implementation used by :meth:`ainvoke`.
+        self.afunc = afunc
         self.name: str = name if name is not None else inferred_name  # type: ignore[assignment]
         if description is not None:
             self.description = description
@@ -177,9 +180,16 @@ class Tool:
     async def ainvoke(
         self, args: dict[str, Any] | None = None, *, runtime: ToolRuntime | None = None
     ) -> Any:
-        """Validate ``args`` and call the tool, awaiting coroutine functions."""
+        """Validate ``args`` and call the tool, awaiting coroutine functions.
+
+        Uses the optional ``afunc`` implementation when provided (so a tool can
+        offer a native async path while keeping a sync ``func``), then falls
+        back to awaiting coroutine ``func`` or calling it synchronously.
+        """
         validated = self._validate(args)
         injected = self._injected_kwargs(runtime)
+        if self.afunc is not None:
+            return await self.afunc(**validated, **injected)
         if inspect.iscoroutinefunction(self.func):
             return await self.func(**validated, **injected)
         return self.func(**validated, **injected)

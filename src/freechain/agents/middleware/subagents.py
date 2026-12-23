@@ -109,24 +109,38 @@ class SubAgentMiddleware(AgentMiddleware):
         self.tool_name = tool_name
         self.tool_description = tool_description
 
-        def task(description: str, subagent_type: str | None = None) -> str:
-            """Delegate a task to a configured subagent and return its result."""
-            name = subagent_type or self._default_name
-            if name is None:
+        def resolve(name: str | None) -> tuple[str, Any]:
+            resolved = name or self._default_name
+            if resolved is None:
                 available = ", ".join(sorted(self.subagents))
                 raise ToolException(
-                    "subagent_type is required when multiple subagents are configured; "
-                    f"available: {available}"
+                    "subagent_type is required when multiple subagents are "
+                    f"configured; available: {available}"
                 )
-            if name not in self.subagents:
+            if resolved not in self.subagents:
                 available = ", ".join(sorted(self.subagents))
-                raise ToolException(f"unknown subagent {name!r}; available subagents: {available}")
-            agent = self._agent_for(name)
-            result = agent.invoke({"messages": [HumanMessage(content=description)]})
+                raise ToolException(
+                    f"unknown subagent {resolved!r}; available subagents: {available}"
+                )
+            return resolved, self._agent_for(resolved)
+
+        def result_text(name: str, result: Any) -> str:
             messages = result.get("messages", []) if isinstance(result, Mapping) else []
             if not messages:
                 raise ToolException(f"subagent {name!r} produced no result")
             return _final_text(messages[-1])
+
+        def task(description: str, subagent_type: str | None = None) -> str:
+            """Delegate a task to a configured subagent and return its result."""
+            name, agent = resolve(subagent_type)
+            result = agent.invoke({"messages": [HumanMessage(content=description)]})
+            return result_text(name, result)
+
+        async def atask(description: str, subagent_type: str | None = None) -> str:
+            """Async delegation path (used in async agents via ``Tool.afunc``)."""
+            name, agent = resolve(subagent_type)
+            result = await agent.ainvoke({"messages": [HumanMessage(content=description)]})
+            return result_text(name, result)
 
         if specs:
             # Inject the raw description explicitly via args_schema so
@@ -136,6 +150,7 @@ class SubAgentMiddleware(AgentMiddleware):
                 name=tool_name,
                 description=tool_description,
                 args_schema=TaskInput,
+                afunc=atask,
             )
             self.tools: tuple[Tool, ...] = (self._tool,)
         else:
