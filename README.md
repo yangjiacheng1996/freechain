@@ -126,11 +126,37 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 - 不承载外部（LangChain 系）消息 / 工具对象；用户外部对象须先转换为 freechain 类型；
 - 独立实现、不使用 LangChain 系商标 / logo / 官方文案。
 
-## 文档导航
+## 用户文档（docs/）
+
+完整文档入口：**[`docs/index.md`](docs/index.md)**（Overview + 全目录）。按你的身份选路径：
+
+| 你是谁 | 路径 |
+|---|---|
+| 第一次听说 | [Quickstart](docs/quickstart.md)（5 分钟离线 + 真实模型跑通） |
+| 评估是否采用 | [设计理念](docs/philosophy.md) → 本 README 特性地图 → [COMPAT.md](COMPAT.md) |
+| 写代码查能力 | 概念篇 / Harness 篇 / Provider 篇（下面直达链接） |
+| 从 LangChain 迁移 | [迁移指南](docs/migration.md) |
+| 写测试 / 排查 | [测试与离线验收](docs/testing.md) |
+
+**概念篇**：[消息](docs/concepts/messages.md) · [工具](docs/concepts/tools.md) ·
+[模型契约](docs/concepts/models.md) · [结构化输出](docs/concepts/structured-output.md) ·
+[流式](docs/concepts/streaming.md) · [Agent 与 ReAct 循环](docs/concepts/agents.md) ·
+[Goal 强制评审](docs/concepts/goal.md) · [Middleware 双轨](docs/concepts/middleware.md) ·
+[持久化/中断/Store](docs/concepts/persistence.md)
+
+**Harness 能力篇**：[总览与选型](docs/harness/index.md) · [HITL 审批](docs/harness/hitl.md) ·
+[PII 脱敏](docs/harness/pii.md) · [Todo 规划](docs/harness/todo.md) · [子智能体](docs/harness/subagent.md) ·
+[Skills 技能](docs/harness/skills.md) · [文件系统](docs/harness/filesystem.md) ·
+[长期记忆](docs/harness/memory.md) · [Shell 命令](docs/harness/shell.md) ·
+[工具搜索与选择](docs/harness/tool-search.md)
+
+**Provider 与工程**：[OpenAI-compatible 适配器](docs/providers/openai-compatible.md) ·
+[MCP 适配器](docs/providers/mcp.md) · [测试](docs/testing.md) · [迁移](docs/migration.md)
+
+### 仓库其他文档
 
 | 文件 | 内容 |
 |---|---|
-| **[`docs/`](docs/index.md)** | **用户文档**（Overview / Quickstart / 设计理念 / 概念篇 / Harness 篇 / Provider 篇 / 测试 / 迁移） |
 | [`AGENTS.md`](AGENTS.md) | 宪法级开发指南（100 问已确认决策与约束） |
 | [`COMPAT.md`](COMPAT.md) | LangChain 概念对照（SAME / STRICTER / DIFF / DEFERRED）+ 差分测试基线 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 版本变更记录 |
