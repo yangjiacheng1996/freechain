@@ -111,11 +111,11 @@
 - LangChain `BaseTool` / `Runnable` / `ToolKit` 类层次兼容（§2.3）。
 - Prompt 模板类族、Chain API、LCEL、Memory 类、Output Parsers（§2.3）。
 - 厂商 SDK 适配器（一律外置）、OpenAI 兼容之外的 provider 矩阵扩展（按需由外部注册 / 原生协议薄适配器）；
-- 厂商专属 `ProviderToolSearchMiddleware`、`LLMToolEmulator`、`RubricMiddleware` 等明确后置/不做；`ShellToolMiddleware` 原列后置、应发起者要求已落地（见 §4 与裁定记录）。M3 范围 HITL / Summarization / Retry·Fallback·Limit / PII / Todo·Planning / SubAgent / FileSearch·ToolSearch / MCP·Skills 适配器均已落地，见 §4）。
+- 厂商专属 `ProviderToolSearchMiddleware`、`LLMToolEmulator`、`RubricMiddleware`、MCP OAuth / 资源订阅等明确后置/不做（发起者裁定 2026-12-23：等有真实需求再做）；`ShellToolMiddleware` 原列后置、应发起者要求已落地（见 §4 与裁定记录）。M3 范围 HITL / Summarization / Retry·Fallback·Limit / PII / Todo·Planning / SubAgent / FileSearch·ToolSearch / MCP·Skills 适配器均已落地，见 §4。
 
 ## 7. 差分测试基线（Q92）
 
-**上游锚点**（2026-12-21 核实）：`langchain 1.7.1` / `langchain-core 1.9.6` / `langgraph 1.3.5` / `langsmith 0.18.1`。
+**上游锚点**（2026-12-21 核实，2026-12-23 复核未变）：`langchain 1.7.1` / `langchain-core 1.9.6` / `langgraph 1.3.5` / `langsmith 0.18.1`；E2E 锚点 `mcp 1.30.0`（`e2e` 测试期依赖组）。
 版本由 `uv.lock` 精确锁定（PEP 735 `differential` 依赖组，仅测试期）；`[tool.uv] default-groups` 含
 `dev + differential`，故标准开发流 `uv sync` 即带上游。未安装时差分模块整体 **skip 而非失败**（Q86，
 已在无 langchain 的隔离 venv 实证）。
