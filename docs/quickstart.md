@@ -11,8 +11,8 @@ uv sync                      # 仓库内开发
 pip install freegraph pydantic httpx anyio   # 基础依赖仅这四个（零厂商 SDK）
 ```
 
-> PyPI 上的 `freechain 0.0.1` 为发行名占位版；能力版本随 `0.1.0` 发布，
-> 当前请从仓库安装使用。
+> `freechain` 已在 PyPI 发布：`0.0.1` 为发行名占位版，`0.1.0` 已 yank，
+> **`0.1.1` 为当前可用版本**（`pip install freechain`）。
 
 ## 2. 离线跑通（零密钥，CI 同款）
 
