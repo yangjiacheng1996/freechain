@@ -57,15 +57,15 @@
 **Harness capabilities (harness/)** *(Chinese for now)*
 
 - [Overview & selection](../harness/index.md)
-- [HITL approval](../harness/hitl.md)
+- [HITL human approval](../harness/hitl.md)
 - [PII redaction](../harness/pii.md)
 - [Todo planning](../harness/todo.md)
-- [Subagents](../harness/subagent.md)
+- [SubAgent](../harness/subagent.md)
 - [Skills](../harness/skills.md)
 - [Filesystem](../harness/filesystem.md)
 - [Long-term memory](../harness/memory.md)
 - [Shell commands](../harness/shell.md)
-- [Tool search & selection](../harness/tool-search.md)
+- [Tool search and selection](../harness/tool-search.md)
 
 **Providers & adapters (providers/)** *(Chinese for now)*
 
