@@ -130,6 +130,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 
 | 文件 | 内容 |
 |---|---|
+| **[`docs/`](docs/index.md)** | **用户文档**（Overview / Quickstart / 设计理念 / 概念篇 / Harness 篇 / Provider 篇 / 测试 / 迁移） |
 | [`AGENTS.md`](AGENTS.md) | 宪法级开发指南（100 问已确认决策与约束） |
 | [`COMPAT.md`](COMPAT.md) | LangChain 概念对照（SAME / STRICTER / DIFF / DEFERRED）+ 差分测试基线 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 版本变更记录 |
