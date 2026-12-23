@@ -5,7 +5,7 @@
 > tools, can be paused for approval, and can be persisted & replayed, in a few dozen
 > lines of Python.
 
-**English** · [简体中文](docs/readme/README.zh-CN.md)
+**English** · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-TW.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Deutsch](docs/readme/README.de.md) · [Français](docs/readme/README.fr.md) · [Español](docs/readme/README.es.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [Русский](docs/readme/README.ru.md) · [Polski](docs/readme/README.pl.md) · [Nederlands](docs/readme/README.nl.md) · [Svenska](docs/readme/README.sv.md) · [Türkçe](docs/readme/README.tr.md) · [العربية](docs/readme/README.ar.md) · [فارسی](docs/readme/README.fa.md)
 
 **Status**: M1 (core trunk) / M2 (providers & structured output) / M3 (middleware &
 harness) complete; first capability version **0.1.0** (version bumped, release pending).

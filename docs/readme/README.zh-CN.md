@@ -4,7 +4,7 @@
 > —— 构建在 freegraph 图运行内核之上的 Agent 框架：把「会用工具、可被审批中断、
 > 可持久化重放」的智能体，写成几十行 Python。
 
-**[English](../../README.md)** · **简体中文**
+[English](../../README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
 **状态**：M1（主干）/ M2（provider 与结构化输出）/ M3（中间件与 Harness）已完成；
 首个能力版本 **0.1.0**（版本号已提升，待发布）。
