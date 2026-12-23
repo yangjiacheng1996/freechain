@@ -1,5 +1,7 @@
 # OpenAI-compatible 适配器
 
+**简体中文** · [English](../en/providers/openai-compatible.md)
+
 零厂商 SDK 的通用 OpenAI-compatible HTTP 适配器（`httpx` + `anyio`），
 配 `init_chat_model` 注册表与预设使用。
 

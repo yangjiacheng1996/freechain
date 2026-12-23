@@ -1,5 +1,7 @@
 # 测试与离线验收
 
+**简体中文** · [English](en/testing.md)
+
 freechain 的测试哲学：**离线优先、fake/mock 契约、门禁保护承诺**。
 
 ## 离线模型夹具

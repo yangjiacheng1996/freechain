@@ -15,10 +15,10 @@
 | Who you are | Suggested path |
 |---|---|
 | Hearing about freechain for the first time | [Overview (this page)](index.md) → [Quickstart](quickstart.md) |
-| Evaluating whether to adopt it | [Design philosophy](../philosophy.md) *(Chinese for now)* → [Feature map (README)](../../README.md#features-at-a-glance-feature--demo--docs-one-to-one) → [Differences vs. LangChain](../../COMPAT.md) |
-| Already writing code | Look up chapters by feature: Concepts → [concepts/](concepts/); middleware capabilities → [harness/](../harness/) *(Chinese for now)*; model integration → [providers/](../providers/) *(Chinese for now)* |
-| Migrating from LangChain | [Migration guide](../migration.md) *(Chinese for now)* |
-| Writing tests for freechain / troubleshooting | [Testing & offline acceptance](../testing.md) *(Chinese for now)* |
+| Evaluating whether to adopt it | [Philosophy](philosophy.md) → [Feature map (README)](../../README.md#features-at-a-glance-feature--demo--docs-one-to-one) → [Differences vs. LangChain](../../COMPAT.md) |
+| Already writing code | Look up chapters by feature: Concepts → [concepts/](concepts/); middleware capabilities → [harness/](harness/); model integration → [providers/](providers/) |
+| Migrating from LangChain | [Migrating from LangChain](migration.md) |
+| Writing tests for freechain / troubleshooting | [Testing and offline acceptance](testing.md) |
 
 ## freechain in one minute
 
@@ -40,7 +40,7 @@
 **Getting started**
 
 - [Quickstart](quickstart.md) — offline and real-model paths in five minutes
-- [Design philosophy](../philosophy.md) *(Chinese for now)* — trunk-first / minimal primitives / offline-first / compatible naming
+- [Philosophy](philosophy.md) — trunk-first / minimal primitives / offline-first / compatible naming
 
 **Concepts (concepts/)**
 
@@ -54,28 +54,28 @@
 - [Middleware dual-track mechanism](concepts/middleware.md)
 - [Persistence / interrupts / Store](concepts/persistence.md)
 
-**Harness capabilities (harness/)** *(Chinese for now)*
+**Harness capabilities (harness/)**
 
-- [Overview & selection](../harness/index.md)
-- [HITL human approval](../harness/hitl.md)
-- [PII redaction](../harness/pii.md)
-- [Todo planning](../harness/todo.md)
-- [SubAgent](../harness/subagent.md)
-- [Skills](../harness/skills.md)
-- [Filesystem](../harness/filesystem.md)
-- [Long-term memory](../harness/memory.md)
-- [Shell commands](../harness/shell.md)
-- [Tool search and selection](../harness/tool-search.md)
+- [Overview & selection](harness/index.md)
+- [HITL human approval](harness/hitl.md)
+- [PII redaction](harness/pii.md)
+- [Todo planning](harness/todo.md)
+- [SubAgent](harness/subagent.md)
+- [Skills](harness/skills.md)
+- [Filesystem](harness/filesystem.md)
+- [Long-term memory](harness/memory.md)
+- [Shell commands](harness/shell.md)
+- [Tool search and selection](harness/tool-search.md)
 
-**Providers & adapters (providers/)** *(Chinese for now)*
+**Providers & adapters (providers/)**
 
-- [OpenAI-compatible adapter](../providers/openai-compatible.md)
-- [MCP adapter](../providers/mcp.md)
+- [OpenAI-compatible adapter](providers/openai-compatible.md)
+- [MCP adapter](providers/mcp.md)
 
-**Engineering practice** *(Chinese for now)*
+**Engineering practice**
 
-- [Testing & offline acceptance](../testing.md)
-- [Migrating from LangChain](../migration.md)
+- [Testing and offline acceptance](testing.md)
+- [Migrating from LangChain](migration.md)
 
 > Concept mapping and the difference registry (SAME / STRICTER / DIFF): see
 > [`COMPAT.md`](../../COMPAT.md) at the repo root; version history: see

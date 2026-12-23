@@ -47,8 +47,7 @@ messages = [
 `content_blocks` is the derived, standardized view (`text` / `reasoning` /
 `image` / `audio` / `video` / `file` / `tool_call` / …). Conversion works in both
 directions and round-trip serialization loses no information; for OpenAI parts
-translation see [providers/openai-compatible](../../providers/openai-compatible.md#多模态)
-*(Chinese for now)*.
+translation see [providers/openai-compatible](../providers/openai-compatible.md).
 
 ## Normalization at the entry boundary (Q42)
 

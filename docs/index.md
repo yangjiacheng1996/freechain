@@ -1,5 +1,7 @@
 # freechain 用户文档
 
+**简体中文** · [English](en/index.md)
+
 > **零账号 · 零 license key · 零主动出站 · 零 LangChain 依赖** 的 Agent 框架，
 > 构建在 [freegraph](https://github.com/yangjiacheng1996/freegraph) 图运行内核之上。
 

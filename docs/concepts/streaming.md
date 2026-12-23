@@ -1,5 +1,7 @@
 # 流式（Streaming）
 
+**简体中文** · [English](../en/concepts/streaming.md)
+
 流式有两层：**模型层**（chunk 增量）与 **Agent 图层**（freegraph 的 stream 模式）。
 
 ## 模型层

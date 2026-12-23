@@ -1,5 +1,7 @@
 # 持久化 / 中断 / Store
 
+**简体中文** · [English](../en/concepts/persistence.md)
+
 运行时能力归 freegraph；freechain 只负责配置映射与消息序列化登记。
 
 ## Checkpoint（短期记忆）

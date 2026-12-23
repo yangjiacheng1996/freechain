@@ -1,5 +1,7 @@
 # Quickstart
 
+**简体中文** · [English](en/quickstart.md)
+
 > 目标：五分钟跑通「离线零密钥」与「真实模型」两条路径。全程不读源码。
 
 ## 1. 安装

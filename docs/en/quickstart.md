@@ -125,11 +125,11 @@ agent = create_agent(
 ```
 
 For each middleware's capabilities, options, and pitfalls, see the
-[Harness capabilities chapter](../harness/index.md) *(Chinese for now)*.
+[Harness capabilities chapter](harness/index.md).
 
 ## 5. Next steps
 
-- Details of every capability: [Concepts](../index.md#概念篇concepts) /
-  [Harness chapter](../index.md#harness-能力篇harness) *(Chinese for now)*
-- Migrating from LangChain: [Migration guide](../migration.md) *(Chinese for now)*
+- Details of every capability: [Concepts](index.md) /
+  [Harness chapter](index.md)
+- Migrating from LangChain: [Migration guide](migration.md)
 - Behavioral differences vs. LangChain: [`COMPAT.md`](../../COMPAT.md)

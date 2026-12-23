@@ -1,5 +1,7 @@
 # 消息（Messages）
 
+**简体中文** · [English](../en/concepts/messages.md)
+
 消息是 Agent 的唯一状态材料：模型 sees 消息列表，工具结果也回填为消息。
 freechain 的消息基于 Pydantic v2，归约器**复用 freegraph 的 `add_messages`**。
 

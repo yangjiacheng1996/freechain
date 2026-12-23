@@ -1,5 +1,7 @@
 # Harness 能力总览与选型
 
+**简体中文** · [English](../en/harness/index.md)
+
 Harness 组件 = 开箱即用的中间件 / 工具组合（规划、委派、文件、记忆、搜索、治理）。
 全部经 `freechain.agents.middleware` 导出，挂法一致：
 

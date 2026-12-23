@@ -1,5 +1,7 @@
 # 工具搜索与选择
 
+**简体中文** · [English](../en/harness/tool-search.md)
+
 工具目录太大塞不进模型上下文时，两种客户端侧方案：
 
 ## ToolSearchMiddleware（BM25 检索 + 懒加载）

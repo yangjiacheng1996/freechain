@@ -53,8 +53,7 @@ agent = create_agent(model, adapter.tools())  # lazily fetches the tool list
 
 Offline E2E tests start a real stdio server with the official MCP Python SDK
 (the `e2e` test-time dependency group,
-`tests/live/test_live_mcp_server.py`); see [Testing](../../testing.md)
-*(Chinese for now)*.
+`tests/live/test_live_mcp_server.py`); see [Testing](../testing.md).
 
 Related: [Tools](../concepts/tools.md) ·
 [OpenAI-compatible](openai-compatible.md)

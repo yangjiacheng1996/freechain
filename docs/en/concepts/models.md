@@ -52,7 +52,7 @@ model = FakeChatModel(
 
 Replays response sequences / chunk sequences / exceptions; records every call
 (`model.calls`) for assertions. See [Testing and offline
-acceptance](../../testing.md) *(Chinese for now)*.
+acceptance](../testing.md).
 
 ## Pitfalls
 
@@ -65,5 +65,4 @@ acceptance](../../testing.md) *(Chinese for now)*.
   [`COMPAT.md`](../../../COMPAT.md).
 
 Related: [Structured output](structured-output.md) ·
-[providers/openai-compatible](../../providers/openai-compatible.md)
-*(Chinese for now)*
+[providers/openai-compatible](../providers/openai-compatible.md)

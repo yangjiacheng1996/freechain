@@ -1,5 +1,7 @@
 # 从 LangChain 迁移
 
+**简体中文** · [English](en/migration.md)
+
 freechain 运行期与 LangChain **毫无关系**（零依赖、不承载其对象），但 v1 范围内
 公开符号尽量同名同签名、关键行为等价，迁移以「改 import + 换模型初始化」为主。
 

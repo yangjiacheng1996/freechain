@@ -1,5 +1,7 @@
 # 模型契约（Models）
 
+**简体中文** · [English](../en/concepts/models.md)
+
 `BaseChatModel` 是 provider 无关的最小可调用抽象：agent 循环与你的代码只依赖
 公开方法，厂商差异藏在适配器里。
 

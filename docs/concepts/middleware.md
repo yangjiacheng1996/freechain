@@ -1,5 +1,7 @@
 # Middleware 双轨机制
 
+**简体中文** · [English](../en/concepts/middleware.md)
+
 Middleware 是 freechain 的横切插件抽象：可靠性、治理、上下文管理全部挂在这里，
 核心循环保持薄。
 

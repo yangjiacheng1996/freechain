@@ -1,5 +1,7 @@
 # HITL 人工审批
 
+**简体中文** · [English](../en/harness/hitl.md)
+
 敏感工具执行前**挂起整个运行**，等人批准 / 改参 / 拒绝后再继续。建于 freegraph
 `interrupt` / `Command(resume=)` 之上（见 [持久化](../concepts/persistence.md)）。
 

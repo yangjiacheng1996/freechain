@@ -43,7 +43,7 @@ agent.invoke(Command(resume={"type": "approve"}), config=cfg)  # resume
 - `interrupt(payload)` inside a node suspends and persists;
   `Command(resume=value)` resumes;
 - `HumanInTheLoopMiddleware` is built on this (see
-  [harness/hitl](../../harness/hitl.md) *(Chinese for now)*);
+  [harness/hitl](../harness/hitl.md));
 - Without a checkpointer, the HITL middleware errors explicitly at
   `create_agent`.
 
@@ -68,5 +68,5 @@ pass-through freegraph Store; freechain builds no storage backend of its own.
 - Resume values for interrupts are targeted by interrupt id (use a resume map
   for multiple interrupts).
 
-Related: [Agent](agents.md) · [HITL](../../harness/hitl.md) *(Chinese for
-now)* · [Memory](../../harness/memory.md) *(Chinese for now)*
+Related: [Agent](agents.md) · [HITL](../harness/hitl.md) *(Chinese for
+now)* · [Memory](../harness/memory.md)

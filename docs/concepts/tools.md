@@ -1,5 +1,7 @@
 # 工具（Tools）
 
+**简体中文** · [English](../en/concepts/tools.md)
+
 工具是模型可调用的能力单元。freechain 用**轻量 `Tool` 对象 + `@tool` 装饰器**，
 不设 `BaseTool` 类层次；外部来源（MCP / Skills / 厂商 schema）经适配器归一到
 同一契约。

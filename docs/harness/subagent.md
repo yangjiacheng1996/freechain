@@ -1,5 +1,7 @@
 # 子智能体（SubAgent）
 
+**简体中文** · [English](../en/harness/subagent.md)
+
 主 Agent 通过 `task` 工具把自包含任务委派给**隔离子 Agent**（独立消息状态、
 独立模型 / 工具 / middleware），适合上下文隔离与并行职责拆分。
 

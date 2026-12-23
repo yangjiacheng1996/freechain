@@ -1,5 +1,7 @@
 # 结构化输出（Structured Output）
 
+**简体中文** · [English](../en/concepts/structured-output.md)
+
 让模型返回**通过 schema 校验**的结构化数据，而不是自由文本。freechain 支持
 provider 原生与 tool-calling 双策略，按模型能力自动选择或显式指定。
 

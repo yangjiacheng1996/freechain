@@ -65,6 +65,6 @@ class CountCalls(AgentMiddleware):
 ```
 
 For the list of built-in middleware and how to choose between them, see
-[harness/index](../../harness/index.md) *(Chinese for now)*.
+[harness/index](../harness/index.md).
 
 Related: [Agent](agents.md) · [Goal](goal.md) · [Persistence](persistence.md)

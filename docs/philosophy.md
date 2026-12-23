@@ -1,5 +1,7 @@
 # 设计理念（Philosophy）
 
+**简体中文** · [English](en/philosophy.md)
+
 > freechain 存在的目的：让开发者用最小、最稳的原语构建**可靠**的智能体，
 > 而不是堆砌抽象。以下信念贯穿全部设计决策（逐条对应 AGENTS.md 的 100 问裁定）。
 

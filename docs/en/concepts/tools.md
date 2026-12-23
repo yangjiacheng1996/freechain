@@ -68,4 +68,4 @@ Shell / files / memory also go through the Tool Node.
   first with `convert_to_messages` / adapters.
 
 Related: [Messages](messages.md) · [middleware](middleware.md) ·
-[MCP adapter](../../providers/mcp.md) *(Chinese for now)*
+[MCP adapter](../providers/mcp.md)

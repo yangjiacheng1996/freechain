@@ -1,5 +1,7 @@
 # Todo 规划
 
+**简体中文** · [English](../en/harness/todo.md)
+
 给模型一个**结构化任务清单**工具（`write_todos`），状态存于 `todos` 键，
 适合多步骤任务的过程跟踪与用户可见性。
 

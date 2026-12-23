@@ -1,5 +1,7 @@
 # Shell 命令
 
+**简体中文** · [English](../en/harness/shell.md)
+
 短 / 长双模式命令执行（OpenCode 式交互模型）：短命令阻塞循环，长命令后台跑、
 空闲时把结果写回历史。
 
