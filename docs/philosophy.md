@@ -59,3 +59,56 @@ Runtime 层（State / Node / Edge / checkpoint / store / interrupt / stream /
 可观测 / 渲染）归 freegraph；freechain 只做 Framework 层（消息 / 工具 / 模型 /
 Agent Loop / middleware / 结构化输出 / 配置映射）。freechain 只导入 freegraph
 公开面，能力缺失回 freegraph 补齐，**不绕行、不 monkeypatch**。
+## 框架自主与锤击循环（发起者观点 2026-12-23 + 行业调研补强）
+
+> 核心主张：**框架握在自己手里，才能被锤；锤击是可靠性的来源。**
+> freegraph 被 freechain 锤出 0.0.6（通用 duck-typed 序列化）与 0.0.7
+> （checkpoint 类型修正）两版；以后智能体应用也会回头锤 freechain。
+> 这个循环要可持续，就必须有契约与门禁保护（见下「两个约束」）。
+
+### 发起者的四个步骤
+
+1. **自己的图 runtime**：智能体可以被打断续跑（interrupt / checkpoint / resume 是
+   runtime 原语，不是框架功能）；
+2. **智能体框架**：复杂概念统一抽象（消息 / 工具 / 模型 / 中间件四原语），
+   Agent Loop 捶打可靠（强制 Goal + 确定顺序的 middleware 双轨 + 测试门禁）；
+3. **网页版智能体**：人机交互的唯一方式是浏览器；web 应用可经 Electron 变 GUI 桌面；
+4. **基于 web 端打包** GUI / 命令行 / 移动端智能体，实现跨平台兼容。
+
+### 调研补强（行业证据）
+
+- **runtime 原语是护城河**：LangGraph 为 durable execution / resumable streams
+  自建 runtime（Agent Server 的 threads / runs + resumable stream 协议）；
+  证明「可恢复 / 可中断 / 可流式」属于 runtime 层，框架只做抽象。
+- **从简开始、每步取 ground truth、保留人类检查点**：Anthropic《Building Effective
+  Agents》主张 workflow 与 agent 权衡、agent 每步从环境获取 ground truth、关键判断
+  留人类检查点——对应 freechain 的强制 Goal（只看证据评审）与 HITL 中间件。
+- **协议优先、UI 薄**：AG-UI 协议（类型化 JSON 事件：流式 / 工具编排 / HITL /
+  状态同步）与 LangGraph Agent Streaming Protocol 表明：UI 层应消费开放事件协议，
+  web / 桌面 / 移动都是该协议的薄客户端；不要为浏览器特化核心 API。
+- **agent-as-model 是适配器而非核心**：Cherry Studio API 网关（`127.0.0.1:23333`
+  把已配置模型 / 智能体能力暴露为 OpenAI / Anthropic 兼容 API + MCP 端点）证明
+  「把智能体对外暴露成一个模型」的互操作价值；但它只是说另一种协议的客户端，
+  不是人机界面本体。两者共存于同一 agent server 协议层之上。
+
+### 两个约束（PM 附议）
+
+1. **握框架 = 终身维护面**：bug / 安全 / 文档 / 生态自负。约束手段：最小核心 +
+   叶子按需挂接（不需要的能力坚决后置）、CI 门禁保护承诺、公共契约按需冻结
+   （`COMPAT.md` §0 与冻结提案流程）。
+2. **「浏览器唯一」落地为协议优先、UI 薄**：核心对外吐**数据协议**
+   （invoke / stream / interrupt / resume / state），web UI / Electron / CLI /
+   移动端 / agent-as-model 网关都是该协议的客户端，避免逼出第二套核心。
+
+### 锤击循环的工程化
+
+每次「锤」走统一流程：提案 → 回归 / 差分复跑 → 冻结声明 / CHANGELOG 同步。
+锤 runtime 不崩下游（契约基线 C1–C27 + 差分锚定），锤框架不崩应用（公共契约冻结）。
+
+### 来源
+
+- [AG-UI: Agent-User Interaction Protocol](https://docs.ag-ui.com/introduction) ·
+  [AG-UI Events](https://docs.ag-ui.com/concepts/events)
+- [LangGraph Agent Server / Deployment（Agent Streaming Protocol、resumable streams）](https://docs.langchain.com/oss/javascript/langgraph/deploy.md)
+- [Cherry Studio API 网关（23333 端口，OpenAI/Anthropic 兼容 + MCP 端点）](https://github.com/CherryHQ/cherry-studio/blob/main/docs/references/api-gateway/README.md)
+- [Anthropic: Building Effective Agents](https://anthropic.com/engineering/building-effective-agents)
