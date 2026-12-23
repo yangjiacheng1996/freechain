@@ -7,6 +7,24 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
 `import freechain` 仅返回版本号）；该占位记录予以保留（Q94），实际能力
 以下方条目为准。
 
+## [Unreleased] — 文档体系定稿（docs-only，无代码变更）
+
+- **英文文档轮完成**：新增 `docs/en/` 英文镜像 26 章（入口 5 + concepts 9 +
+  harness 10 + providers 2）；术语对齐 COMPAT.md；代码块与中文源结构逐字节
+  一致（仅译中文注释、中文示例对话换英文）；样板章经发起者过目定调后批量铺开。
+- **文档结构重组（发起者决策）**：中英文用户文档统一为 `docs/zh/` + `docs/en/`
+  对称结构；`docs/` 根目录仅余 assets / zh / en / readme；26 章中文 `git mv`
+  迁移（rename 保留历史）；全树相对链接统一重算（544 重写 + 489 旧路径映射 +
+  38 深度修正），3649 链接 0 断链。
+- **README 链接方向定稿**：中文 README → 中文文档；14 个非中文 README 与根
+  README → 英文文档（特性表 + 用户文档节）；锚点随迁英文 slug（如
+  `#pre-assembled-factory`）；README 家族终审计 1730 链接、0 断链、0 锚点问题。
+- **顺带修正**：`docs/concepts/messages.md` 中文源一句歧义（英文版同步）；
+  quickstart PyPI 状态更新（0.1.1 当前可用、0.1.0 已 yank）；26 个中文页加
+  语言切换条。
+- **CI 备注**：#22–#24 的 macOS 格为 runner 池高峰排队超时（基础设施问题，
+  非代码问题）；本次提交触发的 CI 按发起者要求 rerun 保证全绿。
+
 ## [0.1.1] — 修复发布（取代被 yank 的 0.1.0）
 
 - **修复（Q42 入口边界归一化）**：`create_agent` 返回的图此前把输入直透 freegraph，
