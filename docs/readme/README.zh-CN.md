@@ -196,9 +196,9 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 - **M1 ✅**：最小 ReAct 树干纵向切片；
 - **M2 ✅**：provider 层与结构化输出（含 live 冒烟）；
 - **M3 ✅**：中间件与 Harness 全套 + 真实环境 E2E；
-- **M4（进行中）**：兼容、文档与发布准备——公共契约冻结提案（见
-  `harness/reports/public-contract-freeze-proposal.md`）、CHANGELOG、
-  0.1.0 发布准备与门禁复核。
+- **M4 ✅**：兼容、文档与发布准备——公共契约冻结（已批准并声明于 COMPAT §0）、
+  CHANGELOG、RELEASING 手册、16 语 README、24 个特性 demo；发布执行（v0.1.0）
+  待维护者号令；英文文档轮次列为后续跟进。
 
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
 placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，
