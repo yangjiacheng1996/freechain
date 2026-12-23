@@ -58,30 +58,30 @@ OpenAI-compatible provider 適配。
 
 | 插圖 | 特性 | demo 證明 | 文件 |
 |---|---|---|---|
-| ![訊息與歸約](../assets/features/01_messages.svg) | **訊息與歸約** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
-| ![工具系統](../assets/features/02_tools.svg) | **工具系統** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
-| ![模型契約](../assets/features/03_models.svg) | **模型契約** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
-| ![結構化輸出](../assets/features/04_structured_output.svg) | **結構化輸出** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
-| ![串流](../assets/features/05_streaming.svg) | **串流** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
-| ![Agent 與 ReAct 循環](../assets/features/06_agents.svg) | **Agent 與 ReAct 循環** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
-| ![Goal 強制評審](../assets/features/07_goal.svg) | **Goal 強制評審** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
-| ![Middleware 雙軌](../assets/features/08_middleware.svg) | **Middleware 雙軌** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
-| ![持久化 / 中斷 / Store](../assets/features/09_persistence.svg) | **持久化 / 中斷 / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
-| ![重試與回退](../assets/features/10_retry_fallback.svg) | **重試與回退** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness 總覽](../zh/harness/index.md) |
-| ![調用限額](../assets/features/11_call_limits.svg) | **調用限額** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness 總覽](../zh/harness/index.md) |
-| ![摘要與上下文編輯](../assets/features/12_context.svg) | **摘要與上下文編輯** | [`12_context.py`](../../examples/features/12_context.py) | [harness 總覽](../zh/harness/index.md) |
-| ![HITL 人工審批](../assets/features/13_hitl.svg) | **HITL 人工審批** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
-| ![PII 脫敏](../assets/features/14_pii.svg) | **PII 脫敏** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
-| ![Todo 規劃](../assets/features/15_todo.svg) | **Todo 規劃** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
-| ![工具搜尋與挑選](../assets/features/16_tool_search.svg) | **工具搜尋與挑選** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
-| ![子智能體](../assets/features/17_subagent.svg) | **子智能體** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
-| ![Skills 技能](../assets/features/18_skills.svg) | **Skills 技能** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
-| ![檔案系統與檔案搜尋](../assets/features/19_filesystem.svg) | **檔案系統與檔案搜尋** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
-| ![長期記憶](../assets/features/20_memory.svg) | **長期記憶** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
-| ![Shell 命令](../assets/features/21_shell.svg) | **Shell 命令** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
-| ![MCP 適配器](../assets/features/22_mcp.svg) | **MCP 適配器** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
-| ![OpenAI-compatible provider](../assets/features/23_providers.svg) | **OpenAI-compatible provider** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
-| ![Harness 預組裝工廠](../assets/features/24_harness_factory.svg) | **Harness 預組裝工廠** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
+| ![訊息與歸約](../assets/features/01_messages.svg) | **訊息與歸約** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../en/concepts/messages.md) |
+| ![工具系統](../assets/features/02_tools.svg) | **工具系統** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../en/concepts/tools.md) |
+| ![模型契約](../assets/features/03_models.svg) | **模型契約** | [`03_models.py`](../../examples/features/03_models.py) | [models](../en/concepts/models.md) |
+| ![結構化輸出](../assets/features/04_structured_output.svg) | **結構化輸出** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../en/concepts/structured-output.md) |
+| ![串流](../assets/features/05_streaming.svg) | **串流** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../en/concepts/streaming.md) |
+| ![Agent 與 ReAct 循環](../assets/features/06_agents.svg) | **Agent 與 ReAct 循環** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../en/concepts/agents.md) |
+| ![Goal 強制評審](../assets/features/07_goal.svg) | **Goal 強制評審** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../en/concepts/goal.md) |
+| ![Middleware 雙軌](../assets/features/08_middleware.svg) | **Middleware 雙軌** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../en/concepts/middleware.md) |
+| ![持久化 / 中斷 / Store](../assets/features/09_persistence.svg) | **持久化 / 中斷 / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../en/concepts/persistence.md) |
+| ![重試與回退](../assets/features/10_retry_fallback.svg) | **重試與回退** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness 總覽](../en/harness/index.md) |
+| ![調用限額](../assets/features/11_call_limits.svg) | **調用限額** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness 總覽](../en/harness/index.md) |
+| ![摘要與上下文編輯](../assets/features/12_context.svg) | **摘要與上下文編輯** | [`12_context.py`](../../examples/features/12_context.py) | [harness 總覽](../en/harness/index.md) |
+| ![HITL 人工審批](../assets/features/13_hitl.svg) | **HITL 人工審批** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../en/harness/hitl.md) |
+| ![PII 脫敏](../assets/features/14_pii.svg) | **PII 脫敏** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../en/harness/pii.md) |
+| ![Todo 規劃](../assets/features/15_todo.svg) | **Todo 規劃** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../en/harness/todo.md) |
+| ![工具搜尋與挑選](../assets/features/16_tool_search.svg) | **工具搜尋與挑選** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../en/harness/tool-search.md) |
+| ![子智能體](../assets/features/17_subagent.svg) | **子智能體** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../en/harness/subagent.md) |
+| ![Skills 技能](../assets/features/18_skills.svg) | **Skills 技能** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../en/harness/skills.md) |
+| ![檔案系統與檔案搜尋](../assets/features/19_filesystem.svg) | **檔案系統與檔案搜尋** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../en/harness/filesystem.md) |
+| ![長期記憶](../assets/features/20_memory.svg) | **長期記憶** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../en/harness/memory.md) |
+| ![Shell 命令](../assets/features/21_shell.svg) | **Shell 命令** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../en/harness/shell.md) |
+| ![MCP 適配器](../assets/features/22_mcp.svg) | **MCP 適配器** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../en/providers/mcp.md) |
+| ![OpenAI-compatible provider](../assets/features/23_providers.svg) | **OpenAI-compatible provider** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../en/providers/openai-compatible.md) |
+| ![Harness 預組裝工廠](../assets/features/24_harness_factory.svg) | **Harness 預組裝工廠** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../en/harness/tool-search.md#pre-assembled-factory) |
 
 ## ReAct 循環與 middleware 雙軌：鉤子長在哪
 
@@ -157,15 +157,15 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天氣？"}]
 
 ## 用戶文件（docs/）
 
-完整文件入口：**[`docs/index.md`](../zh/index.md)**（Overview + 全目錄）。按你的身分選路徑：
+完整文件入口：**[`docs/index.md`](../en/index.md)**（Overview + 全目錄）。按你的身分選路徑：
 
 | 你是誰 | 路徑 |
 |---|---|
-| 第一次聽說 freechain | [Quickstart](../zh/quickstart.md)（5 分鐘離線 + 真實模型跑通） |
-| 評估是否採用 | [設計理念](../zh/philosophy.md) → 本 README 特性地圖 → [COMPAT.md](../../COMPAT.md) |
+| 第一次聽說 freechain | [Quickstart](../en/quickstart.md)（5 分鐘離線 + 真實模型跑通） |
+| 評估是否採用 | [設計理念](../en/philosophy.md) → 本 README 特性地圖 → [COMPAT.md](../../COMPAT.md) |
 | 寫程式碼查能力 | 概念篇 / Harness 篇 / Provider 篇（上表直達連結）；每個特性配離線 demo：[`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| 要從 LangChain 遷移 | [遷移指南](../zh/migration.md) |
-| 要寫測試 / 排查問題 | [測試與離線驗收](../zh/testing.md) |
+| 要從 LangChain 遷移 | [遷移指南](../en/migration.md) |
+| 要寫測試 / 排查問題 | [測試與離線驗收](../en/testing.md) |
 
 ### 倉庫其他文件
 

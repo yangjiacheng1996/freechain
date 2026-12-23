@@ -64,30 +64,30 @@ sağda vendor SDK'sız OpenAI uyumlu sağlayıcı.
 
 | İllüstrasyon | Özellik | Demo | Belge |
 |---|---|---|---|
-| ![İletiler ve indirgeyiciler](../assets/features/01_messages.svg) | **İletiler ve indirgeyiciler** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
-| ![Araç sistemi](../assets/features/02_tools.svg) | **Araç sistemi** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
-| ![Model sözleşmesi](../assets/features/03_models.svg) | **Model sözleşmesi** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
-| ![Yapılandırılmış çıktı](../assets/features/04_structured_output.svg) | **Yapılandırılmış çıktı** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
-| ![Akış](../assets/features/05_streaming.svg) | **Akış** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
-| ![Ajan ve ReAct döngüsü](../assets/features/06_agents.svg) | **Ajan ve ReAct döngüsü** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
-| ![Zorunlu Goal incelemesi](../assets/features/07_goal.svg) | **Zorunlu Goal incelemesi** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
-| ![Middleware çift hat](../assets/features/08_middleware.svg) | **Middleware çift hat** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
-| ![Kalıcılık / interrupt / Store](../assets/features/09_persistence.svg) | **Kalıcılık / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
-| ![Yeniden deneme ve fallback](../assets/features/10_retry_fallback.svg) | **Yeniden deneme ve fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness index](../zh/harness/index.md) |
-| ![Çağrı sınırları](../assets/features/11_call_limits.svg) | **Çağrı sınırları** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness index](../zh/harness/index.md) |
-| ![Özet ve bağlam düzenleme](../assets/features/12_context.svg) | **Özet ve bağlam düzenleme** | [`12_context.py`](../../examples/features/12_context.py) | [harness index](../zh/harness/index.md) |
-| ![HITL onayı](../assets/features/13_hitl.svg) | **HITL onayı** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
-| ![PII redaksiyonu](../assets/features/14_pii.svg) | **PII redaksiyonu** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
-| ![Todo planlama](../assets/features/15_todo.svg) | **Todo planlama** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
-| ![Araç arama ve seçme](../assets/features/16_tool_search.svg) | **Araç arama ve seçme** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
-| ![Alt ajanlar](../assets/features/17_subagent.svg) | **Alt ajanlar** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
-| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
-| ![Dosya sistemi ve arama](../assets/features/19_filesystem.svg) | **Dosya sistemi ve arama** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
-| ![Uzun dönem hafıza](../assets/features/20_memory.svg) | **Uzun dönem hafıza** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
-| ![Shell komutları](../assets/features/21_shell.svg) | **Shell komutları** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
-| ![MCP adaptörü](../assets/features/22_mcp.svg) | **MCP adaptörü** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
-| ![OpenAI uyumlu sağlayıcı](../assets/features/23_providers.svg) | **OpenAI uyumlu sağlayıcı** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
-| ![Harness fabrikası](../assets/features/24_harness_factory.svg) | **Harness fabrikası** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
+| ![İletiler ve indirgeyiciler](../assets/features/01_messages.svg) | **İletiler ve indirgeyiciler** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../en/concepts/messages.md) |
+| ![Araç sistemi](../assets/features/02_tools.svg) | **Araç sistemi** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../en/concepts/tools.md) |
+| ![Model sözleşmesi](../assets/features/03_models.svg) | **Model sözleşmesi** | [`03_models.py`](../../examples/features/03_models.py) | [models](../en/concepts/models.md) |
+| ![Yapılandırılmış çıktı](../assets/features/04_structured_output.svg) | **Yapılandırılmış çıktı** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../en/concepts/structured-output.md) |
+| ![Akış](../assets/features/05_streaming.svg) | **Akış** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../en/concepts/streaming.md) |
+| ![Ajan ve ReAct döngüsü](../assets/features/06_agents.svg) | **Ajan ve ReAct döngüsü** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../en/concepts/agents.md) |
+| ![Zorunlu Goal incelemesi](../assets/features/07_goal.svg) | **Zorunlu Goal incelemesi** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../en/concepts/goal.md) |
+| ![Middleware çift hat](../assets/features/08_middleware.svg) | **Middleware çift hat** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../en/concepts/middleware.md) |
+| ![Kalıcılık / interrupt / Store](../assets/features/09_persistence.svg) | **Kalıcılık / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../en/concepts/persistence.md) |
+| ![Yeniden deneme ve fallback](../assets/features/10_retry_fallback.svg) | **Yeniden deneme ve fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness index](../en/harness/index.md) |
+| ![Çağrı sınırları](../assets/features/11_call_limits.svg) | **Çağrı sınırları** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness index](../en/harness/index.md) |
+| ![Özet ve bağlam düzenleme](../assets/features/12_context.svg) | **Özet ve bağlam düzenleme** | [`12_context.py`](../../examples/features/12_context.py) | [harness index](../en/harness/index.md) |
+| ![HITL onayı](../assets/features/13_hitl.svg) | **HITL onayı** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../en/harness/hitl.md) |
+| ![PII redaksiyonu](../assets/features/14_pii.svg) | **PII redaksiyonu** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../en/harness/pii.md) |
+| ![Todo planlama](../assets/features/15_todo.svg) | **Todo planlama** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../en/harness/todo.md) |
+| ![Araç arama ve seçme](../assets/features/16_tool_search.svg) | **Araç arama ve seçme** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../en/harness/tool-search.md) |
+| ![Alt ajanlar](../assets/features/17_subagent.svg) | **Alt ajanlar** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../en/harness/subagent.md) |
+| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../en/harness/skills.md) |
+| ![Dosya sistemi ve arama](../assets/features/19_filesystem.svg) | **Dosya sistemi ve arama** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../en/harness/filesystem.md) |
+| ![Uzun dönem hafıza](../assets/features/20_memory.svg) | **Uzun dönem hafıza** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../en/harness/memory.md) |
+| ![Shell komutları](../assets/features/21_shell.svg) | **Shell komutları** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../en/harness/shell.md) |
+| ![MCP adaptörü](../assets/features/22_mcp.svg) | **MCP adaptörü** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../en/providers/mcp.md) |
+| ![OpenAI uyumlu sağlayıcı](../assets/features/23_providers.svg) | **OpenAI uyumlu sağlayıcı** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../en/providers/openai-compatible.md) |
+| ![Harness fabrikası](../assets/features/24_harness_factory.svg) | **Harness fabrikası** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../en/harness/tool-search.md#pre-assembled-factory) |
 
 ## ReAct döngüsü ve middleware çift hat: hook'lar nerede yaşar
 
@@ -168,16 +168,16 @@ Diğer çalıştırılabilir örnekler: [`examples/middleware_tour.py`](../../ex
 
 ## Kullanıcı belgeleri (docs/)
 
-Tam giriş: **[`docs/index.md`](../zh/index.md)** (Overview + tam içindekiler). Yolunuzu
+Tam giriş: **[`docs/index.md`](../en/index.md)** (Overview + tam içindekiler). Yolunuzu
 seçin:
 
 | Siz… | Yol |
 |---|---|
-| freechain'i ilk kez duyuyorsunuz | [Quickstart](../zh/quickstart.md) (5 dakika çevrimdışı + gerçek model) |
-| adoptasyonu değerlendiriyorsunuz | [Felsefe](../zh/philosophy.md) → yukarıdaki özellik tablosu → [COMPAT.md](../../COMPAT.md) |
+| freechain'i ilk kez duyuyorsunuz | [Quickstart](../en/quickstart.md) (5 dakika çevrimdışı + gerçek model) |
+| adoptasyonu değerlendiriyorsunuz | [Felsefe](../en/philosophy.md) → yukarıdaki özellik tablosu → [COMPAT.md](../../COMPAT.md) |
 | kod yazıyor ve yetenek arıyorsunuz | concepts / harness / provider bölümleri (tablodaki bağlantılar); her özellik için çevrimdışı demo: [`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| LangChain'den göç ediyorsunuz | [göç kılavuzu](../zh/migration.md) |
-| test yazıyor / hata ayıklıyorsunuz | [testler ve çevrimdışı kabul](../zh/testing.md) |
+| LangChain'den göç ediyorsunuz | [göç kılavuzu](../en/migration.md) |
+| test yazıyor / hata ayıklıyorsunuz | [testler ve çevrimdışı kabul](../en/testing.md) |
 
 ### Depodaki diğer belgeler
 

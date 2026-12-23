@@ -63,36 +63,36 @@ flowchart LR
 
 | تصویر | امکان | demo | مستندات |
 |---|---|---|---|
-| ![پیام‌ها وreduceکننده‌ها](../assets/features/01_messages.svg) | **پیام‌ها وreduceکننده‌ها** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
-| ![سامانه ابزار](../assets/features/02_tools.svg) | **سامانه ابزار** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
-| ![قرارداد مدل](../assets/features/03_models.svg) | **قرارداد مدل** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
-| ![خروجی ساخت‌یافته](../assets/features/04_structured_output.svg) | **خروجی ساخت‌یافته** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
+| ![پیام‌ها وreduceکننده‌ها](../assets/features/01_messages.svg) | **پیام‌ها وreduceکننده‌ها** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../en/concepts/messages.md) |
+| ![سامانه ابزار](../assets/features/02_tools.svg) | **سامانه ابزار** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../en/concepts/tools.md) |
+| ![قرارداد مدل](../assets/features/03_models.svg) | **قرارداد مدل** | [`03_models.py`](../../examples/features/03_models.py) | [models](../en/concepts/models.md) |
+| ![خروجی ساخت‌یافته](../assets/features/04_structured_output.svg) | **خروجی ساخت‌یافته** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../en/concepts/structured-output.md) |
 | | | | || تصویر | امکان | demo | مستندات |
 |---|---|---|---|
-| ![پیام‌ها و reduceکننده‌ها](../assets/features/01_messages.svg) | **پیام‌ها و reduceکننده‌ها** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
-| ![سامانه ابزار](../assets/features/02_tools.svg) | **سامانه ابزار** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
-| ![قرارداد مدل](../assets/features/03_models.svg) | **قرارداد مدل** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
-| ![خروجی ساخت‌یافته](../assets/features/04_structured_output.svg) | **خروجی ساخت‌یافته** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
-| ![جریان](../assets/features/05_streaming.svg) | **جریان** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
-| ![عامل و حلقه ReAct](../assets/features/06_agents.svg) | **عامل و حلقه ReAct** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
-| ![بازبینی اجباری Goal](../assets/features/07_goal.svg) | **بازبینی اجباری Goal** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
-| ![میانی‌افزار دوبخشی](../assets/features/08_middleware.svg) | **میانی‌افزار دوبخشی** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
-| ![ماندگاری / قطع / Store](../assets/features/09_persistence.svg) | **ماندگاری / قطع / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
-| ![تلاش مجدد و بازگشت](../assets/features/10_retry_fallback.svg) | **تلاش مجدد و بازگشت** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [فهرس harness](../zh/harness/index.md) |
-| ![حدود فراخوانی](../assets/features/11_call_limits.svg) | **حدود فراخوانی** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [فهرس harness](../zh/harness/index.md) |
-| ![خلاصه‌سازی و ویرایش بافت](../assets/features/12_context.svg) | **خلاصه‌سازی و ویرایش بافت** | [`12_context.py`](../../examples/features/12_context.py) | [فهرس harness](../zh/harness/index.md) |
-| ![تأیید HITL](../assets/features/13_hitl.svg) | **تأیید HITL** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
-| ![پاک‌سازی PII](../assets/features/14_pii.svg) | **پاک‌سازی PII** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
-| ![برنامه‌ریزی Todo](../assets/features/15_todo.svg) | **برنامه‌ریزی Todo** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
-| ![جستجو و انتخاب ابزار](../assets/features/16_tool_search.svg) | **جستجو و انتخاب ابزار** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
-| ![عاملان فرعی](../assets/features/17_subagent.svg) | **عاملان فرعی** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
-| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
-| ![سامانه فایل و جستجو](../assets/features/19_filesystem.svg) | **سامانه فایل و جستجو** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
-| ![حافظه بلندمدت](../assets/features/20_memory.svg) | **حافظه بلندمدت** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
-| ![دستورات Shell](../assets/features/21_shell.svg) | **دستورات Shell** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
-| ![تبدیل MCP](../assets/features/22_mcp.svg) | **تبدیل MCP** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
-| ![ارائه‌دهنده سازگار با OpenAI](../assets/features/23_providers.svg) | **ارائه‌دهنده سازگار با OpenAI** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
-| ![کارخانه harness](../assets/features/24_harness_factory.svg) | **کارخانه harness** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
+| ![پیام‌ها و reduceکننده‌ها](../assets/features/01_messages.svg) | **پیام‌ها و reduceکننده‌ها** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../en/concepts/messages.md) |
+| ![سامانه ابزار](../assets/features/02_tools.svg) | **سامانه ابزار** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../en/concepts/tools.md) |
+| ![قرارداد مدل](../assets/features/03_models.svg) | **قرارداد مدل** | [`03_models.py`](../../examples/features/03_models.py) | [models](../en/concepts/models.md) |
+| ![خروجی ساخت‌یافته](../assets/features/04_structured_output.svg) | **خروجی ساخت‌یافته** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../en/concepts/structured-output.md) |
+| ![جریان](../assets/features/05_streaming.svg) | **جریان** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../en/concepts/streaming.md) |
+| ![عامل و حلقه ReAct](../assets/features/06_agents.svg) | **عامل و حلقه ReAct** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../en/concepts/agents.md) |
+| ![بازبینی اجباری Goal](../assets/features/07_goal.svg) | **بازبینی اجباری Goal** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../en/concepts/goal.md) |
+| ![میانی‌افزار دوبخشی](../assets/features/08_middleware.svg) | **میانی‌افزار دوبخشی** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../en/concepts/middleware.md) |
+| ![ماندگاری / قطع / Store](../assets/features/09_persistence.svg) | **ماندگاری / قطع / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../en/concepts/persistence.md) |
+| ![تلاش مجدد و بازگشت](../assets/features/10_retry_fallback.svg) | **تلاش مجدد و بازگشت** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [فهرس harness](../en/harness/index.md) |
+| ![حدود فراخوانی](../assets/features/11_call_limits.svg) | **حدود فراخوانی** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [فهرس harness](../en/harness/index.md) |
+| ![خلاصه‌سازی و ویرایش بافت](../assets/features/12_context.svg) | **خلاصه‌سازی و ویرایش بافت** | [`12_context.py`](../../examples/features/12_context.py) | [فهرس harness](../en/harness/index.md) |
+| ![تأیید HITL](../assets/features/13_hitl.svg) | **تأیید HITL** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../en/harness/hitl.md) |
+| ![پاک‌سازی PII](../assets/features/14_pii.svg) | **پاک‌سازی PII** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../en/harness/pii.md) |
+| ![برنامه‌ریزی Todo](../assets/features/15_todo.svg) | **برنامه‌ریزی Todo** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../en/harness/todo.md) |
+| ![جستجو و انتخاب ابزار](../assets/features/16_tool_search.svg) | **جستجو و انتخاب ابزار** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../en/harness/tool-search.md) |
+| ![عاملان فرعی](../assets/features/17_subagent.svg) | **عاملان فرعی** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../en/harness/subagent.md) |
+| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../en/harness/skills.md) |
+| ![سامانه فایل و جستجو](../assets/features/19_filesystem.svg) | **سامانه فایل و جستجو** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../en/harness/filesystem.md) |
+| ![حافظه بلندمدت](../assets/features/20_memory.svg) | **حافظه بلندمدت** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../en/harness/memory.md) |
+| ![دستورات Shell](../assets/features/21_shell.svg) | **دستورات Shell** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../en/harness/shell.md) |
+| ![تبدیل MCP](../assets/features/22_mcp.svg) | **تبدیل MCP** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../en/providers/mcp.md) |
+| ![ارائه‌دهنده سازگار با OpenAI](../assets/features/23_providers.svg) | **ارائه‌دهنده سازگار با OpenAI** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../en/providers/openai-compatible.md) |
+| ![کارخانه harness](../assets/features/24_harness_factory.svg) | **کارخانه harness** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../en/harness/tool-search.md#pre-assembled-factory) |
 
 ## حلقه ReAct و میانی‌افزار دوبخشی: قلاب‌ها کجا زندگی می‌کنند
 
@@ -171,16 +171,16 @@ print(agent.invoke({"messages": [{"role": "user", "content": "هوای پکن؟"
 
 ## مستندات کاربر (docs/)
 
-ورود کامل: **[`docs/index.md`](../zh/index.md)** (Overview + فهرست کامل). مسیر خود را
+ورود کامل: **[`docs/index.md`](../en/index.md)** (Overview + فهرست کامل). مسیر خود را
 انتخاب کنید:
 
 | شما… | مسیر |
 |---|---|
-| برای اولین بار freechain را می‌شنوید | [Quickstart](../zh/quickstart.md) (5 دقیقه آفلاین + مدل واقعی) |
-| اتخاذ را ارزیابی می‌کنید | [فلسفه](../zh/philosophy.md) → جدول امکانات بالا → [COMPAT.md](../../COMPAT.md) |
+| برای اولین بار freechain را می‌شنوید | [Quickstart](../en/quickstart.md) (5 دقیقه آفلاین + مدل واقعی) |
+| اتخاذ را ارزیابی می‌کنید | [فلسفه](../en/philosophy.md) → جدول امکانات بالا → [COMPAT.md](../../COMPAT.md) |
 | کد می‌نویسید و امکان می‌جوید | فصل‌های concepts / harness / provider (پیوندها در جدول)؛ demo آفلاین هر امکان: [`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| از LangChain مهاجرت می‌کنید | [راهنمای مهاجرت](../zh/migration.md) |
-| آزمون می‌نویسید / اشکال‌زدایی می‌کنید | [آزمون‌ها و پذیرش آفلاین](../zh/testing.md) |
+| از LangChain مهاجرت می‌کنید | [راهنمای مهاجرت](../en/migration.md) |
+| آزمون می‌نویسید / اشکال‌زدایی می‌کنید | [آزمون‌ها و پذیرش آفلاین](../en/testing.md) |
 
 ### سایر مستندات مخزن
 

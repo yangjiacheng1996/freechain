@@ -63,30 +63,30 @@ OpenAI-kompatibla leverantören utan leverantörs-SDK.
 
 | Illustration | Funktion | Demo | Doc |
 |---|---|---|---|
-| ![Meddelanden & reducerare](../assets/features/01_messages.svg) | **Meddelanden & reducerare** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
-| ![Verktygssystem](../assets/features/02_tools.svg) | **Verktygssystem** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
-| ![Modellkontrakt](../assets/features/03_models.svg) | **Modellkontrakt** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
-| ![Strukturerat utdata](../assets/features/04_structured_output.svg) | **Strukturerat utdata** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
-| ![Streaming](../assets/features/05_streaming.svg) | **Streaming** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
-| ![Agent & ReAct-loop](../assets/features/06_agents.svg) | **Agent & ReAct-loop** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
-| ![Obligatorisk Goal-granskning](../assets/features/07_goal.svg) | **Obligatorisk Goal-granskning** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
-| ![Middleware dubbla spår](../assets/features/08_middleware.svg) | **Middleware dubbla spår** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
-| ![Persistens / interrupt / Store](../assets/features/09_persistence.svg) | **Persistens / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
-| ![Retry & fallback](../assets/features/10_retry_fallback.svg) | **Retry & fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness-index](../zh/harness/index.md) |
-| ![Anropsgränser](../assets/features/11_call_limits.svg) | **Anropsgränser** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness-index](../zh/harness/index.md) |
-| ![Sammanfattning & context-redigering](../assets/features/12_context.svg) | **Sammanfattning & context-redigering** | [`12_context.py`](../../examples/features/12_context.py) | [harness-index](../zh/harness/index.md) |
-| ![HITL-godkännande](../assets/features/13_hitl.svg) | **HITL-godkännande** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
-| ![PII-redigering](../assets/features/14_pii.svg) | **PII-redigering** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
-| ![Todo-planering](../assets/features/15_todo.svg) | **Todo-planering** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
-| ![Verktygssök & -val](../assets/features/16_tool_search.svg) | **Verktygssök & -val** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
-| ![Subagenter](../assets/features/17_subagent.svg) | **Subagenter** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
-| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
-| ![Filsystem & sök](../assets/features/19_filesystem.svg) | **Filsystem & sök** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
-| ![Långtidsminne](../assets/features/20_memory.svg) | **Långtidsminne** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
-| ![Shell-kommandon](../assets/features/21_shell.svg) | **Shell-kommandon** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
-| ![MCP-adapter](../assets/features/22_mcp.svg) | **MCP-adapter** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
-| ![OpenAI-kompatibel leverantör](../assets/features/23_providers.svg) | **OpenAI-kompatibel leverantör** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
-| ![Harness-fabrik](../assets/features/24_harness_factory.svg) | **Harness-fabrik** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
+| ![Meddelanden & reducerare](../assets/features/01_messages.svg) | **Meddelanden & reducerare** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../en/concepts/messages.md) |
+| ![Verktygssystem](../assets/features/02_tools.svg) | **Verktygssystem** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../en/concepts/tools.md) |
+| ![Modellkontrakt](../assets/features/03_models.svg) | **Modellkontrakt** | [`03_models.py`](../../examples/features/03_models.py) | [models](../en/concepts/models.md) |
+| ![Strukturerat utdata](../assets/features/04_structured_output.svg) | **Strukturerat utdata** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../en/concepts/structured-output.md) |
+| ![Streaming](../assets/features/05_streaming.svg) | **Streaming** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../en/concepts/streaming.md) |
+| ![Agent & ReAct-loop](../assets/features/06_agents.svg) | **Agent & ReAct-loop** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../en/concepts/agents.md) |
+| ![Obligatorisk Goal-granskning](../assets/features/07_goal.svg) | **Obligatorisk Goal-granskning** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../en/concepts/goal.md) |
+| ![Middleware dubbla spår](../assets/features/08_middleware.svg) | **Middleware dubbla spår** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../en/concepts/middleware.md) |
+| ![Persistens / interrupt / Store](../assets/features/09_persistence.svg) | **Persistens / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../en/concepts/persistence.md) |
+| ![Retry & fallback](../assets/features/10_retry_fallback.svg) | **Retry & fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [harness-index](../en/harness/index.md) |
+| ![Anropsgränser](../assets/features/11_call_limits.svg) | **Anropsgränser** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [harness-index](../en/harness/index.md) |
+| ![Sammanfattning & context-redigering](../assets/features/12_context.svg) | **Sammanfattning & context-redigering** | [`12_context.py`](../../examples/features/12_context.py) | [harness-index](../en/harness/index.md) |
+| ![HITL-godkännande](../assets/features/13_hitl.svg) | **HITL-godkännande** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../en/harness/hitl.md) |
+| ![PII-redigering](../assets/features/14_pii.svg) | **PII-redigering** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../en/harness/pii.md) |
+| ![Todo-planering](../assets/features/15_todo.svg) | **Todo-planering** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../en/harness/todo.md) |
+| ![Verktygssök & -val](../assets/features/16_tool_search.svg) | **Verktygssök & -val** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../en/harness/tool-search.md) |
+| ![Subagenter](../assets/features/17_subagent.svg) | **Subagenter** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../en/harness/subagent.md) |
+| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../en/harness/skills.md) |
+| ![Filsystem & sök](../assets/features/19_filesystem.svg) | **Filsystem & sök** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../en/harness/filesystem.md) |
+| ![Långtidsminne](../assets/features/20_memory.svg) | **Långtidsminne** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../en/harness/memory.md) |
+| ![Shell-kommandon](../assets/features/21_shell.svg) | **Shell-kommandon** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../en/harness/shell.md) |
+| ![MCP-adapter](../assets/features/22_mcp.svg) | **MCP-adapter** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../en/providers/mcp.md) |
+| ![OpenAI-kompatibel leverantör](../assets/features/23_providers.svg) | **OpenAI-kompatibel leverantör** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../en/providers/openai-compatible.md) |
+| ![Harness-fabrik](../assets/features/24_harness_factory.svg) | **Harness-fabrik** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../en/harness/tool-search.md#pre-assembled-factory) |
 
 ## ReAct-loop & middleware dubbla spår: där hooks bor
 
@@ -167,16 +167,16 @@ funktionsdemor under [`examples/features/`](../../examples/features).
 
 ## Användardokumentation (docs/)
 
-Full ingång: **[`docs/index.md`](../zh/index.md)** (Overview + full innehållsförteckning).
+Full ingång: **[`docs/index.md`](../en/index.md)** (Overview + full innehållsförteckning).
 Välj din väg:
 
 | Du är… | Väg |
 |---|---|
-| hör talas om freechain för första gången | [Quickstart](../zh/quickstart.md) (5 minuter offline + riktig modell) |
-| utvärderar adoptionsvärdet | [Filosofi](../zh/philosophy.md) → funktionstabellen ovan → [COMPAT.md](../../COMPAT.md) |
+| hör talas om freechain för första gången | [Quickstart](../en/quickstart.md) (5 minuter offline + riktig modell) |
+| utvärderar adoptionsvärdet | [Filosofi](../en/philosophy.md) → funktionstabellen ovan → [COMPAT.md](../../COMPAT.md) |
 | skriver kod och söker capabilities | kapitel concepts / harness / provider (länkar i tabellen); offline-demo per funktion: [`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| migrerar från LangChain | [migreringsguide](../zh/migration.md) |
-| skriver tester / felsöker | [tester & offline-acceptans](../zh/testing.md) |
+| migrerar från LangChain | [migreringsguide](../en/migration.md) |
+| skriver tester / felsöker | [tester & offline-acceptans](../en/testing.md) |
 
 ### Övriga repository-dokument
 

@@ -64,30 +64,30 @@ freegraph даёт состояние / маршрутизацию / перси�
 
 | Иллюстрация | Функция | Demo | Docs |
 |---|---|---|---|
-| ![Сообщения и редьюсеры](../assets/features/01_messages.svg) | **Сообщения и редьюсеры** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../zh/concepts/messages.md) |
-| ![Система инструментов](../assets/features/02_tools.svg) | **Система инструментов** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../zh/concepts/tools.md) |
-| ![Контракт модели](../assets/features/03_models.svg) | **Контракт модели** | [`03_models.py`](../../examples/features/03_models.py) | [models](../zh/concepts/models.md) |
-| ![Структурированный вывод](../assets/features/04_structured_output.svg) | **Структурированный вывод** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../zh/concepts/structured-output.md) |
-| ![Стриминг](../assets/features/05_streaming.svg) | **Стриминг** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../zh/concepts/streaming.md) |
-| ![Агент и ReAct-петля](../assets/features/06_agents.svg) | **Агент и ReAct-петля** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../zh/concepts/agents.md) |
-| ![Обязательное ревью Goal](../assets/features/07_goal.svg) | **Обязательное ревью Goal** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../zh/concepts/goal.md) |
-| ![Два трека middleware](../assets/features/08_middleware.svg) | **Два трека middleware** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../zh/concepts/middleware.md) |
-| ![Персистентность / interrupt / Store](../assets/features/09_persistence.svg) | **Персистентность / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../zh/concepts/persistence.md) |
-| ![Повторы и fallback](../assets/features/10_retry_fallback.svg) | **Повторы и fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [index harness](../zh/harness/index.md) |
-| ![Лимиты вызовов](../assets/features/11_call_limits.svg) | **Лимиты вызовов** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [index harness](../zh/harness/index.md) |
-| ![Саммари и правка контекста](../assets/features/12_context.svg) | **Саммари и правка контекста** | [`12_context.py`](../../examples/features/12_context.py) | [index harness](../zh/harness/index.md) |
-| ![Одобрение HITL](../assets/features/13_hitl.svg) | **Одобрение HITL** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../zh/harness/hitl.md) |
-| ![Маскировка PII](../assets/features/14_pii.svg) | **Маскировка PII** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../zh/harness/pii.md) |
-| ![Планирование Todo](../assets/features/15_todo.svg) | **Планирование Todo** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../zh/harness/todo.md) |
-| ![Поиск и выбор инструментов](../assets/features/16_tool_search.svg) | **Поиск и выбор инструментов** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../zh/harness/tool-search.md) |
-| ![Субагенты](../assets/features/17_subagent.svg) | **Субагенты** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../zh/harness/subagent.md) |
-| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../zh/harness/skills.md) |
-| ![Файловая система и поиск](../assets/features/19_filesystem.svg) | **Файловая система и поиск** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../zh/harness/filesystem.md) |
-| ![Долговременная память](../assets/features/20_memory.svg) | **Долговременная память** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../zh/harness/memory.md) |
-| ![Shell-команды](../assets/features/21_shell.svg) | **Shell-команды** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
-| ![Адаптер MCP](../assets/features/22_mcp.svg) | **Адаптер MCP** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
-| ![OpenAI-совместимый провайдер](../assets/features/23_providers.svg) | **OpenAI-совместимый провайдер** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
-| ![Фабрика harness](../assets/features/24_harness_factory.svg) | **Фабрика harness** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
+| ![Сообщения и редьюсеры](../assets/features/01_messages.svg) | **Сообщения и редьюсеры** | [`01_messages.py`](../../examples/features/01_messages.py) | [messages](../en/concepts/messages.md) |
+| ![Система инструментов](../assets/features/02_tools.svg) | **Система инструментов** | [`02_tools.py`](../../examples/features/02_tools.py) | [tools](../en/concepts/tools.md) |
+| ![Контракт модели](../assets/features/03_models.svg) | **Контракт модели** | [`03_models.py`](../../examples/features/03_models.py) | [models](../en/concepts/models.md) |
+| ![Структурированный вывод](../assets/features/04_structured_output.svg) | **Структурированный вывод** | [`04_structured_output.py`](../../examples/features/04_structured_output.py) | [structured-output](../en/concepts/structured-output.md) |
+| ![Стриминг](../assets/features/05_streaming.svg) | **Стриминг** | [`05_streaming.py`](../../examples/features/05_streaming.py) | [streaming](../en/concepts/streaming.md) |
+| ![Агент и ReAct-петля](../assets/features/06_agents.svg) | **Агент и ReAct-петля** | [`06_agents.py`](../../examples/features/06_agents.py) | [agents](../en/concepts/agents.md) |
+| ![Обязательное ревью Goal](../assets/features/07_goal.svg) | **Обязательное ревью Goal** | [`07_goal.py`](../../examples/features/07_goal.py) | [goal](../en/concepts/goal.md) |
+| ![Два трека middleware](../assets/features/08_middleware.svg) | **Два трека middleware** | [`08_middleware.py`](../../examples/features/08_middleware.py) | [middleware](../en/concepts/middleware.md) |
+| ![Персистентность / interrupt / Store](../assets/features/09_persistence.svg) | **Персистентность / interrupt / Store** | [`09_persistence.py`](../../examples/features/09_persistence.py) | [persistence](../en/concepts/persistence.md) |
+| ![Повторы и fallback](../assets/features/10_retry_fallback.svg) | **Повторы и fallback** | [`10_retry_fallback.py`](../../examples/features/10_retry_fallback.py) | [index harness](../en/harness/index.md) |
+| ![Лимиты вызовов](../assets/features/11_call_limits.svg) | **Лимиты вызовов** | [`11_call_limits.py`](../../examples/features/11_call_limits.py) | [index harness](../en/harness/index.md) |
+| ![Саммари и правка контекста](../assets/features/12_context.svg) | **Саммари и правка контекста** | [`12_context.py`](../../examples/features/12_context.py) | [index harness](../en/harness/index.md) |
+| ![Одобрение HITL](../assets/features/13_hitl.svg) | **Одобрение HITL** | [`13_hitl.py`](../../examples/features/13_hitl.py) | [hitl](../en/harness/hitl.md) |
+| ![Маскировка PII](../assets/features/14_pii.svg) | **Маскировка PII** | [`14_pii.py`](../../examples/features/14_pii.py) | [pii](../en/harness/pii.md) |
+| ![Планирование Todo](../assets/features/15_todo.svg) | **Планирование Todo** | [`15_todo.py`](../../examples/features/15_todo.py) | [todo](../en/harness/todo.md) |
+| ![Поиск и выбор инструментов](../assets/features/16_tool_search.svg) | **Поиск и выбор инструментов** | [`16_tool_search.py`](../../examples/features/16_tool_search.py) | [tool-search](../en/harness/tool-search.md) |
+| ![Субагенты](../assets/features/17_subagent.svg) | **Субагенты** | [`17_subagent.py`](../../examples/features/17_subagent.py) | [subagent](../en/harness/subagent.md) |
+| ![Skills](../assets/features/18_skills.svg) | **Skills** | [`18_skills.py`](../../examples/features/18_skills.py) | [skills](../en/harness/skills.md) |
+| ![Файловая система и поиск](../assets/features/19_filesystem.svg) | **Файловая система и поиск** | [`19_filesystem.py`](../../examples/features/19_filesystem.py) | [filesystem](../en/harness/filesystem.md) |
+| ![Долговременная память](../assets/features/20_memory.svg) | **Долговременная память** | [`20_memory.py`](../../examples/features/20_memory.py) | [memory](../en/harness/memory.md) |
+| ![Shell-команды](../assets/features/21_shell.svg) | **Shell-команды** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../en/harness/shell.md) |
+| ![Адаптер MCP](../assets/features/22_mcp.svg) | **Адаптер MCP** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../en/providers/mcp.md) |
+| ![OpenAI-совместимый провайдер](../assets/features/23_providers.svg) | **OpenAI-совместимый провайдер** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../en/providers/openai-compatible.md) |
+| ![Фабрика harness](../assets/features/24_harness_factory.svg) | **Фабрика harness** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../en/harness/tool-search.md#pre-assembled-factory) |
 
 ## ReAct-петля и два трека middleware: где живут хуки
 
@@ -170,16 +170,16 @@ print(agent.invoke({"messages": [{"role": "user", "content": "Погода в П
 
 ## Документация пользователя (docs/)
 
-Полный вход: **[`docs/index.md`](../zh/index.md)** (Overview + полное оглавление).
+Полный вход: **[`docs/index.md`](../en/index.md)** (Overview + полное оглавление).
 Выберите путь:
 
 | Вы… | Путь |
 |---|---|
-| впервые слышите о freechain | [Quickstart](../zh/quickstart.md) (5 минут офлайн + реальная модель) |
-| оцениваете внедрение | [Философия](../zh/philosophy.md) → таблица функций выше → [COMPAT.md](../../COMPAT.md) |
+| впервые слышите о freechain | [Quickstart](../en/quickstart.md) (5 минут офлайн + реальная модель) |
+| оцениваете внедрение | [Философия](../en/philosophy.md) → таблица функций выше → [COMPAT.md](../../COMPAT.md) |
 | пишете код и ищете возможности | главы concepts / harness / provider (ссылки в таблице); офлайн demo каждой функции: [`examples/features/run_all.py`](../../examples/features/run_all.py) |
-| мигрируете с LangChain | [руководство по миграции](../zh/migration.md) |
-| пишете тесты / отлаживаете | [тесты и офлайн-приёмка](../zh/testing.md) |
+| мигрируете с LangChain | [руководство по миграции](../en/migration.md) |
+| пишете тесты / отлаживаете | [тесты и офлайн-приёмка](../en/testing.md) |
 
 ### Прочие документы репозитория
 
