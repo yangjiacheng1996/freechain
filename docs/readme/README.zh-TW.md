@@ -81,7 +81,7 @@ OpenAI-compatible provider 適配。
 | ![Shell 命令](../assets/features/21_shell.svg) | **Shell 命令** | [`21_shell.py`](../../examples/features/21_shell.py) | [shell](../zh/harness/shell.md) |
 | ![MCP 適配器](../assets/features/22_mcp.svg) | **MCP 適配器** | [`22_mcp.py`](../../examples/features/22_mcp.py) | [mcp](../zh/providers/mcp.md) |
 | ![OpenAI-compatible provider](../assets/features/23_providers.svg) | **OpenAI-compatible provider** | [`23_providers.py`](../../examples/features/23_providers.py) | [openai-compatible](../zh/providers/openai-compatible.md) |
-| ![Harness 預組裝工廠](../assets/features/24_harness_factory.svg) | **Harness 預組裝工廠** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#預装配工厂) |
+| ![Harness 預組裝工廠](../assets/features/24_harness_factory.svg) | **Harness 預組裝工廠** | [`24_harness_factory.py`](../../examples/features/24_harness_factory.py) | [tool-search](../zh/harness/tool-search.md#预装配工厂) |
 
 ## ReAct 循環與 middleware 雙軌：鉤子長在哪
 

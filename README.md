@@ -88,7 +88,7 @@ the right, the zero-SDK OpenAI-compatible provider.
 | ![Shell commands](docs/assets/features/21_shell.svg) | **Shell commands** | [`21_shell.py`](examples/features/21_shell.py) | [shell](docs/en/harness/shell.md) |
 | ![MCP adapter](docs/assets/features/22_mcp.svg) | **MCP adapter** | [`22_mcp.py`](examples/features/22_mcp.py) | [mcp](docs/en/providers/mcp.md) |
 | ![OpenAI-compatible provider](docs/assets/features/23_providers.svg) | **OpenAI-compatible provider** | [`23_providers.py`](examples/features/23_providers.py) | [openai-compatible](docs/en/providers/openai-compatible.md) |
-| ![Harness factory](docs/assets/features/24_harness_factory.svg) | **Harness factory** | [`24_harness_factory.py`](examples/features/24_harness_factory.py) | [tool-search](docs/en/harness/tool-search.md#预装配工厂) |
+| ![Harness factory](docs/assets/features/24_harness_factory.svg) | **Harness factory** | [`24_harness_factory.py`](examples/features/24_harness_factory.py) | [tool-search](docs/en/harness/tool-search.md#pre-assembled-factory) |
 
 ## ReAct loop & middleware dual-track: where hooks live
 
