@@ -75,6 +75,19 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 **凭据红线**：freechain 绝不读取环境变量；`api_key` / `base_url` / `headers`
 必须显式传参。无凭据时不会有任何隐式网络行为。
 
+## 3.5 常见坑：脚本不要叫 freechain.py
+
+Python 会把脚本所在目录放进 `sys.path[0]`。若脚本文件名为 `freechain.py`，
+`import freechain` 会命中**脚本自身**（模块而非包），遮蔽已安装的 wheel，报：
+
+```
+ModuleNotFoundError: No module named 'freechain.agents'; 'freechain' is not a package
+```
+
+（同理适用于任何与包同名的脚本：`pydantic.py`、`httpx.py` …）。给脚本换个名字
+（如 `run_agent.py`）即可；验证安装是否完好可在任意其他目录执行：
+`python -c "import freechain; print(freechain.__version__)"`。
+
 ## 4. 加上可靠性与治理（可选，按需挂中间件）
 
 ```python
