@@ -372,6 +372,11 @@ PM 可自主决定并执行：
 
 ### 9.3 发布流程与版本策略（Q94）
 
+- **发布前置红线：全绿才发布（发起者 2026-12-23 确认）**：只有 CI 全部门禁全绿
+  （含全部 OS × Python 矩阵 cell）才允许创建 GitHub Release / 发布 PyPI。矩阵 cell
+  因基础设施原因（runner 排队 / 分配失败 / 平台事故）未绿时，必须重试（rerun 失败
+  job）或修复 CI 配置直至全绿；**不接受带红发布，不接受「注明例外后发布」**。
+  runner 调度死结允许的实现级对策：pin 显式镜像标签（矩阵的 OS × Python 覆盖不变）。
 - 采用 SemVer 风格：0.x 阶段 API 可演进但有 changelog/迁移说明；明确 1.0 晋级标准（核心 public API 稳定、兼容矩阵与契约测试覆盖、文档完备、无已知阻断缺陷）；
 - 保留现有 `publish.yml` 与 PyPI Trusted Publishing 配置，不修改 workflow 文件名；
 - wheel/sdist 只包含 `src/freechain`、README、LICENSE、pyproject、`py.typed` 等必要文件；测试/harness/specs/开发文档不进入发行包，并用纯度门禁断言；
