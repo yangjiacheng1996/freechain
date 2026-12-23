@@ -1,7 +1,14 @@
-"""Contract tests for ShellToolMiddleware (short blocking + long background)."""
+"""Contract tests for ShellToolMiddleware (short blocking + long background).
+
+POSIX-only: the commands exercised below use POSIX shell syntax (``;``,
+``1>&2``, ``sleep``, ``true``); on Windows ``shell=True`` spawns ``cmd.exe``
+where these do not parse.  The middleware itself works on Windows for simple
+commands; the suite skips there until cross-platform fixtures land.
+"""
 
 from __future__ import annotations
 
+import sys
 from typing import Any
 
 import pytest
@@ -11,6 +18,11 @@ from freechain.agents.middleware import ShellToolMiddleware
 from freechain.chat_models import FakeChatModel
 from freechain.messages import AIMessage, HumanMessage, ToolMessage
 from freechain.tools import ToolException, ToolRuntime
+
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="POSIX shell syntax (sleep / ; / 1>&2); Windows runs cmd.exe",
+)
 
 
 def _tool(mw: ShellToolMiddleware, name: str) -> Any:

@@ -128,10 +128,12 @@ from freechain.agents import create_agent
 from freechain.chat_models import init_chat_model
 from freechain.tools import tool
 
+
 @tool
 def get_weather(city: str) -> str:
     """Return the weather for a city."""
     return f"{city}: sunny"
+
 
 model = init_chat_model("deepseek:deepseek-flash", api_key="sk-...")
 agent = create_agent(model, [get_weather])
