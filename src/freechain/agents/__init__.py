@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from .factory import create_agent
 from .goal import DefaultGoalReviewer, GoalReviewer, ModelGoalReviewer, Verdict
+from .harness import create_harness_agent
 from .middleware import AgentMiddleware, ModelRequest, Runtime, ToolCallRequest
 from .state import AgentState
 
@@ -24,4 +25,5 @@ __all__ = [
     "ToolCallRequest",
     "Verdict",
     "create_agent",
+    "create_harness_agent",
 ]

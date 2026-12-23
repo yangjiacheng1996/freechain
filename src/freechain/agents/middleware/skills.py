@@ -24,7 +24,7 @@ from freechain.tools import Tool, ToolException
 
 from .base import AgentMiddleware, Runtime
 
-__all__ = ["Skill", "SkillsMiddleware"]
+__all__ = ["Skill", "SkillsMiddleware", "scan_skill_dirs"]
 
 
 @dataclass(frozen=True)
@@ -80,6 +80,45 @@ def _load_skill_file(path: Path, root: Path) -> Skill:
     )
 
 
+def _expand_skill_dirs(skill_dirs: str | Path | Sequence[str | Path]) -> tuple[Path, ...]:
+    if isinstance(skill_dirs, (str, Path)):
+        dirs = [Path(skill_dirs)]
+    else:
+        dirs = [Path(item) for item in skill_dirs]
+    if not dirs:
+        raise ValueError("at least one skill directory is required")
+    for directory in dirs:
+        resolved = directory.expanduser().resolve()
+        if not resolved.exists() or not resolved.is_dir():
+            raise ValueError(f"skill directory not found: {directory}")
+    return tuple(dirs)
+
+
+def scan_skill_dirs(skill_dirs: str | Path | Sequence[str | Path]) -> dict[str, Skill]:
+    """Scan configured skill directories and return skills keyed by name."""
+    dirs = _expand_skill_dirs(skill_dirs)
+    skills: dict[str, Skill] = {}
+    for raw_root in dirs:
+        root = raw_root.expanduser().resolve()
+        candidates: list[Path] = []
+        root_skill = root / "SKILL.md"
+        if root_skill.is_file():
+            candidates.append(root_skill)
+        for child in sorted(root.iterdir(), key=lambda item: item.name):
+            if child.is_dir():
+                skill_file = child / "SKILL.md"
+                if skill_file.is_file():
+                    candidates.append(skill_file)
+        for path in sorted(candidates):
+            skill = _load_skill_file(path, root)
+            if skill.name in skills:
+                raise ValueError(
+                    f"duplicate skill name {skill.name!r} in {skills[skill.name].path} and {path}"
+                )
+            skills[skill.name] = skill
+    return skills
+
+
 class SkillsMiddleware(AgentMiddleware):
     """Progressive-disclosure skill catalog + ``load_skill`` tool."""
 
@@ -89,17 +128,7 @@ class SkillsMiddleware(AgentMiddleware):
         *,
         tool_name: str = "load_skill",
     ) -> None:
-        if isinstance(skill_dirs, (str, Path)):
-            dirs = [Path(skill_dirs)]
-        else:
-            dirs = [Path(item) for item in skill_dirs]
-        if not dirs:
-            raise ValueError("SkillsMiddleware requires at least one skill directory")
-        for directory in dirs:
-            resolved = directory.expanduser().resolve()
-            if not resolved.exists() or not resolved.is_dir():
-                raise ValueError(f"skill directory not found: {directory}")
-        self.skill_dirs: tuple[Path, ...] = tuple(dirs)
+        self.skill_dirs: tuple[Path, ...] = _expand_skill_dirs(skill_dirs)
         self.tool_name = tool_name
 
         def load_skill(name: str) -> str:
@@ -122,29 +151,7 @@ class SkillsMiddleware(AgentMiddleware):
         self.tools: tuple[Tool, ...] = (self._tool,)
 
     def _scan(self) -> dict[str, Skill]:
-        skills: dict[str, Skill] = {}
-        for raw_root in self.skill_dirs:
-            root = raw_root.expanduser().resolve()
-            if not root.exists() or not root.is_dir():
-                raise ValueError(f"skill directory not found: {raw_root}")
-            candidates: list[Path] = []
-            root_skill = root / "SKILL.md"
-            if root_skill.is_file():
-                candidates.append(root_skill)
-            for child in sorted(root.iterdir(), key=lambda item: item.name):
-                if child.is_dir():
-                    skill_file = child / "SKILL.md"
-                    if skill_file.is_file():
-                        candidates.append(skill_file)
-            for path in sorted(candidates):
-                skill = _load_skill_file(path, root)
-                if skill.name in skills:
-                    raise ValueError(
-                        f"duplicate skill name {skill.name!r} in {skills[skill.name].path} "
-                        f"and {path}"
-                    )
-                skills[skill.name] = skill
-        return skills
+        return scan_skill_dirs(self.skill_dirs)
 
     @property
     def skills(self) -> dict[str, Skill]:

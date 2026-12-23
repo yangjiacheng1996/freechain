@@ -1,8 +1,9 @@
 """Agent middleware components (AGENTS.md Q77-Q82).
 
 Base contract plus built-in middleware: P1 retry / fallback / call limits /
-summarization / context editing, P2 HITL / todo / PII, and P3 tool selection /
-filesystem file search.
+summarization / context editing, P2 HITL / todo / PII, P3 tool selection /
+filesystem file search, P4 subagents / skills / filesystem / memory, and P5
+MCP / Skills adapters.
 """
 
 from __future__ import annotations
@@ -30,6 +31,15 @@ from .human_in_the_loop import (
     HumanInTheLoopMiddleware,
     InterruptOnConfig,
 )
+from .mcp import (
+    HttpMcpTransport,
+    McpClient,
+    McpError,
+    MCPToolAdapter,
+    McpTransport,
+    McpTransportError,
+    StdioTransport,
+)
 from .memory import MemoryMiddleware
 from .pii import (
     PIIDetectionError,
@@ -52,6 +62,7 @@ from .retry import (
     should_retry_exception,
 )
 from .skills import Skill, SkillsMiddleware
+from .skills_adapter import SkillsAdapter
 from .subagents import SubAgentMiddleware, SubAgentSpec
 from .summarization import (
     DEFAULT_SUMMARY_PROMPT,
@@ -68,6 +79,13 @@ from .todo import (
     TodoListMiddleware,
 )
 from .tokens import TokenCounter, count_tokens_approximately
+from .tool_search import (
+    BM25ToolRetriever,
+    SearchHit,
+    ToolRetriever,
+    ToolSearchMiddleware,
+    ToolSearchState,
+)
 from .tool_selection import (
     DEFAULT_SYSTEM_PROMPT,
     LLMToolSelectorMiddleware,
@@ -76,6 +94,7 @@ from .tool_selection import (
 
 __all__ = [
     "AgentMiddleware",
+    "BM25ToolRetriever",
     "ClearToolUsesEdit",
     "ContextEdit",
     "ContextEditingMiddleware",
@@ -87,9 +106,15 @@ __all__ = [
     "FallbackOn",
     "FilesystemFileSearchMiddleware",
     "FilesystemMiddleware",
+    "HttpMcpTransport",
     "HumanInTheLoopMiddleware",
     "InterruptOnConfig",
     "LLMToolSelectorMiddleware",
+    "MCPToolAdapter",
+    "McpClient",
+    "McpError",
+    "McpTransport",
+    "McpTransportError",
     "MemoryMiddleware",
     "ModelCallLimitExceededError",
     "ModelCallLimitMiddleware",
@@ -105,8 +130,11 @@ __all__ = [
     "PlanningState",
     "RetryOn",
     "Runtime",
+    "SearchHit",
     "Skill",
+    "SkillsAdapter",
     "SkillsMiddleware",
+    "StdioTransport",
     "Strategy",
     "SubAgentMiddleware",
     "SubAgentSpec",
@@ -115,6 +143,9 @@ __all__ = [
     "TodoItem",
     "TodoListMiddleware",
     "TokenCounter",
+    "ToolRetriever",
+    "ToolSearchMiddleware",
+    "ToolSearchState",
     "ToolCallLimitExceededError",
     "ToolCallLimitMiddleware",
     "ToolCallLimitState",

@@ -8,7 +8,7 @@ These tests are the reusable conformance suite for middleware components.
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
@@ -17,7 +17,12 @@ import pytest
 from freegraph.contracts import Command, Store
 from freegraph.persistence import AsyncSqliteSaver, InMemoryStore, MemorySaver
 
-from freechain.agents import AgentMiddleware, DefaultGoalReviewer, create_agent
+from freechain.agents import (
+    AgentMiddleware,
+    DefaultGoalReviewer,
+    create_agent,
+    create_harness_agent,
+)
 from freechain.agents.middleware import (
     ClearToolUsesEdit,
     ContextEditingMiddleware,
@@ -25,11 +30,13 @@ from freechain.agents.middleware import (
     FilesystemMiddleware,
     HumanInTheLoopMiddleware,
     LLMToolSelectorMiddleware,
+    MCPToolAdapter,
     MemoryMiddleware,
     ModelCallLimitMiddleware,
     ModelFallbackMiddleware,
     ModelRetryMiddleware,
     PIIMiddleware,
+    SkillsAdapter,
     SkillsMiddleware,
     SubAgentMiddleware,
     SubAgentSpec,
@@ -37,6 +44,7 @@ from freechain.agents.middleware import (
     TodoListMiddleware,
     ToolCallLimitMiddleware,
     ToolRetryMiddleware,
+    ToolSearchMiddleware,
 )
 from freechain.chat_models import FakeChatModel
 from freechain.messages import AIMessage, HumanMessage, ToolMessage
@@ -560,3 +568,148 @@ def test_conformance_memory(async_mode: bool) -> None:
     assert messages[1].content == "remembered"
     assert result["messages"][-1].content == "done"
     assert store.get(("memories",), "k") is not None
+
+
+class _ConformanceMcpTransport:
+    def request(
+        self, method: str, params: Mapping[str, Any] | None, request_id: int
+    ) -> Mapping[str, Any]:
+        if method == "initialize":
+            result: Any = {"protocolVersion": "2025-03-26", "capabilities": {}}
+        elif method == "tools/list":
+            result = {
+                "tools": [
+                    {
+                        "name": "echo",
+                        "description": "Echo text",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {"text": {"type": "string"}},
+                            "required": ["text"],
+                        },
+                    }
+                ]
+            }
+        elif method == "tools/call":
+            assert params is not None
+            result = {"content": [{"type": "text", "text": "echo:" + params["arguments"]["text"]}]}
+        else:
+            result = {}
+        return {"jsonrpc": "2.0", "id": request_id, "result": result}
+
+    def notify(self, method: str, params: Mapping[str, Any] | None = None) -> None:
+        return None
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_mcp_adapter(async_mode: bool) -> None:
+    tools = MCPToolAdapter(transport=_ConformanceMcpTransport()).tools()
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "echo", "args": {"text": "hi"}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [],
+        [HumanMessage("call mcp")],
+        async_mode=async_mode,
+        tools=tools,
+    )
+    tool_message = next(m for m in result["messages"] if isinstance(m, ToolMessage))
+    assert tool_message.content == "echo:hi"
+    assert result["messages"][-1].content == "done"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_skills_adapter(async_mode: bool, tmp_path: Path) -> None:
+    skill_dir = tmp_path / "math"
+    skill_dir.mkdir()
+    (skill_dir / "SKILL.md").write_text(
+        "---\nname: math\ndescription: do math\n---\nUse add.\n", encoding="utf-8"
+    )
+    tools = SkillsAdapter(tmp_path).tools()
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "s1", "name": "math", "args": {}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [],
+        [HumanMessage("use math")],
+        async_mode=async_mode,
+        tools=tools,
+    )
+    tool_message = next(m for m in result["messages"] if isinstance(m, ToolMessage))
+    assert tool_message.content == "Use add."
+    assert result["messages"][-1].content == "done"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_harness_factory(async_mode: bool, tmp_path: Path) -> None:
+    (tmp_path / "sample.py").write_text("print('hello')\n")
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "glob_search", "args": {"pattern": "**/*.py"}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    tool = [async_tool] if async_mode else [sync_tool]
+    agent = create_harness_agent(
+        model,
+        tool,
+        root_path=tmp_path,
+        goal_reviewer=DefaultGoalReviewer(),
+    )
+    if async_mode:
+
+        async def run() -> dict[str, Any]:
+            result: dict[str, Any] = await agent.ainvoke({"messages": [HumanMessage("find")]})
+            return result
+
+        result = anyio.run(run)
+    else:
+        result = agent.invoke({"messages": [HumanMessage("find")]})
+    tool_message = next(m for m in result["messages"] if isinstance(m, ToolMessage))
+    assert "/sample.py" in tool_message.content
+    assert result["messages"][-1].content == "done"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_tool_search(async_mode: bool) -> None:
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "s1", "name": "tool_search", "args": {"query": "sync tool"}}],
+            ),
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "sync_tool", "args": {}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [ToolSearchMiddleware(searchable_tools=["sync_tool"])],
+        [HumanMessage("find and call")],
+        async_mode=async_mode,
+        tools=[sync_tool],
+    )
+    tool_messages = [m for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert tool_messages[-1].content == "sync-ok"
+    assert result["messages"][-1].content == "done"
+    assert result["tool_search_loaded"] == ["sync_tool"]

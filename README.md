@@ -8,7 +8,7 @@ LangChain-style agent development — no LangSmith account, no license keys, no
 LangChain dependency — built as the Framework layer on top of the freegraph
 graph runtime.
 
-## 状态（2026-12-23 · M1 完成；M2 完成；M3 进行中：P1–P4 已落地）
+## 状态（2026-12-23 · M1 完成；M2 完成；M3 完成）
 
 **M1（框架层最小闭环，已完成）**：现代消息体系 / 工具系统 / `BaseChatModel` 最小契约与
 离线 `FakeChatModel` / `create_agent`（ReAct 树干 + 强制 Goal 评审 + Middleware 双轨）/
@@ -63,7 +63,9 @@ OpenAI 格式；其余 B 类（list models / test connection、provider 插件�
 - P4 Harness 中间件：`SubAgentMiddleware`（`task` 工具 + 隔离子代理）、`SkillsMiddleware`
   （技能目录热重载 + `load_skill` 渐进披露）、`FilesystemMiddleware`（根目录隔离的
   ls/read/write/edit 工具）、`MemoryMiddleware`（freegraph `Store` 长期记忆工具）；
-- P5 待推进：MCP 适配器、Skills 适配器与可选预装配 harness 工厂。
+- P5 工具搜索与适配器：`ToolSearchMiddleware`（BM25 工具检索 + 懒加载，可插拔 retriever）、
+  `MCPToolAdapter`（原生 JSON-RPC MCP 客户端，stdio / HTTP 传输，零 SDK 依赖）、
+  `SkillsAdapter`（技能目录 → 工具契约）、`create_harness_agent`（可选预装配 harness 工厂）。
 
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
 placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，
@@ -123,7 +125,7 @@ freechain 是 **freegraph** 的姊妹项目：
   `init_chat_model`（含 `configurable_fields` 运行期可配）+ 显式注册表 / 预设、结构化输出双策略
   （含流式 `stream`/`astream`）+ `create_agent(response_format=...)`、适配器契约与 conformance 套件、
   真实厂商 live 冒烟（`tests/live/`；deepseek / minimax 实测通过，环境变量 opt-in）；
-- **M3（进行中）**：P1 重试/回退/限额/摘要/上下文编辑、P2 HITL/Todo/PII、P3 工具选择/文件搜索、P4 SubAgent/Skills/Filesystem/Memory 已落地；MCP/Skills 适配器与预装配 harness 工厂按 P5 推进；
+- **M3 ✅**：中间件与 Harness 全套（重试/回退/限额/摘要/上下文编辑、HITL、Todo/PII、工具选择、文件搜索/工具搜索、SubAgent/Skills/Filesystem/Memory、MCP / Skills 适配器、可选预装配 harness 工厂）；
 - 差分测试随基线（`COMPAT.md` §7）持续扩展。
 
 ## 许可证
