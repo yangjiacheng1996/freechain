@@ -2,6 +2,12 @@ name: publish
 
 # 用 PyPI 的 Trusted Publishing（OIDC）发布：**不需要 API token，也不需要密码**。
 #
+# 发布流程（发起者裁定 2026-12-23）：
+#   git tag vX.Y.Z && git push --tags
+#   → GitHub 上从该 tag 创建 Release（published）
+#   → 本 workflow 自动：校验 tag==pyproject 版本 → uv build → twine check
+#     → 把 wheel/sdist 附加到该 Release → uv publish 到 PyPI
+#
 # 前置条件（在 PyPI 网页端一次性配置）：
 #   账号侧边栏 → "Publishing" → Add GitHub Actions publisher
 #     PyPI project name : freechain       （项目不存在时这里注册的是 "pending" publisher）
@@ -12,6 +18,7 @@ name: publish
 #
 # 首次运行成功后，pending publisher 会自动转成正式 publisher，项目随之创建。
 # 本仓库的 workflow 文件名必须保持为 publish.yml，否则与 PyPI 端登记不匹配。
+# GitHub 侧需先创建名为 pypi 的 Environment（Settings → Environments）。
 
 on:
   release:
@@ -21,6 +28,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -29,10 +40,11 @@ jobs:
       url: https://pypi.org/p/freechain
     permissions:
       # 注意：job 级 permissions 会**完全覆盖**顶层同名键，
-      # 未列出的 scope 一律变成 none —— 所以 contents: read 必须在这里重复声明，
-      # 否则 actions/checkout 拿不到仓库内容（403）。
-      contents: read   # actions/checkout 需要
-      id-token: write # Trusted Publishing 必需
+      # 未列出的 scope 一律变成 none —— 所以 contents / id-token 必须在这里声明：
+      # contents: write 用于把构建产物附加回 Release；
+      # id-token: write 用于 Trusted Publishing。
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
@@ -41,8 +53,38 @@ jobs:
         with:
           enable-cache: true
 
+      - name: Guard release tag matches pyproject version
+        if: github.event_name == 'release'
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+          import tomllib
+
+          version = tomllib.loads(
+              pathlib.Path("pyproject.toml").read_text(encoding="utf-8")
+          )["project"]["version"]
+          tag = os.environ["GITHUB_REF_NAME"]
+          expected = f"v{version}"
+          if tag != expected:
+              raise SystemExit(
+                  f"release tag {tag!r} does not match pyproject version "
+                  f"{version!r} (expected tag {expected!r})"
+              )
+          print(f"tag {tag} matches version {version}")
+          PY
+
       - name: Build
         run: uv build
+
+      - name: Verify distributions metadata
+        run: uvx twine check dist/*
+
+      - name: Attach artifacts to the Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber
 
       - name: Publish to PyPI
         run: uv publish --trusted-publishing always

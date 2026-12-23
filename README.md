@@ -162,6 +162,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 | [`AGENTS.md`](AGENTS.md) | 宪法级开发指南（100 问已确认决策与约束） |
 | [`COMPAT.md`](COMPAT.md) | LangChain 概念对照（SAME / STRICTER / DIFF / DEFERRED）+ 差分测试基线 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 版本变更记录 |
+| [`RELEASING.md`](RELEASING.md) | 发布手册（Releases 打包 → PyPI 自动发布） |
 | [`harness/weekly/`](harness/weekly/) | 进度周报 |
 | [`examples/`](examples/) | 可运行示例（离线） |
 
