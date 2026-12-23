@@ -61,6 +61,7 @@ from .retry import (
     default_retry_on,
     should_retry_exception,
 )
+from .shell import ShellToolMiddleware
 from .skills import Skill, SkillsMiddleware
 from .skills_adapter import SkillsAdapter
 from .subagents import SubAgentMiddleware, SubAgentSpec
@@ -131,6 +132,7 @@ __all__ = [
     "RetryOn",
     "Runtime",
     "SearchHit",
+    "ShellToolMiddleware",
     "Skill",
     "SkillsAdapter",
     "SkillsMiddleware",

@@ -36,6 +36,7 @@ from freechain.agents.middleware import (
     ModelFallbackMiddleware,
     ModelRetryMiddleware,
     PIIMiddleware,
+    ShellToolMiddleware,
     SkillsAdapter,
     SkillsMiddleware,
     SubAgentMiddleware,
@@ -713,3 +714,50 @@ def test_conformance_tool_search(async_mode: bool) -> None:
     assert tool_messages[-1].content == "sync-ok"
     assert result["messages"][-1].content == "done"
     assert result["tool_search_loaded"] == ["sync_tool"]
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_shell(async_mode: bool) -> None:
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "id": "c1",
+                        "name": "run_background_command",
+                        "args": {"command": "echo shell-conformance"},
+                    }
+                ],
+            ),
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "id": "w1",
+                        "name": "wait_background_command",
+                        "args": {"command": "echo shell-conformance"},
+                    }
+                ],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    agent = create_agent(
+        model,
+        middleware=[ShellToolMiddleware(allowed_prefixes=["echo"])],
+        goal_reviewer=DefaultGoalReviewer(),
+    )
+    if async_mode:
+
+        async def run() -> dict[str, Any]:
+            result: dict[str, Any] = await agent.ainvoke({"messages": [HumanMessage("run")]})
+            return result
+
+        result = anyio.run(run)
+    else:
+        result = agent.invoke({"messages": [HumanMessage("run")]})
+    contents = [str(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert any("shell-conformance" in c for c in contents)
+    assert not any(c.startswith("Background command started") for c in contents)
+    assert result["messages"][-1].content == "done"
