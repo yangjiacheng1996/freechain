@@ -42,6 +42,14 @@ messages = [
 `tool_call` / …）。两方向可互转，往返序列化不丢信息；OpenAI parts 翻译见
 [providers/openai-compatible](../providers/openai-compatible.md#多模态)。
 
+## 入口边界归一化（Q42）
+
+`create_agent` 返回的图在**入口边界**把消息样表示归一化为 freechain 消息对象：
+`invoke` / `ainvoke` / `stream` / `astream` 的 `messages` 接受 freechain 消息、
+role/content dict、`(role, content)` 元组与字符串；归一化只发生在边界，核心归约
+语义（freegraph `add_messages`）不变。因此 README  quickstart 的 dict 写法与
+`HumanMessage` 写法等价。
+
 ## 工具函数
 
 ```python

@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import inspect
 import json
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from typing import Any, TypedDict, get_type_hints
 
 from freegraph.contracts import Checkpointer, CompiledGraph, Runtime, Store
@@ -38,7 +38,13 @@ from freechain.chat_models.structured import (
     resolve_schema,
     validate_structured_data,
 )
-from freechain.messages import AIMessage, BaseMessage, SystemMessage
+from freechain.messages import (
+    AIMessage,
+    BaseMessage,
+    RemoveMessage,
+    SystemMessage,
+    convert_to_messages,
+)
 from freechain.tools import Tool
 from freechain.tools.node import (
     AsyncToolHandler,
@@ -474,6 +480,70 @@ def _make_hook_nodes(
     return nodes
 
 
+def _normalize_messages_field(messages: Any) -> Any:
+    """Normalize message-like values into freechain message objects (Q42).
+
+    freechain messages and ``RemoveMessage`` pass through; lists/tuples of
+    message-likes are converted structurally (role/content dicts, tuples,
+    strings).  The core reducer semantics stay untouched — normalization
+    happens only at the agent entry boundary.
+    """
+    if isinstance(messages, (BaseMessage, RemoveMessage)):
+        return messages
+    if isinstance(messages, (list, tuple)):
+        if all(isinstance(item, BaseMessage) for item in messages):
+            return messages
+        return convert_to_messages(messages)
+    converted = convert_to_messages([messages])
+    return converted[0] if converted else messages
+
+
+def _normalize_agent_input(input: Any) -> Any:
+    """Normalize message-like representations at the agent entry (Q42)."""
+    if isinstance(input, Mapping):
+        messages = input.get("messages")
+        if messages is not None:
+            normalized = _normalize_messages_field(messages)
+            if normalized is not messages:
+                return {**input, "messages": normalized}
+    return input
+
+
+class AgentGraph:
+    """Compiled agent graph with Q42 boundary input normalization.
+
+    Delegates to the underlying freegraph compiled graph; only ``invoke`` /
+    ``ainvoke`` / ``stream`` / ``astream`` preprocess their first argument so
+    message-like representations (role/content dicts, tuples, strings) become
+    freechain messages before freegraph's ``add_messages`` reducer sees them.
+    Every other attribute (``get_state``, ``get_state_history``,
+    ``checkpointer``, …) delegates via ``__getattr__``.
+    """
+
+    def __init__(self, graph: CompiledGraph) -> None:
+        self._graph = graph
+
+    def invoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
+        return self._graph.invoke(_normalize_agent_input(input), config, **kwargs)
+
+    async def ainvoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
+        return await self._graph.ainvoke(_normalize_agent_input(input), config, **kwargs)
+
+    def stream(self, *args: Any, **kwargs: Any) -> Any:
+        if args:
+            args = (_normalize_agent_input(args[0]), *args[1:])
+        return self._graph.stream(*args, **kwargs)
+
+    async def astream(self, *args: Any, **kwargs: Any) -> AsyncIterator[Any]:
+        if args:
+            args = (_normalize_agent_input(args[0]), *args[1:])
+        async for chunk in self._graph.astream(*args, **kwargs):
+            yield chunk
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._graph, name)
+
+
 def create_agent(
     model: BaseChatModel,
     tools: Sequence[Tool] | None = None,
@@ -495,7 +565,7 @@ def create_agent(
     name: str | None = None,
     cache: Any = None,
     transformers: Sequence[Callable[..., Any]] | None = None,
-) -> CompiledGraph:
+) -> AgentGraph:
     """Create a ReAct agent graph and return its compiled form.
 
     Args:
@@ -777,15 +847,17 @@ def create_agent(
     if has_after_agent:
         builder.add_edge(AFTER_AGENT_NODE, END)
 
-    return builder.compile(
-        checkpointer=checkpointer,
-        cache=cache,
-        store=store,
-        interrupt_before=interrupt_before,
-        interrupt_after=interrupt_after,
-        debug=debug,
-        name=name,
-        transformers=transformers,
+    return AgentGraph(
+        builder.compile(
+            checkpointer=checkpointer,
+            cache=cache,
+            store=store,
+            interrupt_before=interrupt_before,
+            interrupt_after=interrupt_after,
+            debug=debug,
+            name=name,
+            transformers=transformers,
+        )
     )
 
 

@@ -404,3 +404,42 @@ def test_async_agent_astream_emits_events() -> None:
     events = anyio.run(run)
     assert events
     assert any(isinstance(e, dict) for e in events)
+
+
+def test_agent_input_normalizes_message_like_dicts() -> None:
+    """Q42: role/content dicts at the agent entry normalize to messages."""
+    model = FakeChatModel([AIMessage(content="ok")])
+    agent = create_agent(model)
+    result = agent.invoke({"messages": [{"role": "user", "content": "hi"}]})
+    assert result["messages"][0].content == "hi"
+    assert result["messages"][-1].content == "ok"
+
+
+def test_agent_input_normalizes_tuples_and_passes_objects() -> None:
+    model = FakeChatModel([AIMessage(content="ok")])
+    agent = create_agent(model)
+    result = agent.invoke({"messages": [("user", "hi")]})
+    assert result["messages"][-1].content == "ok"
+    model2 = FakeChatModel([AIMessage(content="ok2")])
+    agent2 = create_agent(model2)
+    result2 = agent2.invoke({"messages": [HumanMessage("hi")]})
+    assert result2["messages"][-1].content == "ok2"
+
+
+def test_agent_astream_normalizes_dict_input() -> None:
+    import anyio
+
+    model = FakeChatModel([AIMessage(content="ok")])
+    agent = create_agent(model)
+
+    async def run() -> list[Any]:
+        chunks: list[Any] = []
+        async for chunk in agent.astream(
+            {"messages": [{"role": "user", "content": "hi"}]}, stream_mode="values"
+        ):
+            chunks.append(chunk)
+        return chunks
+
+    chunks = anyio.run(run)
+    assert chunks
+    assert chunks[-1]["payload"]["messages"][-1].content == "ok"
