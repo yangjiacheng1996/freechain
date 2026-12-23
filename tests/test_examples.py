@@ -8,6 +8,7 @@ only ``src/freechain`` + docs), so this test is its only automation hook.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +21,8 @@ def test_quickstart_example_runs_offline() -> None:
         [sys.executable, str(_PROJECT_ROOT / "examples" / "quickstart.py")],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
         cwd=_PROJECT_ROOT,
         timeout=120,
     )
@@ -39,6 +42,8 @@ def test_middleware_tour_example_runs_offline() -> None:
         [sys.executable, str(_PROJECT_ROOT / "examples" / "middleware_tour.py")],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
         cwd=_PROJECT_ROOT,
         timeout=120,
     )
@@ -56,6 +61,8 @@ def test_feature_demos_run_all() -> None:
         [sys.executable, str(_PROJECT_ROOT / "examples" / "features" / "run_all.py")],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
         cwd=_PROJECT_ROOT,
         timeout=600,
     )

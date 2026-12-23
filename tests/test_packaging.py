@@ -14,6 +14,7 @@ sdist include-list in ``pyproject.toml`` is the mechanism — this gate pins it.
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import tarfile
@@ -48,6 +49,8 @@ def test_wheel_and_sdist_contain_only_whitelisted_files() -> None:
             cwd=_PROJECT_ROOT,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
             timeout=600,
         )
         assert result.returncode == 0, result.stderr

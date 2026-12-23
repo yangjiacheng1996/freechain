@@ -18,6 +18,7 @@ pins the other half of the contract: everything else stays silent.
 
 from __future__ import annotations
 
+import os
 import socket
 import subprocess
 import sys
@@ -84,6 +85,8 @@ def test_import_phase_opens_no_sockets() -> None:
         [sys.executable, "-c", _IMPORT_PHASE_SCRIPT],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
         timeout=120,
     )
     assert result.returncode == 0, result.stdout + result.stderr

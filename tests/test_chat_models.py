@@ -7,6 +7,7 @@ and the Q95 fake-model fixture, all offline (no network, no real provider).
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -185,6 +186,8 @@ def test_importing_chat_models_does_not_load_forbidden_modules() -> None:
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
     )
     assert result.stdout.strip() == "", result.stdout
 

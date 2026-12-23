@@ -17,6 +17,7 @@ A few tests navigate freegraph typing quirks with ``cast``:
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from typing import cast
@@ -386,6 +387,8 @@ def test_importing_messages_does_not_load_forbidden_modules() -> None:
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
     )
     assert result.stdout.strip() == "", result.stdout
 

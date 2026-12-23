@@ -9,6 +9,7 @@ Command / return_direct), error-to-LLM handling, and the tool protocol node.
 from __future__ import annotations
 
 import asyncio
+import os
 from typing import Annotated, Any
 
 import pytest
@@ -618,6 +619,8 @@ def test_importing_tools_does_not_load_forbidden_modules() -> None:
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
     )
     assert result.stdout.strip() == "", result.stdout
 
