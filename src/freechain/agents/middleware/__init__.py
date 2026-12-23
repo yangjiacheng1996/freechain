@@ -1,7 +1,8 @@
 """Agent middleware components (AGENTS.md Q77-Q82).
 
 Base contract plus built-in middleware: P1 retry / fallback / call limits /
-summarization / context editing and P2 human-in-the-loop / todo / PII.
+summarization / context editing, P2 HITL / todo / PII, and P3 tool selection /
+filesystem file search.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from .context_editing import (
     ContextEditingMiddleware,
 )
 from .fallback import FallbackOn, ModelFallbackMiddleware
+from .file_search import FilesystemFileSearchMiddleware
 from .human_in_the_loop import (
     DecisionType,
     HumanInTheLoopMiddleware,
@@ -62,6 +64,11 @@ from .todo import (
     TodoListMiddleware,
 )
 from .tokens import TokenCounter, count_tokens_approximately
+from .tool_selection import (
+    DEFAULT_SYSTEM_PROMPT,
+    LLMToolSelectorMiddleware,
+    OnParsingFailure,
+)
 
 __all__ = [
     "AgentMiddleware",
@@ -70,11 +77,14 @@ __all__ = [
     "ContextEditingMiddleware",
     "ContextSize",
     "DEFAULT_SUMMARY_PROMPT",
+    "DEFAULT_SYSTEM_PROMPT",
     "DEFAULT_TOOL_PLACEHOLDER",
     "DecisionType",
     "FallbackOn",
+    "FilesystemFileSearchMiddleware",
     "HumanInTheLoopMiddleware",
     "InterruptOnConfig",
+    "LLMToolSelectorMiddleware",
     "ModelCallLimitExceededError",
     "ModelCallLimitMiddleware",
     "ModelCallLimitState",
@@ -82,6 +92,7 @@ __all__ = [
     "ModelRequest",
     "ModelRetryMiddleware",
     "OnFailure",
+    "OnParsingFailure",
     "PIIDetectionError",
     "PIIMatch",
     "PIIMiddleware",

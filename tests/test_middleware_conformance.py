@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import anyio
@@ -20,7 +21,9 @@ from freechain.agents import AgentMiddleware, DefaultGoalReviewer, create_agent
 from freechain.agents.middleware import (
     ClearToolUsesEdit,
     ContextEditingMiddleware,
+    FilesystemFileSearchMiddleware,
     HumanInTheLoopMiddleware,
+    LLMToolSelectorMiddleware,
     ModelCallLimitMiddleware,
     ModelFallbackMiddleware,
     ModelRetryMiddleware,
@@ -382,4 +385,43 @@ def test_conformance_hitl_async() -> None:
         return result
 
     result = anyio.run(run)
+    assert result["messages"][-1].content == "done"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_tool_selector(async_mode: bool) -> None:
+    selector = FakeChatModel([AIMessage(content='{"tools": ["sync_tool"]}')])
+    model = FakeChatModel([AIMessage(content="done")])
+    result = _invoke(
+        model,
+        [LLMToolSelectorMiddleware(model=selector)],
+        [HumanMessage("use sync tool")],
+        async_mode=async_mode,
+        tools=[sync_tool],
+    )
+    assert result["messages"][-1].content == "done"
+    bound = model.calls[0]["kwargs"]["tools"]
+    assert [schema["function"]["name"] for schema in bound] == ["sync_tool"]
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_file_search(async_mode: bool, tmp_path: Path) -> None:
+    (tmp_path / "sample.py").write_text("print('hello')\n")
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c1", "name": "glob_search", "args": {"pattern": "**/*.py"}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [FilesystemFileSearchMiddleware(root_path=str(tmp_path))],
+        [HumanMessage("find files")],
+        async_mode=async_mode,
+    )
+    tool_message = next(m for m in result["messages"] if isinstance(m, ToolMessage))
+    assert "/sample.py" in tool_message.content
     assert result["messages"][-1].content == "done"

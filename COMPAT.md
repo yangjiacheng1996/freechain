@@ -84,6 +84,8 @@
 | `HumanInTheLoopMiddleware` / HITL | 同名中间件 + `interrupt` / `Command(resume=)` | SAME（核心）/ DIFF（协议形态） | 在 `wrap_tool_call` 层按工具名/`when` 谓词拦截（Q83），调用 freegraph `interrupt(payload)` 挂起；payload 含 `type="tool_approval"` / `tool_call_id` / `name` / `args` / `allowed_decisions` / `description`；恢复支持 `approve` / `edit`（替换 args，`edited_action.args` 兼容） / `reject`（可带 `message`/`reason`），可传裸字符串或映射，亦接受 `{"decisions":[d]}`。必须传 checkpointer（缺省显式 `ValueError`，对齐 C17）。多门控调用按次暂停（工具节点逐调用步进，避免重复副作用）。DIFF：默认按调用逐个中断（非 LangChain batched `action_requests`/`review_configs` 协议），无 per_call `response_schema` 校验；决策错误抛 `ToolMiddlewareError` 并穿过工具节点（不转 ToolMessage）。 |
 | `TodoListMiddleware` / Planning | 同名中间件 | SAME（核心）/ DIFF（细节） | 注入 `write_todos` 工具（Pydantic 校验 `content`/`status` 三态）、状态键 `todos`、规划系统提示（经 `dynamic_prompt` 注入）与 `after_model` 并发写保护（同一轮多个 `write_todos` 调用全部转 error `ToolMessage`）。DIFF：无 LangChain `OmitFromInput`/`PrivateStateAttr` 标注；系统提示经 freechain `dynamic_prompt` 而非包装 `system_message`；节点成本 +`after_model`（并在无工具 agent 中引入 `tools` 节点）。 |
 | `PIIMiddleware` | 同名中间件 | SAME（核心）/ DIFF（流式） | 内置检测 `email` / `credit_card`（Luhn） / `ip`（ipaddress 校验） / `mac_address` / `url`，支持正则字符串或 callable 自定义检测器与 `employee_id` 等自定义类型；策略 `redact` / `mask` / `hash` / `block`（抛 `PIIDetectionError`，属 `ModelError` 默认不重试）；`apply_to_input`（`before_model` 脱敏并写回 State + 请求兜底）、`apply_to_output`（包装模型返回前脱敏）、`apply_to_tool_results`（包装工具结果/Command 消息 + 历史扫描）。DIFF：暂无 LangChain 的流式连线脱敏 transformer 与 `nostream` 回调标记；输入指纹去重省略（幂等脱敏）。 |
+| `LLMToolSelectorMiddleware` | 同名中间件 | SAME（核心）/ DIFF（结构化回退） | 包装轨（零节点）调用选择模型按最新用户消息挑选相关工具，支持独立 `model`（`provider:model` 或实例；缺省用主模型）、`system_prompt`、`max_tools`（选择结果截断）、`always_include`（不占 max_tools；缺失显式 `ValueError`）、`max_retries`、`on_parsing_failure`（`error`/`none`/`all`/名单/callable，回退不截断）。选择模型声明结构化输出能力时走 freechain structured output（schema enum 校验工具名），否则回退 JSON 提示解析（离线 FakeChatModel 可用）；非法工具名 `ValueError`；无用户消息 `AssertionError`。DIFF：无 LangChain `nostream` 回调标签/内部调用 metadata。 |
+| `FilesystemFileSearchMiddleware` | 同名中间件 | SAME（核心）/ DIFF（实现） | 在显式 `root_path` 内注入 `glob_search` / `grep_search` 两个工具（零图节点）：虚拟绝对路径、glob 按 mtime 降序、grep 支持 `files_with_matches` / `content`（`file:line:content`）/ `count` 与 `include` 花括号展开（`*.{py,txt}`）；路径穿越（`..`/`~`/绝对 pattern）、根外 symlink 解析结果一律排除；按 `max_file_size_mb` 跳过过大文件。DIFF：纯 Python 实现（无 `ripgrep` 子进程；`use_ripgrep` 参数仅为 API 兼容保留）；文本解码按 UTF-8 跳过失败文件。 |
 
 ## 5. 持久化（freechain.persistence ↔ langgraph checkpoint）
 
@@ -100,7 +102,7 @@
 - LangChain `BaseTool` / `Runnable` / `ToolKit` 类层次兼容（§2.3）。
 - Prompt 模板类族、Chain API、LCEL、Memory 类、Output Parsers（§2.3）。
 - 厂商 SDK 适配器（一律外置）、OpenAI 兼容之外的 provider 矩阵扩展（按需由外部注册 / 原生协议薄适配器）；
-- LLMToolSelector、FileSearch、Subagent、Skills、Filesystem、Memory、MCP/Skills 适配器（M3 后续切片 P3–P5；P1/P2 已落地见 §4）。
+- Shell 沙箱策略（`ShellToolMiddleware`）、厂商专属 `ProviderToolSearchMiddleware`、`LLMToolEmulator`、`RubricMiddleware` 等明确后置/不做；Subagent、Skills、Filesystem、Memory、MCP/Skills 适配器（M3 后续切片 P4–P5；P1–P3 已落地见 §4）。
 
 ## 7. 差分测试基线（Q92）
 
