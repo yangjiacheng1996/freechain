@@ -3,18 +3,17 @@
 > 目标流程（发起者裁定 2026-12-23）：**从 GitHub Releases 打包，PyPI 跟着自动发布**。
 > 全程零 API token / 零密码（PyPI Trusted Publishing，OIDC）。
 
-## 0. 一次性配置（维护者）
+## 0. 既有基础核对（无需重新配置）
 
-1. **GitHub Environment**：仓库 → Settings → Environments → New environment →
-   名称 `pypi`（可加保护规则：仅维护者可批准）。
-2. **PyPI pending publisher**：PyPI 账号侧边栏 → Publishing → Add GitHub Actions
-   publisher：
-   - PyPI project name：`freechain`（项目尚不存在时登记为 pending publisher）
-   - Repository owner：`yangjiacheng1996`
-   - Repository name：`freechain`
-   - Workflow filename：`publish.yml`（**不可改名**，否则与 PyPI 登记不匹配）
-   - Environment name：`pypi`
-3. 首次发布成功后 pending publisher 自动转正，PyPI 项目随之创建。
+`0.0.1` 占位发布时已建立全部基础设施，本次发布**直接复用**：
+
+- PyPI 项目 `freechain` 已存在（owner `yangjiacheng1996`），Trusted Publisher
+  已登记；核对四要素与仓库现状一致即可：owner / repo / workflow 文件名
+  `publish.yml`（**不可改名**）/ environment `pypi`；
+- GitHub Environment `pypi` 已存在（0.0.1 发布时使用）。
+
+仅当有人改了 workflow 文件名或 environment 名时，才需去 PyPI 账号侧边栏 →
+Publishing 重新登记（否则发布 403）。
 
 ## 1. 每次发布
 

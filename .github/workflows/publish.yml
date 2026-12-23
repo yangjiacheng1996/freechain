@@ -8,17 +8,16 @@ name: publish
 #   → 本 workflow 自动：校验 tag==pyproject 版本 → uv build → twine check
 #     → 把 wheel/sdist 附加到该 Release → uv publish 到 PyPI
 #
-# 前置条件（在 PyPI 网页端一次性配置）：
-#   账号侧边栏 → "Publishing" → Add GitHub Actions publisher
-#     PyPI project name : freechain       （项目不存在时这里注册的是 "pending" publisher）
+# 前置条件：**0.0.1 占位发布时已建立，本次直接复用，无需重新配置**：
+#   PyPI 项目 freechain 已存在（owner: yangjiacheng1996），Trusted Publisher
+#   登记四要素与下面 job 保持一致即可：
 #     Repository owner  : yangjiacheng1996
 #     Repository name    : freechain
-#     Workflow filename  : publish.yml
-#     Environment name   : pypi              （与下面 job 的 environment 对应）
-#
-# 首次运行成功后，pending publisher 会自动转成正式 publisher，项目随之创建。
-# 本仓库的 workflow 文件名必须保持为 publish.yml，否则与 PyPI 端登记不匹配。
-# GitHub 侧需先创建名为 pypi 的 Environment（Settings → Environments）。
+#     Workflow filename  : publish.yml        （不可改名，否则与 PyPI 登记不匹配）
+#     Environment name   : pypi               （与下面 job 的 environment 对应）
+#   GitHub 侧 pypi Environment 同理由 0.0.1 发布建立。
+#   仅当四要素不匹配（如改名 workflow / 改 environment）时才需去 PyPI 网页端
+#   账号侧边栏 → "Publishing" 重新登记。
 
 on:
   release:
