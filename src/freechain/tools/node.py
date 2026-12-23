@@ -25,13 +25,14 @@ from typing import Any
 
 from freegraph.contracts import Command, RunConfig, Runtime
 
-from freechain.messages import BaseMessage, ToolMessage
+from freechain.messages import AIMessage, BaseMessage, ToolMessage
 
 from .base import Tool, ToolCallRequest, ToolException, serialize_tool_output
 from .injection import ToolRuntime
 
 __all__ = [
     "build_tools_by_name",
+    "last_ai_and_pending_tool_calls",
     "make_atool_node",
     "make_tool_node",
 ]
@@ -183,12 +184,40 @@ def _accumulate_result(
     return None
 
 
-def _last_tool_calls(messages: Any) -> list[Any]:
-    """Extract ``tool_calls`` from the last message; tolerate empty histories."""
+def last_ai_and_pending_tool_calls(messages: Any) -> tuple[Any | None, list[Any]]:
+    """Return the last ``AIMessage`` and its tool calls not yet answered.
+
+    A tool call is *pending* while no :class:`ToolMessage` with its id appears
+    after the last AI message.  Middleware (e.g. ``ToolCallLimitMiddleware``)
+    may inject artificial error ``ToolMessage``s for blocked calls before the
+    tools node runs, so the node and the model-to-tools route must dispatch
+    only the still-pending calls.
+    """
     if not messages:
-        return []
-    tool_calls = getattr(messages[-1], "tool_calls", None)
-    return list(tool_calls) if tool_calls else []
+        return None, []
+    ai_index: int | None = None
+    for index in range(len(messages) - 1, -1, -1):
+        if isinstance(messages[index], AIMessage):
+            ai_index = index
+            break
+    if ai_index is None:
+        return None, []
+    ai_message = messages[ai_index]
+    tool_calls = list(ai_message.tool_calls or [])
+    if not tool_calls:
+        return ai_message, []
+    answered: set[Any] = set()
+    for message in messages[ai_index + 1 :]:
+        if isinstance(message, ToolMessage):
+            answered.add(getattr(message, "tool_call_id", None))
+    pending = [call for call in tool_calls if _field(call, "id") not in answered]
+    return ai_message, pending
+
+
+def _last_tool_calls(messages: Any) -> list[Any]:
+    """Return the pending tool calls of the last ``AIMessage``."""
+    _, pending = last_ai_and_pending_tool_calls(messages)
+    return pending
 
 
 def _finish_command(

@@ -74,8 +74,14 @@
 | `AgentMiddleware` 双轨 | `AgentMiddleware` | SAME（核心） | 节点轨 `before_agent` / `before_model` / `after_model` / `after_agent` + 包装轨 `wrap_model_call` / `wrap_tool_call`；`before_*` 正序、`after_*` 逆序、`wrap_*` 外到内。 |
 | `state_schema` / `tools` / `filter_tools` / `dynamic_prompt` | 对应能力 | SAME（等价） | middleware 可声明状态字段、注入/过滤工具、动态系统提示。 |
 | 异步钩子（`a*`） | async middleware | SAME（等价） | 异步工具 / 钩子触发异步图；同步 `wrap_*` 覆盖在异步 agent 中需实现异步对应钩子（STRICTER：显式报错而非静默绕过）。 |
+| 中间件节点编译 | LangGraph middleware 节点 | DIFF（优化） | 仅编译被覆盖的节点轨钩子节点；只覆盖 `wrap_model_call` / `wrap_tool_call` / `dynamic_prompt` 的中间件**不新增图节点**（`ModelRetry` / `ModelFallback` / `ContextEditing` 零节点）；`SummarizationMiddleware` +1 节点（`before_model`）；限额中间件因 run 计数重置与 `jump_to` 清理带 `before_agent` / `after_agent` 辅助节点（节点数多于 LC，语义优先）。 |
+| `ModelRetryMiddleware` / `ToolRetryMiddleware` | 同名中间件 | SAME（核心）/ DIFF（默认重试判定） | 支持 `max_retries` / `retry_on`（异常元组或谓词）/ `on_failure`（`error` / `continue` / 格式化 callable）/ `backoff_factor` / `initial_delay` / `max_delay` / `jitter`，同步 + 异步包装；`ToolRetryMiddleware` 支持按工具名/Tool 过滤。DIFF：默认重试判定映射 freechain 统一错误族（仅瞬态 `ModelRateLimitError` / `ModelTimeoutError` / `ModelConnectionError` / `ModelServerError` 重试），不引用 LangChain 侧 HTTP 异常类。 |
+| `ModelFallbackMiddleware` | 同名中间件 | SAME（核心） | 主模型失败后按顺序尝试 fallback 模型（`provider:model` 字符串经 `init_chat_model` 解析或直接传 `BaseChatModel`）；`fallback_on` 异常元组或谓词；回退请求保留 `tools` 绑定。 |
+| `ModelCallLimitMiddleware` / `ToolCallLimitMiddleware` | 同名中间件 | SAME（核心）/ DIFF（状态计量） | 支持 `thread_limit` / `run_limit` / `exit_behavior`（Model：`end`/`error`；Tool：`continue`/`end`/`error`）/ `tool_name` 过滤。`ToolCallLimit(continue)` 用人工 error `ToolMessage` 拦截超额调用、同批允许调用仍执行（工具节点按「未应答 pending tool calls」分派）；`end` 经状态键 `jump_to="end"` 提前结束并补齐全部待执行调用的错误消息。DIFF：thread 计数存 state 持久化、run 计数由 `before_agent` 重置（freegraph 无 LC 的 `UntrackedValue` 注解）。 |
+| `SummarizationMiddleware` | 同名中间件 | SAME（核心）/ DIFF（tokenizer） | 支持 `trigger`（`messages`/`tokens`/`fraction` 元组、AND dict、OR 列表）、`keep`、`token_counter`、`summary_prompt`、`trim_tokens_to_summarize`、`summarizer`（模型/字符串/同步或异步 callable），经 `RemoveMessage(REMOVE_ALL_MESSAGES)` 归约替换历史并保留最近消息与完整 AI/Tool 对。DIFF：默认 token 估算自研确定性近似（约 4 字符/token + 每条消息开销，不依赖厂商 tokenizer）；摘要消息元数据用 `freechain_source` 而非 `lc_source`；摘要输入裁剪按后缀预算简化。 |
+| `ContextEditingMiddleware` / `ClearToolUsesEdit` | 同名中间件 / 编辑策略 | SAME（核心）/ DIFF（model 计数回退） | 包装轨（零节点、不改持久化 State）按 `trigger` 将旧 `ToolMessage` 替换为占位符，`keep` / `clear_at_least` / `exclude_tools` / `clear_tool_inputs` / `placeholder` 与清空标记 `response_metadata["context_editing"]` 对齐；已清空结果幂等跳过。DIFF：`token_count_method="model"` 在模型无 `get_num_tokens_from_messages` 时回退近似计数。 |
 | Goal 插件（强制） | LangChain 无完全等价（`deepagents` / 自定义） | DIFF（自研） | 强制 idle 边界评审；`Verdict` done/continue/blocked/paused/wait；`max_rounds` 护栏；continuation 注入。**缺省即 `ModelGoalReviewer`（模型评审，发起者裁定 Q1=B）**——每次 idle 边界多一次独立评审调用；`DefaultGoalReviewer`（零调用、直接 done）或任意自定义 judge 可经 `goal_reviewer=` 显式选用。模型评审解析在 structured output 落地（M2）前为宽松匹配（CONTINUE/DONE 关键词）。 |
-| HITL | `HumanInTheLoopMiddleware` / interrupt | DEFERRED（基础已通） | `interrupt_before` / `interrupt_after` + checkpointer 暂停/恢复已回归；完整 HITL 中间件归 M3。 |
+| HITL | `HumanInTheLoopMiddleware` / interrupt | DEFERRED（基础已通） | `interrupt_before` / `interrupt_after` + checkpointer 暂停/恢复已回归；完整 HITL 中间件归 M3 P2。 |
 
 ## 5. 持久化（freechain.persistence ↔ langgraph checkpoint）
 
@@ -92,7 +98,7 @@
 - LangChain `BaseTool` / `Runnable` / `ToolKit` 类层次兼容（§2.3）。
 - Prompt 模板类族、Chain API、LCEL、Memory 类、Output Parsers（§2.3）。
 - 厂商 SDK 适配器（一律外置）、OpenAI 兼容之外的 provider 矩阵扩展（按需由外部注册 / 原生协议薄适配器）；
-- 完整 HITL 中间件、Subagent、FileSearch/ToolSearch、MCP/Skills 适配器（M3）。
+- HITL、TodoList、PII、LLMToolSelector、FileSearch、Subagent、Skills、Filesystem、MCP/Skills 适配器（M3 后续切片 P2–P5；P1 已落地见 §4）。
 
 ## 7. 差分测试基线（Q92）
 

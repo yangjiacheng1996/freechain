@@ -39,24 +39,39 @@ or ``None``.
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, Any
 
 from freegraph.contracts import Command, Runtime
 
 from freechain.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
 from freechain.tools.base import Tool, ToolCallRequest
 
+if TYPE_CHECKING:
+    from freechain.chat_models.base import BaseChatModel
+
 __all__ = ["AgentMiddleware", "ModelRequest", "Runtime", "ToolCallRequest"]
 
 
 @dataclass
 class ModelRequest:
-    """The request a ``wrap_model_call`` middleware intercepts."""
+    """The request a ``wrap_model_call`` middleware intercepts.
+
+    ``messages`` is what the model sees; ``model`` is the chat model to invoke
+    (the agent's base model, replaceable by fallback middleware) and ``tools``
+    is the effective tool list bound for the call (filterable by tool-selector
+    middleware).  ``override`` returns a copy with selected fields replaced.
+    """
 
     messages: list[BaseMessage]
     state: Mapping[str, Any]
     runtime: Runtime = field(default_factory=Runtime)
+    model: BaseChatModel | None = None
+    tools: Sequence[Tool] = ()
+
+    def override(self, **changes: Any) -> ModelRequest:
+        """Return a copy of this request with the given fields replaced."""
+        return replace(self, **changes)
 
 
 class AgentMiddleware:
@@ -72,6 +87,10 @@ class AgentMiddleware:
 
     #: Optional tools injected into the agent (merged with ``create_agent``'s).
     tools: Sequence[Tool] = ()
+
+    #: Jump targets this middleware may request via the ``jump_to`` state key
+    #: from node-track hooks (currently ``("end",)``; used by call limits).
+    can_jump_to: tuple[str, ...] = ()
 
     # -- capabilities -------------------------------------------------------
 

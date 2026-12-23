@@ -28,8 +28,11 @@ class AgentState(TypedDict):
 
     * ``messages`` — the reduced conversation history (``add_messages``);
     * ``structured_response`` — parsed structured output when the agent is
-      created with ``response_format=...`` (otherwise never set).
+      created with ``response_format=...`` (otherwise never set);
+    * ``jump_to`` — transient middleware control signal (``"end"`` asks a hook
+      node to finish the run early; used by call-limit middleware).
     """
 
     messages: Annotated[list[Message], add_messages]
     structured_response: Any
+    jump_to: Any
