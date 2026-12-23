@@ -49,7 +49,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macos-26 pinned explicitly (== current macos-latest, arm64): the
+        # `macos-latest` alias repeatedly failed runner assignment for this
+        # repo's macOS jobs (15-min queue timeouts, 2026-12-23). The pinned
+        # label keeps the Q93 matrix (3 OS x 3.11/3.14) unchanged and follows
+        # runner-images guidance to pin explicit images.
+        os: [ubuntu-latest, macos-26, windows-latest]
         python-version: ["3.11", "3.14"]
     steps:
       - uses: actions/checkout@v7
