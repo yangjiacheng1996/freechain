@@ -47,6 +47,8 @@ agent = create_agent(
 - 内置检测器是**格式匹配**，可能漏报 / 误报，不要作为唯一防线；
 - `block` 策略下被阻断消息仍留在 checkpoint State（与 LangChain 一致），
   需 `update_state` 替换或删除后继续；
-- 暂无流式连线脱敏（流式 token 不拦截），登记于 `COMPAT.md`。
+- Agent 管线的 `astream` 路径经回归测试**零泄漏**（状态更新仅在脱敏后发出）；
+  原始模型流 / 管线外文本用 `PIIMiddleware.redact_text(chunk)` 逐块脱敏
+  （跨块切分的 span 为尽力而为）。
 
 相关：[HITL](hitl.md) · [middleware 机制](../concepts/middleware.md)

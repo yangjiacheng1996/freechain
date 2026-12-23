@@ -11,6 +11,8 @@ dependency): each subagent is assembled through :func:`create_agent`.
 
 from __future__ import annotations
 
+import asyncio
+import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -76,6 +78,30 @@ def _final_text(message: Any) -> str:
     return content if isinstance(content, str) else str(content)
 
 
+def _run_coroutine_blocking(coro: Any) -> Any:
+    """Run ``coro`` to completion in a fresh thread with a new event loop.
+
+    Subagent delegation must work from sync tool nodes (which may run in worker
+    threads without an event loop) as well as from async contexts; a dedicated
+    thread keeps ``asyncio.run`` safe even when the caller lives in a loop.
+    """
+    outcome: list[Any] = []
+    failure: list[BaseException] = []
+
+    def runner() -> None:
+        try:
+            outcome.append(asyncio.run(coro))
+        except BaseException as exc:  # noqa: BLE001 - re-raised in caller
+            failure.append(exc)
+
+    thread = threading.Thread(target=runner, daemon=True)
+    thread.start()
+    thread.join()
+    if failure:
+        raise failure[0]
+    return outcome[0]
+
+
 class SubAgentMiddleware(AgentMiddleware):
     """Expose configured subagents through a ``task`` tool."""
 
@@ -131,9 +157,17 @@ class SubAgentMiddleware(AgentMiddleware):
             return _final_text(messages[-1])
 
         def task(description: str, subagent_type: str | None = None) -> str:
-            """Delegate a task to a configured subagent and return its result."""
+            """Delegate a task to a configured subagent and return its result.
+
+            Always drives the subagent through ``ainvoke`` in a dedicated thread
+            with a fresh event loop, so subagents with async tools / async
+            middleware work from every parent graph mode (sync ``invoke``,
+            ``ainvoke`` on a sync-compiled graph, and async graphs via
+            ``atask``).
+            """
             name, agent = resolve(subagent_type)
-            result = agent.invoke({"messages": [HumanMessage(content=description)]})
+            payload = {"messages": [HumanMessage(content=description)]}
+            result = _run_coroutine_blocking(agent.ainvoke(payload))
             return result_text(name, result)
 
         async def atask(description: str, subagent_type: str | None = None) -> str:

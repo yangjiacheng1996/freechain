@@ -762,3 +762,95 @@ def test_subagent_async_main_and_async_subagent_tool() -> None:
     tool_messages = [m for m in result["messages"] if isinstance(m, ToolMessage)]
     assert tool_messages[0].content == "sub async result"
     assert result["messages"][-1].content == "main done"
+
+
+@tool
+async def async_add(a: int, b: int) -> int:
+    """Async add used by the subagent graph-mode tests."""
+    return a + b
+
+
+def _async_subagent_main_model() -> FakeChatModel:
+    return FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "id": "t1",
+                        "name": "task",
+                        "args": {"subagent_type": "helper", "description": "x"},
+                    }
+                ],
+            ),
+            AIMessage(content="main done"),
+        ]
+    )
+
+
+def _async_subagent_middleware() -> SubAgentMiddleware:
+    return SubAgentMiddleware(
+        [
+            SubAgentSpec(
+                name="helper",
+                description="helper with async tools",
+                model=FakeChatModel([AIMessage(content="sub answer")]),
+                tools=[async_add],
+            )
+        ]
+    )
+
+
+def test_subagent_async_subagent_from_sync_invoke() -> None:
+    agent = create_agent(
+        _async_subagent_main_model(),
+        middleware=[_async_subagent_middleware()],
+        goal_reviewer=DefaultGoalReviewer(),
+    )
+    result = agent.invoke({"messages": [HumanMessage("go")]})
+    tool_msgs = [m for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert tool_msgs[0].content == "sub answer"
+    assert result["messages"][-1].content == "main done"
+
+
+def test_subagent_async_subagent_from_ainvoke_on_sync_graph() -> None:
+    import warnings
+
+    agent = create_agent(
+        _async_subagent_main_model(),
+        middleware=[_async_subagent_middleware()],
+        goal_reviewer=DefaultGoalReviewer(),
+    )
+
+    async def run() -> dict[str, Any]:
+        return await agent.ainvoke({"messages": [HumanMessage("go")]})
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        result = anyio.run(run)
+    assert not [w for w in caught if issubclass(w.category, RuntimeWarning)]
+    tool_msgs = [m for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert tool_msgs[0].content == "sub answer"
+    assert result["messages"][-1].content == "main done"
+
+
+def test_subagent_async_parent_graph_delegation() -> None:
+    @tool
+    async def parent_async() -> str:
+        """Async parent tool forcing an async-compiled graph."""
+        return "ok"
+
+    agent = create_agent(
+        _async_subagent_main_model(),
+        [parent_async],
+        middleware=[_async_subagent_middleware()],
+        goal_reviewer=DefaultGoalReviewer(),
+    )
+
+    async def run() -> dict[str, Any]:
+        return await agent.ainvoke({"messages": [HumanMessage("go")]})
+
+    result = anyio.run(run)
+    tool_msgs = [m for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert tool_msgs[0].content == "sub answer"
+    assert result["messages"][-1].content == "main done"

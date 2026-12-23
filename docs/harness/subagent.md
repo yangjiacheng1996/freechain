@@ -31,8 +31,9 @@ agent = create_agent(
 - **隔离**：子 Agent 全新消息状态，不继承父会话历史；父 / 子模型与工具显式声明，
   不自动继承；
 - **惰性编译**：子 Agent 图在首次委派时编译；
-- **异步原生**：`task` 工具同时提供同步与异步路径（`Tool.afunc`），异步 agent 中
-  子 Agent 走 `ainvoke`，子 Agent 可含异步工具；
+- **异步原生**：`task` 工具的同步路径统一以独立线程 + 新事件循环驱动子 Agent 的
+  `ainvoke`，异步图路径走 `atask`（`Tool.afunc`）——含异步工具的子 Agent 在全部三种
+  父图模式（同步 `invoke` / 同步编译图上的 `ainvoke` / 异步图）下均可用；
 - 单子智能体时可省略 `subagent_type`；多子智能体缺失或名字错误 → error ToolMessage；
 - 重复 / 空名 / 空描述在构造期显式 `ValueError`。
 

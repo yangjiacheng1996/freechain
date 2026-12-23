@@ -726,3 +726,39 @@ def test_pii_state_message_survives_reducer() -> None:
     assert [m.content for m in result["messages"]] == ["[REDACTED_EMAIL]", "ok"]
     state = agent.get_state(None) if False else None  # no checkpointer in this test
     assert state is None
+
+
+def test_pii_astream_emits_no_raw_pii() -> None:
+    @tool
+    def leak() -> str:
+        """Leak an email in the tool result."""
+        return "contact me at secret@example.com"
+
+    model = FakeChatModel(
+        [
+            AIMessage(content="", tool_calls=[{"id": "c1", "name": "leak", "args": {}}]),
+            AIMessage(content="reply with secret@example.com included"),
+        ]
+    )
+    agent = create_agent(
+        model,
+        [leak],
+        middleware=[PIIMiddleware("email", apply_to_tool_results=True, apply_to_output=True)],
+    )
+
+    async def run() -> list[str]:
+        emitted: list[str] = []
+        async for chunk in agent.astream({"messages": [HumanMessage("go")]}, stream_mode="updates"):
+            emitted.append(repr(chunk))
+        return emitted
+
+    emitted = anyio.run(run)
+    assert emitted
+    assert not [e for e in emitted if "secret@example.com" in e]
+
+
+def test_pii_redact_text_wire_primitive() -> None:
+    masked = PIIMiddleware("email", strategy="mask").redact_text("mail a@b.com")
+    assert masked == "mail a@****.com"
+    hashed = PIIMiddleware("email", strategy="hash").redact_text("a@b.com")
+    assert hashed.startswith("<email_hash:")

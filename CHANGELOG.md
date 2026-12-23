@@ -9,6 +9,12 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
 
 ## [0.1.0] — 目标版本已确认（发起者 2026-12-23），待发布
 
+- 修复：`SubAgentMiddleware` 含异步工具的子智能体在同步编译父图（含同步编译图上的
+  `ainvoke`）下委托失败的问题——`task` 同步路径改为独立线程 + 新事件循环驱动子智能体
+  `ainvoke`，三种父图模式全可用（回归测试 ×3）。
+- 新增：`PIIMiddleware.redact_text` 逐块脱敏原语（原始模型流 / 管线外文本）；
+  `astream` 零泄漏回归测试。
+
 ### M3 — Middleware 与 Harness（已完成）
 
 - 中间件引擎：按需节点编译（纯包装中间件零图节点）、`ModelRequest.model/tools`

@@ -333,6 +333,16 @@ class PIIMiddleware(AgentMiddleware):
     def _redact(self, message: BaseMessage) -> BaseMessage:
         return _redact_message(message, self.detector, self.strategy)
 
+    def redact_text(self, content: str) -> str:
+        """Redact PII from arbitrary text (wire-level primitive).
+
+        Use this when consuming raw model streams or any text outside the agent
+        pipeline: apply it per chunk.  Spans split across chunk boundaries are
+        best-effort (detected per chunk); the agent pipeline itself redacts
+        whole messages and is covered by stream regression tests.
+        """
+        return _apply_strategy(content, self.detector(content), self.strategy)
+
     def _redact_request(self, request: ModelRequest) -> ModelRequest:
         if not self.apply_to_input:
             return request
