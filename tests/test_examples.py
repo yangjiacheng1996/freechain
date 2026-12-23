@@ -32,3 +32,20 @@ def test_quickstart_example_runs_offline() -> None:
     assert "history now holds 6 messages" in result.stdout
     # a clean run leaves stderr empty (no warnings, no accidental egress noise)
     assert result.stderr == ""
+
+
+def test_middleware_tour_example_runs_offline() -> None:
+    result = subprocess.run(
+        [sys.executable, str(_PROJECT_ROOT / "examples" / "middleware_tour.py")],
+        capture_output=True,
+        text=True,
+        cwd=_PROJECT_ROOT,
+        timeout=120,
+    )
+    assert result.returncode == 0, f"example failed:\n{result.stderr}"
+    assert "MIDDLEWARE TOUR OK" in result.stdout
+    # the tour must demonstrate the headline M3 behaviors
+    assert "[REDACTED_EMAIL]" in result.stdout
+    assert "interrupt: name=delete_file" in result.stdout
+    assert "Model call limits exceeded" in result.stdout
+    assert result.stderr == ""
