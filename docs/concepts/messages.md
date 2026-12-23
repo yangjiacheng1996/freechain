@@ -62,8 +62,8 @@ filter_messages(messages, include_types=["human"])
 
 ## 坑
 
-- 消息对象**不进持久化 State 的活对象**：State 只放可序列化数据；模型 / 工具 /
-  middleware 活对象走图配置或运行时注入。
+- 消息对象**可序列化、随 State 持久化**；**不**进持久化 State 的是活对象——模型 /
+  工具 / middleware 走图配置或运行时注入。
 - `ToolMessage.status="error"` 是工具失败的标准形态（Q55）；模型会看到它并调整策略。
 - 与 LangChain 的差异（id 分配时机、chunk 键等）见 [`COMPAT.md`](../../COMPAT.md)。
 
