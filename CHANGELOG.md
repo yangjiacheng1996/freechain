@@ -7,7 +7,16 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
 `import freechain` 仅返回版本号）；该占位记录予以保留（Q94），实际能力
 以下方条目为准。
 
-## [0.1.0] — 目标版本已确认（发起者 2026-12-23），待发布
+## [0.1.1] — 修复发布（取代被 yank 的 0.1.0）
+
+- **修复（Q42 入口边界归一化）**：`create_agent` 返回的图此前把输入直透 freegraph，
+  dict / `(role, content)` 元组 / 字符串消息样表示被 `add_messages` 拒绝
+  （`'freechain' is not a package` 之外的另一类入口报错）。现新增 `AgentGraph`
+  门面：`invoke` / `ainvoke` / `stream` / `astream` 入口先把消息样表示归一化为
+  freechain 消息（Q42 宪法要求），核心归约语义不变；回归测试 ×3。
+- 0.1.0 在 PyPI 上 **yank**（新安装不再解析到它）；0.1.1 为含修复的取代版本。
+
+## [0.1.0] — 已被 0.1.1 取代（PyPI yank）
 
 - 修复：`SubAgentMiddleware` 含异步工具的子智能体在同步编译父图（含同步编译图上的
   `ainvoke`）下委托失败的问题——`task` 同步路径改为独立线程 + 新事件循环驱动子智能体
