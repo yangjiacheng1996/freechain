@@ -1,111 +1,121 @@
 # freechain
 
 > **零账号 · 零 license key · 零主动出站 · 零 LangChain 依赖**
-> —— 构建在 freegraph 图运行内核之上的 Framework 层，LangChain 式接口的完全独立实现。
+> —— 构建在 freegraph 图运行内核之上的 Agent 框架：把「会用工具、可被审批中断、
+> 可持久化重放」的智能体，写成几十行 Python。
 
-**English:** freechain is a fully independent, account-free replacement for
-LangChain-style agent development — no LangSmith account, no license keys, no
-LangChain dependency — built as the Framework layer on top of the freegraph
-graph runtime.
+**状态**：M1（主干）/ M2（provider 与结构化输出）/ M3（中间件与 Harness）已完成；
+首个能力版本目标 **0.1.0**（发起者已确认）。
 
-## 状态（2026-12-23 · M1 完成；M2 完成；M3 完成）
+> **独立实现声明**：freechain 为**完全独立实现**，非 LangChain Inc. 产品，与 LangChain Inc.
+> 无任何关联、未获其背书。LangChain / LangSmith / LangGraph 等名称仅用于描述性对照
+> （同名 API 便于迁移），概念对照与差异登记见 [`COMPAT.md`](COMPAT.md)。
 
-**M1（框架层最小闭环，已完成）**：现代消息体系 / 工具系统 / `BaseChatModel` 最小契约与
-离线 `FakeChatModel` / `create_agent`（ReAct 树干 + 强制 Goal 评审 + Middleware 双轨）/
-SQLite checkpoint 持久化；离线示例见 `examples/quickstart.py`。
-
-**M2（provider 层与结构化输出，主体已落地）**：
-
-- `ModelProfile` 能力声明（provider / model / context_window / tools·streaming·vision·reasoning /
-  `structured_output_methods`）+ 统一模型错误族（认证 / 限流 / 超时 / 上下文超限 / 内容拒绝 /
-  工具调用 / 服务端 / 未知 / 结构化输出，保留 status / body / raw_response / `__cause__`）；
-- 零 SDK 通用 **OpenAI-compatible HTTP 适配器** `OpenAIChatModel`（`httpx` + `anyio`，
-  invoke / ainvoke / SSE stream / astream、tool_calls 解析、`response_format` 透传、原始响应保留）；
-- `init_chat_model`（`provider:model` / `model_provider=`）+ 显式注册表 `register_chat_model` +
-  内置小型预设（`openai` / `deepseek` / `minimax` 的默认 base_url 与已知结构化策略）；
-- 结构化输出 `with_structured_output`（provider 原生 `json_schema` / `json_object` 与
-  `tool_calling` 双策略、流式 `stream`/`astream`、`StructuredOutputError`、重试与 `retry_hook`）+
-  `create_agent(response_format=...)`（`structured_response` 状态键）；
-- `configurable_fields` 运行期可配（`ConfigurableChatModel`）、适配器契约与 conformance 套件
-  （`CONTRACT_VERSION` / `AdapterDeclaration` / `check_model_conformance`）、
-  deepseek / minimax 真实端点 live 冒烟（`tests/live/`，环境变量 opt-in，默认 CI skip）；
-- **多模态翻译**：内容块 ↔ OpenAI parts 双向翻译（`text` / `image_url` / `input_audio` / `file`；
-  `video` 不支持，与 OpenAI chat completions 一致），请求侧 `convert_to_openai_messages`、
-  响应侧 `openai_content_to_blocks`（适配器已接入）；
-- **`batch` / `abatch`**：批量入口（顺序默认实现；`return_exceptions` 可选收集异常；适配器可覆盖）；
-- **显式探测端点**：`OpenAIChatModel.list_models()`（`GET /models`）与 `test_connection()`
-  （`ConnectionResult`，provider 错误不抛出而上报）——均为 Q68 显式出网入口；
-- **provider 插件发现**：`discover_providers(allow=…, deny=…)` 从 `freechain.providers`
-  entry-point 组**显式**加载（绝不隐式发现），`allow` 限定可信发行包白名单；
-- **预设模型元数据**：`PROVIDER_PRESETS` 携带 provider 级 context_window / vision / reasoning
-  默认值（deepseek / minimax 取自厂商文档；openai 保守留空），均可经 `profile=` 覆盖。
-
-**B 类收尾说明**：原生协议薄适配器（Anthropic / Gemini 等）**不做**——发起者裁定统一使用
-OpenAI 格式；其余 B 类（list models / test connection、provider 插件发现、预设模型元数据、
-多模态翻译、`batch` / `abatch`）均已完成（2026-12-22）。
-
-**M3（中间件与 Harness，已完成 · 含后续增量与真实环境 E2E）**：
-
-- 中间件引擎支持按需节点编译（仅编译被覆盖的节点轨钩子；纯包装中间件零节点）；
-  `ModelRequest` 携带 `model` / `tools` 与 `override()`，支撑回退与后续工具选择；
-  `jump_to="end"` 路由与工具节点「未应答 pending tool calls」分派；
-- P1 内置中间件：`ModelRetryMiddleware` / `ToolRetryMiddleware`、
-  `ModelFallbackMiddleware`、`ModelCallLimitMiddleware` / `ToolCallLimitMiddleware`、
-  `SummarizationMiddleware`、`ContextEditingMiddleware` + `ClearToolUsesEdit`
-  （全部含同步/异步与契约 + conformance 测试；经 `freechain.agents.middleware` 导出）；
-- P2 内置中间件：`HumanInTheLoopMiddleware`（wrap_tool_call + freegraph `interrupt`，
-  approve / edit / reject，需 checkpointer）、`TodoListMiddleware`（`write_todos` 工具 +
-  `todos` 状态 + 并发写保护）、`PIIMiddleware`（email / credit_card / ip / mac_address / url
-  检测，redact / mask / hash / block，输入 / 输出 / 工具结果脱敏）；
-- P3 内置中间件：`LLMToolSelectorMiddleware`（LLM 工具选择，结构化输出优先 / JSON 回退还退，
-  `max_tools` / `always_include` / `on_parsing_failure`）、`FilesystemFileSearchMiddleware`
-  （`glob_search` / `grep_search` 工具，根目录隔离与 symlink 防护；grep 默认 ripgrep、可回退纯 Python）；
-- P4 Harness 中间件：`SubAgentMiddleware`（`task` 工具 + 隔离子代理）、`SkillsMiddleware`
-  （技能目录热重载 + `load_skill` 渐进披露）、`FilesystemMiddleware`（根目录隔离的
-  ls/read/write/edit 工具）、`MemoryMiddleware`（freegraph `Store` 长期记忆工具）；
-- P5 工具搜索与适配器：`ToolSearchMiddleware`（BM25 工具检索 + 懒加载，可插拔 retriever）、
-  `MCPToolAdapter`（原生 JSON-RPC MCP 客户端，stdio / HTTP 传输，零 SDK 依赖）、
-  `SkillsAdapter`（技能目录 → 工具契约）、`create_harness_agent`（可选预装配 harness 工厂）。
-- M3 后续增量（发起者要求）：`ShellToolMiddleware`（短命令阻塞 + 长命令后台 + 空闲边界同 id
-  回填 + `allowed_prefixes` 白名单）、`FilesystemFileSearchMiddleware` ripgrep 支持、
-  `Tool.afunc` 原生异步路径（子智能体在异步 agent 中不再同步阻塞）；
-- 真实环境 E2E：官方 MCP Python SDK stdio 服务器端到端（`tests/live/test_live_mcp_server.py`，
-  `e2e` 测试期依赖组）+ 真实模型 M3 中间件冒烟（`tests/live/test_live_m3_e2e.py`：MCP 工具 /
-  shell / 子智能体 / HITL 中断恢复 / 摘要，deepseek 与 minimax 各 5 项全过；未设凭证时 skip）；
-- 差分基线扩展至 39 场景（M3 中间件 14 个，`tests/differential/test_diff_m3.py`）。
-
-**历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
-placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，
-当前主分支能力以上文为准。
-
-> 本项目为**完全独立实现**，非 LangChain Inc. 产品，与 LangChain Inc. 无任何关联、
-> 未获其背书。LangChain / LangSmith / LangGraph 等名称仅用于描述性对照，
-> 概念对照与差异登记见 [`COMPAT.md`](COMPAT.md)。
-
-## 快速体验（离线、零密钥）
-
-```bash
-uv sync
-uv run python examples/quickstart.py
+```mermaid
+flowchart LR
+    U["你的代码 / AI 智能体"] --> CA["create_agent(model, tools, middleware)"]
+    subgraph FC["freechain 框架层"]
+        CA --> LOOP
+        subgraph LOOP["ReAct Agent Loop"]
+            M["模型节点"] -->|"tool_calls"| T["Tool Node 执行工具"]
+            T -->|"ToolMessage 回填"| M
+            M -->|"无 tool_calls"| G["Goal 评审（idle 边界）"]
+            G -->|"continue"| M
+        end
+        MW["Middleware 双轨<br/>before/after agent·model（节点轨）<br/>wrap model/tool（包装轨）"] -.横切.-> LOOP
+    end
+    LOOP --> FG["freegraph 运行时<br/>State/Node/Edge · checkpoint · interrupt · stream · store"]
+    M --> P["Provider<br/>OpenAI-compatible · 零厂商 SDK"]
 ```
 
-示例演示 Q6 验收闭环：用户输入 → 模型 `tool_calls` → 工具执行 → `ToolMessage`
-回填 → 模型最终回答，含 middleware 钩子、强制 Goal 评审与 checkpoint 跨轮记忆。
+## 你能用它做什么
 
-## 与 freegraph 的关系
+| 你想构建… | freechain 给你… |
+|---|---|
+| 编码 / 运维 Agent（调工具、跑 shell、读写文件） | `create_agent` + 开放 `Tool` 契约 + Shell / Filesystem / Skills 中间件 |
+| 客服 / 内部助手 Agent（敏感操作审批、隐私脱敏、长对话摘要、跨会话记忆） | `HumanInTheLoop` / `PII` / `Summarization` / `Memory` 中间件 |
+| 多步自动化 / RPA（失败重试、模型回退、调用限额、中断续跑、断点恢复） | `Retry` / `Fallback` / `CallLimit` 中间件 + freegraph interrupt / checkpoint |
+| 工具很多的 Agent（几百个工具塞不进模型上下文） | `ToolSearch`（BM25 懒加载）/ `LLMToolSelector`（LLM 挑选） |
+| 多智能体协作（主 Agent 委派子 Agent） | `SubAgentMiddleware`（隔离子代理 + 异步原生路径） |
+| 从 LangChain 迁移 | 同名同签名核心 API + `COMPAT.md` 逐符号对照 + 39 个差分场景锚定行为 |
 
-freechain 是 **freegraph** 的姊妹项目：
+## 30 秒看懂：一张图
 
-| 层 | 项目 | 职责 |
-|---|---|---|
-| Runtime | **freegraph** | State / Node / Edge 图运行时、checkpoint / store / interrupt / stream / 可观测 / 渲染 |
-| Framework | **freechain** | messages / tools / model 抽象、ReAct Agent Loop、middleware、结构化输出（M2）、配置与上下文映射 |
+上方主图即全部架构：**你只面对 `create_agent`**；模型与工具在 ReAct 循环里往复，
+Goal 插件在循环想收尾时强制评审「目标真的完成了吗」；middleware 以六类钩子横切
+注入；底下是 freegraph 提供状态 / 路由 / 持久化 / 中断 / 流式；右边是零 SDK 的
+OpenAI-compatible provider 适配。
 
-- 契约基线：freegraph **C1–C24 + C26–C27** active 清单（AGENTS.md Q26；C25 作废不复用），
-  权威来源 `freegraph/harness/reports/Q8-图运行时最小契约.md` §3.4，编号以该表为准；
-- 版本基线：`freegraph>=0.0.7,<0.1`；能力缺失一律回 freegraph 补齐，freechain 不绕行（Q27）；
-- freechain 只导入 freegraph 公开面（`graph` / `contracts` / `persistence` /
-  `observability` / `rendering`），不触碰内部模块。
+## 5 分钟看懂：特性地图
+
+| 分组 | 能力（每项一句话价值） |
+|---|---|
+| **核心循环** | 消息体系（Pydantic v2 + 单 reducer）；`@tool` 零样板定义工具；`BaseChatModel` 最小契约 + 离线 `FakeChatModel`；`create_agent` 一键装配 ReAct 图；强制 Goal 评审防「假完成」 |
+| **可靠性中间件** | `ModelRetry` / `ToolRetry`（指数退避）；`ModelFallback`（主模型挂了自动换备胎）；`ModelCallLimit` / `ToolCallLimit`（防失控循环）；`Summarization`（长对话自动压缩）；`ContextEditing`（清理旧工具输出省 token） |
+| **安全与治理** | `HumanInTheLoop`（工具执行前中断审批，approve/edit/reject）；`PII`（邮箱/卡号/IP/MAC/URL 检测，redact/mask/hash/block）；Shell `allowed_prefixes` 白名单 |
+| **Harness 组件** | `TodoList`（任务规划工具）；`ToolSearch` / `LLMToolSelector`（大工具目录懒加载）；`SubAgent`（委派）；`Skills`（技能目录热重载渐进披露）；`Filesystem`（根目录隔离读写）；`Memory`（Store 长期记忆）；`Shell`（短命令阻塞 + 长命令后台回填） |
+| **Provider 层** | 零厂商 SDK 的 OpenAI-compatible HTTP 适配器（流式 / tool_calls / 原始响应保留）；`init_chat_model` 注册表 + 预设；结构化输出双策略（json_schema / json_object / tool_calling，含流式）；多模态 ↔ OpenAI parts 翻译；统一错误族 |
+| **可信度** | 564 测试 + 40 skip（live opt-in）；每组件契约 + sync/async conformance；对 LangChain 1.7.1 差分 39 场景；真实 MCP stdio 服务器 E2E；真实模型（deepseek / minimax）冒烟；零出站 / 源码策略 / 依赖闭包 / 打包纯度门禁 |
+
+## ReAct 循环与 middleware 双轨：钩子长在哪
+
+```mermaid
+flowchart TB
+    BA["before_agent（节点轨）"] --> BM["before_model（节点轨）"]
+    BM --> WM["wrap_model_call（包装轨，注册序外→内嵌套）"]
+    WM --> MO["模型调用"]
+    MO --> AM["after_model（节点轨，逆序）"]
+    AM -->|"有 tool_calls"| WT["wrap_tool_call → Tool Node 派发执行"]
+    WT --> BM
+    AM -->|"无 tool_calls"| GO["Goal 评审"]
+    GO -->|"continue"| BM
+    GO -->|"done"| AA["after_agent（节点轨）"]
+```
+
+- **节点轨**（before/after agent·model）：参与图执行顺序、可流式观测、可持久化；
+  适合改状态 / 改写历史（如 `Summarization`、后台 shell 结果回填）。
+- **包装轨**（wrap model/tool）：不新增图节点，嵌套包裹单次调用；适合重试 / 回退 /
+  脱敏 / 拦截审批。
+- 纯包装中间件**零图节点**开销；节点轨按需编译（只编译被覆盖的钩子）。
+
+## 快速上手
+
+离线零密钥（CI / 本地验证用，`FakeChatModel` 回放）：
+
+```bash
+uv sync && uv run python examples/quickstart.py
+```
+
+真实模型（凭据显式传入，绝不读环境变量）：
+
+```python
+from freechain.agents import create_agent
+from freechain.chat_models import init_chat_model
+from freechain.tools import tool
+
+@tool
+def get_weather(city: str) -> str:
+    """Return the weather for a city."""
+    return f"{city}: sunny"
+
+model = init_chat_model("deepseek:deepseek-flash", api_key="sk-...")
+agent = create_agent(model, [get_weather])
+print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]}))
+```
+
+更多可运行示例：[`examples/middleware_tour.py`](examples/middleware_tour.py)
+（PII / todo / tool search / HITL / 摘要 / 限额 离线巡演）。
+
+## 加入成本有多低
+
+- **安装**：Python ≥ 3.11；基础依赖仅 `freegraph` / `pydantic` / `httpx` / `anyio`
+  （零厂商 SDK、零 LangChain 依赖）。PyPI 当前为 `0.0.1` 占位版；能力版本随
+  `0.1.0` 发布，当前可从仓库直接安装使用。
+- **上手路径**：读一个示例（10 行）→ 换真实模型 → 按需挂中间件；不读源码也能
+  完成（本 README + `COMPAT.md` + 示例即全部接口面）。
+- **AI 智能体辅助编程友好**：接口命名与 LangChain v1 对齐、单一入口
+  `create_agent`、错误信息自解释；差分测试保证与上游重叠行为一致，AI 生成的
+  LangChain 风格代码大概率直接可用。
 
 ## 红线（CI 门禁化）
 
@@ -122,19 +132,19 @@ freechain 是 **freegraph** 的姊妹项目：
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | 宪法级开发指南（100 问已确认决策与约束） |
 | [`COMPAT.md`](COMPAT.md) | LangChain 概念对照（SAME / STRICTER / DIFF / DEFERRED）+ 差分测试基线 |
+| [`CHANGELOG.md`](CHANGELOG.md) | 版本变更记录 |
 | [`harness/weekly/`](harness/weekly/) | 进度周报 |
-| `examples/` | 可运行示例（离线） |
+| [`examples/`](examples/) | 可运行示例（离线） |
 
 ## 路线图
 
-- **M1 ✅**：最小 ReAct 树干纵向切片（上文能力 + 测试 / CI 门禁）；
-- **M2 ✅**：`ModelProfile`、统一模型错误族、零 SDK 通用 OpenAI-compatible HTTP 适配器、
-  `init_chat_model`（含 `configurable_fields` 运行期可配）+ 显式注册表 / 预设、结构化输出双策略
-  （含流式 `stream`/`astream`）+ `create_agent(response_format=...)`、适配器契约与 conformance 套件、
-  真实厂商 live 冒烟（`tests/live/`；deepseek / minimax 实测通过，环境变量 opt-in）；
-- **M3 ✅**：中间件与 Harness 全套（重试/回退/限额/摘要/上下文编辑、HITL、Todo/PII、工具选择、文件搜索/工具搜索、SubAgent/Skills/Filesystem/Memory、MCP / Skills 适配器、可选预装配 harness 工厂）；
-- 差分测试随基线（`COMPAT.md` §7）持续扩展。
+- **M1 ✅**：最小 ReAct 树干纵向切片；
+- **M2 ✅**：provider 层与结构化输出（含 live 冒烟）；
+- **M3 ✅**：中间件与 Harness 全套 + 真实环境 E2E；
+- **M4（进行中）**：兼容、文档与发布准备——公共契约冻结提案（见
+  `harness/reports/public-contract-freeze-proposal.md`）、CHANGELOG、
+  0.1.0 发布准备与门禁复核。
 
-## 许可证
-
-[MIT](LICENSE)
+**历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
+placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，
+当前主分支能力以上文为准。

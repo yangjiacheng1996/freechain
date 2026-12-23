@@ -7,7 +7,7 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
 `import freechain` 仅返回版本号）；该占位记录予以保留（Q94），实际能力
 以下方条目为准。
 
-## [Unreleased]
+## [0.1.0] — 目标版本已确认（发起者 2026-12-23），待发布
 
 ### M3 — Middleware 与 Harness（已完成）
 
