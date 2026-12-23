@@ -86,6 +86,10 @@
 | `PIIMiddleware` | 同名中间件 | SAME（核心）/ DIFF（流式） | 内置检测 `email` / `credit_card`（Luhn） / `ip`（ipaddress 校验） / `mac_address` / `url`，支持正则字符串或 callable 自定义检测器与 `employee_id` 等自定义类型；策略 `redact` / `mask` / `hash` / `block`（抛 `PIIDetectionError`，属 `ModelError` 默认不重试）；`apply_to_input`（`before_model` 脱敏并写回 State + 请求兜底）、`apply_to_output`（包装模型返回前脱敏）、`apply_to_tool_results`（包装工具结果/Command 消息 + 历史扫描）。DIFF：暂无 LangChain 的流式连线脱敏 transformer 与 `nostream` 回调标记；输入指纹去重省略（幂等脱敏）。 |
 | `LLMToolSelectorMiddleware` | 同名中间件 | SAME（核心）/ DIFF（结构化回退） | 包装轨（零节点）调用选择模型按最新用户消息挑选相关工具，支持独立 `model`（`provider:model` 或实例；缺省用主模型）、`system_prompt`、`max_tools`（选择结果截断）、`always_include`（不占 max_tools；缺失显式 `ValueError`）、`max_retries`、`on_parsing_failure`（`error`/`none`/`all`/名单/callable，回退不截断）。选择模型声明结构化输出能力时走 freechain structured output（schema enum 校验工具名），否则回退 JSON 提示解析（离线 FakeChatModel 可用）；非法工具名 `ValueError`；无用户消息 `AssertionError`。DIFF：无 LangChain `nostream` 回调标签/内部调用 metadata。 |
 | `FilesystemFileSearchMiddleware` | 同名中间件 | SAME（核心）/ DIFF（实现） | 在显式 `root_path` 内注入 `glob_search` / `grep_search` 两个工具（零图节点）：虚拟绝对路径、glob 按 mtime 降序、grep 支持 `files_with_matches` / `content`（`file:line:content`）/ `count` 与 `include` 花括号展开（`*.{py,txt}`）；路径穿越（`..`/`~`/绝对 pattern）、根外 symlink 解析结果一律排除；按 `max_file_size_mb` 跳过过大文件。DIFF：纯 Python 实现（无 `ripgrep` 子进程；`use_ripgrep` 参数仅为 API 兼容保留）；文本解码按 UTF-8 跳过失败文件。 |
+| `SubAgentMiddleware` / SubAgent | DeepAgents / LangChain 无直接 1:1 同名公开中间件（无 `deepagents` 依赖） | DIFF（自研） | 注入 `task` 工具（参数 `description` + 可选 `subagent_type`），按 `SubAgentSpec`（name/description/model/tools/system_prompt/middleware/goal_reviewer/max_rounds/checkpointer/store/state_schema/context_schema，映射或 dataclass 均可）惰性编译独立 `create_agent` 子智能体并返回最终 assistant 文本；子智能体使用全新消息状态隔离上下文；重复/空名/空描述在构造期显式 `ValueError`；未知/多子智能体缺 `subagent_type` 返回 error `ToolMessage`。DIFF：子智能体工具调用在当前工具节点内同步执行（适合同步子智能体）；主/子模型与工具由规格显式声明、不自动继承父工具。 |
+| `SkillsMiddleware` / Skills | DeepAgents Skills 机制 | SAME（核心）/ DIFF（实现） | 显式配置技能目录（根 `SKILL.md` 或一层子目录），解析简单 YAML 风格 frontmatter（name/description）+ 正文；`dynamic_prompt` 渐进披露披露技能名与描述，`load_skill` 工具按需返回完整指令；每次访问重新扫描实现热重载（Q57）；不存在目录/重复技能名/异常 frontmatter 显式 `ValueError`。DIFF：frontmatter 解析器为内置简化 key: value（未引入 YAML 依赖）；技能目录仅根级/一级子目录。 |
+| `FilesystemMiddleware` / Filesystem | DeepAgents Filesystem 工具集 | SAME（核心）/ DIFF（安全策略） | 显式 `root_path` 内注入 `ls` / `read_file`（offset/limit） / `write_file`（自动建父目录） / `edit_file`（精确替换；多处需 `replace_all=True`）工具；`read_only=True` 仅注入只读工具；虚拟绝对路径、拒绝 `..`/`~`/根外 symlink 解析结果，非法路径/缺失文件/非法 UTF-8 显式 `ToolException`（默认转 error `ToolMessage`）。DIFF：无全局文件缓存/断点续读；写工具默认关闭权限审批——Q90 建议按需搭配 `HumanInTheLoopMiddleware`。 |
+| `MemoryMiddleware` / Memory | DeepAgents Memory / Store 透传（Q16/Q84） | DIFF（自研 Store 工具） | 长期记忆透传 freegraph `Store`（经 `ToolRuntime.store` 注入，不进 State）：`write_memory` / `read_memory` / `search_memories`（内容子串过滤、按 `updated_at` 倒序、limit） / `delete_memory`；自定义 `namespace`（默认 `("memories",)`）；`read_only=True` 仅只读；未传 store 显式 `ToolException`。短期记忆仍为 State + checkpointer；不实现 LangChain Memory 类层次。 |
 
 ## 5. 持久化（freechain.persistence ↔ langgraph checkpoint）
 
@@ -102,7 +106,7 @@
 - LangChain `BaseTool` / `Runnable` / `ToolKit` 类层次兼容（§2.3）。
 - Prompt 模板类族、Chain API、LCEL、Memory 类、Output Parsers（§2.3）。
 - 厂商 SDK 适配器（一律外置）、OpenAI 兼容之外的 provider 矩阵扩展（按需由外部注册 / 原生协议薄适配器）；
-- Shell 沙箱策略（`ShellToolMiddleware`）、厂商专属 `ProviderToolSearchMiddleware`、`LLMToolEmulator`、`RubricMiddleware` 等明确后置/不做；Subagent、Skills、Filesystem、Memory、MCP/Skills 适配器（M3 后续切片 P4–P5；P1–P3 已落地见 §4）。
+- Shell 沙箱策略（`ShellToolMiddleware`）、厂商专属 `ProviderToolSearchMiddleware`、`LLMToolEmulator`、`RubricMiddleware` 等明确后置/不做；MCP 适配器 / Skills 适配器与可选预装配 harness 工厂（M3 后续切片 P5；P1–P4 已落地见 §4）。
 
 ## 7. 差分测试基线（Q92）
 

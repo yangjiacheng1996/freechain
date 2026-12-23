@@ -10,24 +10,29 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import anyio
 import pytest
-from freegraph.contracts import Command
-from freegraph.persistence import AsyncSqliteSaver, MemorySaver
+from freegraph.contracts import Command, Store
+from freegraph.persistence import AsyncSqliteSaver, InMemoryStore, MemorySaver
 
 from freechain.agents import AgentMiddleware, DefaultGoalReviewer, create_agent
 from freechain.agents.middleware import (
     ClearToolUsesEdit,
     ContextEditingMiddleware,
     FilesystemFileSearchMiddleware,
+    FilesystemMiddleware,
     HumanInTheLoopMiddleware,
     LLMToolSelectorMiddleware,
+    MemoryMiddleware,
     ModelCallLimitMiddleware,
     ModelFallbackMiddleware,
     ModelRetryMiddleware,
     PIIMiddleware,
+    SkillsMiddleware,
+    SubAgentMiddleware,
+    SubAgentSpec,
     SummarizationMiddleware,
     TodoListMiddleware,
     ToolCallLimitMiddleware,
@@ -70,6 +75,7 @@ def _invoke(
     *,
     async_mode: bool,
     tools: Sequence[Tool] | None = None,
+    store: Store | None = None,
 ) -> dict[str, Any]:
     if async_mode:
         tool_list: list[Tool] = [async_tool]
@@ -80,6 +86,7 @@ def _invoke(
             tool_list,
             middleware=middleware,
             goal_reviewer=DefaultGoalReviewer(),
+            store=store,
         )
 
         async def run() -> dict[str, Any]:
@@ -91,6 +98,7 @@ def _invoke(
         tools or (),
         middleware=middleware,
         goal_reviewer=DefaultGoalReviewer(),
+        store=store,
     )
     return agent.invoke({"messages": list(messages)})
 
@@ -425,3 +433,130 @@ def test_conformance_file_search(async_mode: bool, tmp_path: Path) -> None:
     tool_message = next(m for m in result["messages"] if isinstance(m, ToolMessage))
     assert "/sample.py" in tool_message.content
     assert result["messages"][-1].content == "done"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_subagent(async_mode: bool) -> None:
+    sub_model = FakeChatModel([AIMessage(content="sub ok")])
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "id": "t1",
+                        "name": "task",
+                        "args": {"subagent_type": "helper", "description": "go"},
+                    }
+                ],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [SubAgentMiddleware([SubAgentSpec(name="helper", description="helps", model=sub_model)])],
+        [HumanMessage("delegate")],
+        async_mode=async_mode,
+    )
+    tool_message = next(m for m in result["messages"] if isinstance(m, ToolMessage))
+    assert tool_message.content == "sub ok"
+    assert result["messages"][-1].content == "done"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_skills(async_mode: bool, tmp_path: Path) -> None:
+    skill_dir = tmp_path / "math"
+    skill_dir.mkdir()
+    (skill_dir / "SKILL.md").write_text(
+        "---\nname: math\ndescription: do math\n---\nUse add.\n", encoding="utf-8"
+    )
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "s1", "name": "load_skill", "args": {"name": "math"}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [SkillsMiddleware(tmp_path)],
+        [HumanMessage("do math")],
+        async_mode=async_mode,
+    )
+    assert "## Skills" in str(model.calls[0]["messages"][0].content)
+    tool_message = next(m for m in result["messages"] if isinstance(m, ToolMessage))
+    assert tool_message.content == "Use add."
+    assert result["messages"][-1].content == "done"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_filesystem(async_mode: bool, tmp_path: Path) -> None:
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "id": "c1",
+                        "name": "write_file",
+                        "args": {"path": "/a.txt", "content": "hello"},
+                    }
+                ],
+            ),
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "c2", "name": "read_file", "args": {"path": "/a.txt"}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [FilesystemMiddleware(str(tmp_path))],
+        [HumanMessage("write and read")],
+        async_mode=async_mode,
+    )
+    messages = [m for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert [m.status for m in messages] == ["success", "success"]
+    assert messages[1].content == "hello"
+    assert (tmp_path / "a.txt").read_text() == "hello"
+    assert result["messages"][-1].content == "done"
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+def test_conformance_memory(async_mode: bool) -> None:
+    store = cast(Store, InMemoryStore())
+    model = FakeChatModel(
+        [
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "id": "m1",
+                        "name": "write_memory",
+                        "args": {"key": "k", "content": "remembered"},
+                    }
+                ],
+            ),
+            AIMessage(
+                content="",
+                tool_calls=[{"id": "m2", "name": "read_memory", "args": {"key": "k"}}],
+            ),
+            AIMessage(content="done"),
+        ]
+    )
+    result = _invoke(
+        model,
+        [MemoryMiddleware()],
+        [HumanMessage("remember")],
+        async_mode=async_mode,
+        store=store,
+    )
+    messages = [m for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert messages[0].content == "Stored memory 'k'."
+    assert messages[1].content == "remembered"
+    assert result["messages"][-1].content == "done"
+    assert store.get(("memories",), "k") is not None
