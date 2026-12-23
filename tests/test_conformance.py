@@ -40,7 +40,7 @@ def test_declaration_valid_passes() -> None:
             name="sdk-adapter",
             external_sdk_requires={"anthropic": ">=0.40,<1"},
         ),
-        freechain_version="0.0.9",
+        freechain_version="0.1.0",
     )
 
 
@@ -56,7 +56,7 @@ def test_declaration_empty_name_raises() -> None:
         check_adapter_declaration(AdapterDeclaration(name="   "))
 
 
-@pytest.mark.parametrize("version", ["0.0.0", "0.1.0", "1.0.0"])
+@pytest.mark.parametrize("version", ["0.0.0", "0.2.0", "1.0.0"])
 def test_declaration_freechain_version_out_of_range_raises(version: str) -> None:
     with pytest.raises(ConformanceError, match="requires freechain"):
         check_adapter_declaration(
@@ -65,7 +65,7 @@ def test_declaration_freechain_version_out_of_range_raises(version: str) -> None
         )
 
 
-@pytest.mark.parametrize("version", ["0.0.1", "0.0.5", "0.0.99"])
+@pytest.mark.parametrize("version", ["0.1.0", "0.1.5", "0.1.99"])
 def test_declaration_freechain_version_in_range_passes(version: str) -> None:
     check_adapter_declaration(AdapterDeclaration(name="x"), freechain_version=version)
 

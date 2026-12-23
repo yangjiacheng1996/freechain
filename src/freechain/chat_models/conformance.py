@@ -53,7 +53,7 @@ __all__ = [
 CONTRACT_VERSION = "1"
 
 #: Default compatible freechain range for adapters built against this contract.
-FREECHAIN_VERSION_RANGE = ">=0.0.1,<0.1"
+FREECHAIN_VERSION_RANGE = ">=0.1,<0.2"
 
 
 class ConformanceError(AssertionError):
@@ -70,7 +70,7 @@ class AdapterDeclaration:
             (:data:`CONTRACT_VERSION`).
         freechain_requires: supported freechain version range — comma-separated
             clauses with ``>=`` / ``<=`` / ``>`` / ``<`` / ``==`` and dotted
-            numeric versions (e.g. ``">=0.0.1,<0.1"``).
+            numeric versions (e.g. ``">=0.1,<0.2"``).
         external_sdk_requires: optional vendor-SDK constraints (adapter-side
             only; freechain core ships no vendor SDK — Q65), e.g.
             ``{"anthropic": ">=0.40,<1"}``.  Empty for zero-SDK adapters.

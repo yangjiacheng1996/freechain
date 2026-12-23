@@ -48,7 +48,7 @@ from freechain.agents import create_harness_agent
 
 agent = create_harness_agent(
     model,
-    root_path="./workspace",          # 提供后才启用文件 / 搜索组件
+    root_path="./workspace",  # 提供后才启用文件 / 搜索组件
     skills_dirs=["./skills"],
     subagents=[...],
     memory_namespace=("app",),

@@ -11,7 +11,7 @@ from freechain.agents.middleware import SkillsMiddleware
 agent = create_agent(
     model,
     tools,
-    middleware=[SkillsMiddleware("./skills")],   # 目录或目录列表
+    middleware=[SkillsMiddleware("./skills")],  # 目录或目录列表
 )
 ```
 
@@ -26,7 +26,7 @@ agent = create_agent(
 from freechain.agents.middleware import SkillsAdapter
 
 adapter = SkillsAdapter("./skills", tool_prefix="skill_")
-agent = create_agent(model, tools=[*adapter.tools()])   # 每技能一个零参工具
+agent = create_agent(model, tools=[*adapter.tools()])  # 每技能一个零参工具
 # 或渐进披露：
 agent = create_agent(model, tools=[adapter.loader_tool()])
 ```

@@ -12,11 +12,11 @@ model = FakeChatModel(
     [
         AIMessage(content="", tool_calls=[{"id": "1", "name": "add", "args": {"a": 1, "b": 2}}]),
         AIMessage(content="3"),
-        ValueError("transient"),          # 也可回放异常
+        ValueError("transient"),  # 也可回放异常
     ],
-    review_response=AIMessage(content="DONE"),   # Goal 评审通道，不占主队列
+    review_response=AIMessage(content="DONE"),  # Goal 评审通道，不占主队列
 )
-model.calls      # 每次调用记录（messages / kwargs / stream），供断言
+model.calls  # 每次调用记录（messages / kwargs / stream），供断言
 ```
 
 - 回放消息序列 / 块序列 / 异常；`invoke` 自动聚合块、`stream` 逐块；

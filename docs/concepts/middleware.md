@@ -21,12 +21,13 @@ Middleware 是 freechain 的横切插件抽象：可靠性、治理、上下文�
 
 ```python
 class MyMiddleware(AgentMiddleware):
-    state_schema = MyState          # 声明状态字段（自动合并进 agent state）
-    tools = (my_tool,)              # 注入工具
-    def filter_tools(self, tools): ...   # 过滤 / 重排工具
-    def dynamic_prompt(self, state, runtime): ...   # 动态系统提示
+    state_schema = MyState  # 声明状态字段（自动合并进 agent state）
+    tools = (my_tool,)  # 注入工具
+
+    def filter_tools(self, tools): ...  # 过滤 / 重排工具
+    def dynamic_prompt(self, state, runtime): ...  # 动态系统提示
     def wrap_model_call(self, request, handler): ...  # 包裹模型调用
-    def wrap_tool_call(self, request, handler): ...   # 包裹工具调用
+    def wrap_tool_call(self, request, handler): ...  # 包裹工具调用
 ```
 
 - `ModelRequest` 携带 `messages` / `state` / `runtime` / `model` / `tools`，
@@ -44,9 +45,11 @@ class MyMiddleware(AgentMiddleware):
 ```python
 from freechain.agents import AgentMiddleware
 
+
 class CountCalls(AgentMiddleware):
     def __init__(self):
         self.calls = 0
+
     def wrap_model_call(self, request, handler):
         self.calls += 1
         return handler(request)

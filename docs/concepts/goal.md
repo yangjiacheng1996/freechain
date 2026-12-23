@@ -17,9 +17,9 @@ Goal 插件回答一个问题：**模型说做完了，真做完了吗？** 它�
 ```python
 from freechain.agents import create_agent, DefaultGoalReviewer, ModelGoalReviewer
 
-agent = create_agent(model, tools)                      # 缺省 ModelGoalReviewer（模型评审）
+agent = create_agent(model, tools)  # 缺省 ModelGoalReviewer（模型评审）
 agent = create_agent(model, tools, goal_reviewer=DefaultGoalReviewer())  # 零调用，直接 done
-agent = create_agent(model, tools, goal_reviewer=MyRuleReviewer())       # 任意自定义 judge
+agent = create_agent(model, tools, goal_reviewer=MyRuleReviewer())  # 任意自定义 judge
 ```
 
 - `ModelGoalReviewer`（缺省）：每次 idle 边界多一次独立模型调用；解析宽松

@@ -12,7 +12,7 @@ import sqlite3
 
 agent = create_agent(model, tools, checkpointer=MemorySaver())
 cfg = {"configurable": {"thread_id": "session-1"}}
-agent.invoke({"messages": [...]}, config=cfg)      # 同 thread 续跑 = 跨轮记忆
+agent.invoke({"messages": [...]}, config=cfg)  # 同 thread 续跑 = 跨轮记忆
 ```
 
 - `MemorySaver` 进程内 deepcopy；`SqliteSaver` / `AsyncSqliteSaver` 落盘跨进程；
@@ -26,9 +26,9 @@ agent.invoke({"messages": [...]}, config=cfg)      # 同 thread 续跑 = 跨轮�
 ```python
 from freegraph.contracts import Command
 
-agent.invoke({"messages": [...]}, config=cfg)          # 挂起在 interrupt 处
-state = agent.get_state(cfg)                            # state.interrupts[0].value 为载荷
-agent.invoke(Command(resume={"type": "approve"}), config=cfg)   # 恢复
+agent.invoke({"messages": [...]}, config=cfg)  # 挂起在 interrupt 处
+state = agent.get_state(cfg)  # state.interrupts[0].value 为载荷
+agent.invoke(Command(resume={"type": "approve"}), config=cfg)  # 恢复
 ```
 
 - 节点内 `interrupt(payload)` 挂起落盘；`Command(resume=value)` 恢复；

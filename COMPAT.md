@@ -14,6 +14,15 @@
 
 ---
 
+## 0. 冻结声明（M4 · 发起者已批准 2026-12-23）
+
+> 九个公共契约面（消息 / Tool / Model / Agent·Goal / Middleware / freegraph 映射 /
+> 配置映射 / Provider 适配器 / MCP 适配器）自首次公开发布（`0.1.0`）或首个外部
+> 依赖方接入起**冻结**。冻结后的不兼容变更必须：① 提案 → 发起者批准；② 更新
+> 本文件与 `CHANGELOG.md`；③ 补回归 / 差分测试后再合入。兼容新增（additive）
+> 不受限，但须登记对应行。明确不冻结的面与完整清单见
+> `harness/reports/public-contract-freeze-proposal.md`。
+
 ## 1. 消息体系（freechain.messages ↔ langchain_core.messages）
 
 | freechain | LangChain v1 | 状态 | 说明 / 理由 |

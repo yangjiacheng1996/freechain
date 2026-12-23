@@ -32,16 +32,16 @@ def get_weather(city: str) -> str:
 # 回放式假模型：先调用工具，再给最终答案
 model = FakeChatModel(
     [
-        AIMessage(content="", tool_calls=[
-            {"id": "1", "name": "get_weather", "args": {"city": "Beijing"}}
-        ]),
+        AIMessage(
+            content="", tool_calls=[{"id": "1", "name": "get_weather", "args": {"city": "Beijing"}}]
+        ),
         AIMessage(content="Beijing is sunny"),
     ]
 )
 
 agent = create_agent(model, [get_weather])
 result = agent.invoke({"messages": [HumanMessage("北京天气？")]})
-print(result["messages"][-1].content)   # Beijing is sunny
+print(result["messages"][-1].content)  # Beijing is sunny
 ```
 
 运行仓库示例（同样的闭环 + checkpoint 双轮记忆）：
@@ -58,10 +58,12 @@ from freechain.agents import create_agent
 from freechain.chat_models import init_chat_model
 from freechain.tools import tool
 
+
 @tool
 def get_weather(city: str) -> str:
     """Return the weather for a city."""
     return f"{city}: sunny"
+
 
 model = init_chat_model("deepseek:deepseek-flash", api_key="sk-...")
 # minimax：init_chat_model("minimax:MiniMax-M4", api_key="sk-...")
@@ -89,11 +91,11 @@ agent = create_agent(
     model,
     [get_weather, delete_file],
     middleware=[
-        ModelRetryMiddleware(max_retries=2),          # 模型调用失败自动重试
-        PIIMiddleware("email", strategy="redact"),    # 邮箱脱敏
+        ModelRetryMiddleware(max_retries=2),  # 模型调用失败自动重试
+        PIIMiddleware("email", strategy="redact"),  # 邮箱脱敏
         HumanInTheLoopMiddleware({"delete_file": True}),  # 删除前人工审批
     ],
-    checkpointer=MemorySaver(),   # HITL 中断恢复需要 checkpointer
+    checkpointer=MemorySaver(),  # HITL 中断恢复需要 checkpointer
 )
 ```
 

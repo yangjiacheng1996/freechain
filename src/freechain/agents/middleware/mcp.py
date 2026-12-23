@@ -110,7 +110,11 @@ class McpClient:
     ) -> None:
         self._transport = transport
         self.protocol_version = protocol_version
-        self.client_info = dict(client_info or {"name": "freechain", "version": "0.0.1"})
+        if client_info is None:
+            from freechain import __version__ as _fc_version
+
+            client_info = {"name": "freechain", "version": _fc_version}
+        self.client_info = dict(client_info)
         self._next_id = 0
         self._initialized = False
         self.server_info: Any = None

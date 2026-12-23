@@ -9,9 +9,10 @@
 ```python
 from freechain.tools import tool
 
+
 @tool
 def get_weather(city: str) -> str:
-    """Return the weather for a city."""   # docstring 即模型可见描述
+    """Return the weather for a city."""  # docstring 即模型可见描述
     return f"{city}: sunny"
 ```
 
@@ -26,9 +27,9 @@ def get_weather(city: str) -> str:
 from typing import Annotated
 from freechain.tools import InjectedToolCallId, ToolRuntime
 
+
 @tool
-def audit(msg: str, runtime: ToolRuntime,
-          tool_call_id: Annotated[str, InjectedToolCallId]) -> str:
+def audit(msg: str, runtime: ToolRuntime, tool_call_id: Annotated[str, InjectedToolCallId]) -> str:
     """Audit a message."""
     ...  # runtime.state / context / store / tool_call_id 均可用
 ```

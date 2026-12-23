@@ -24,9 +24,12 @@ from freechain.messages import AIMessage, HumanMessage, ToolMessage
 
 messages = [
     HumanMessage("北京天气？"),
-    AIMessage(content="", tool_calls=[
-        {"id": "1", "name": "get_weather", "args": {"city": "Beijing"}, "type": "tool_call"}
-    ]),
+    AIMessage(
+        content="",
+        tool_calls=[
+            {"id": "1", "name": "get_weather", "args": {"city": "Beijing"}, "type": "tool_call"}
+        ],
+    ),
     ToolMessage(content="Beijing: sunny", tool_call_id="1", status="success"),
     AIMessage(content="Beijing is sunny"),
 ]
@@ -44,8 +47,8 @@ messages = [
 ```python
 from freechain.messages import convert_to_messages, trim_messages, filter_messages
 
-convert_to_messages([{ "role": "user", "content": "hi" }])  # dict/tuple 归一化
-trim_messages(messages, max_tokens=100)   # last 策略
+convert_to_messages([{"role": "user", "content": "hi"}])  # dict/tuple 归一化
+trim_messages(messages, max_tokens=100)  # last 策略
 filter_messages(messages, include_types=["human"])
 ```
 

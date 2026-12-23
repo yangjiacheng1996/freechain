@@ -15,7 +15,7 @@ agent = create_agent(
     model,
     [delete_file],
     middleware=[HumanInTheLoopMiddleware({"delete_file": True})],
-    checkpointer=MemorySaver(),          # 必须
+    checkpointer=MemorySaver(),  # 必须
 )
 cfg = {"configurable": {"thread_id": "t1"}}
 agent.invoke({"messages": [HumanMessage("删掉 report.txt")]}, config=cfg)
@@ -45,12 +45,12 @@ agent.invoke(Command(resume={"type": "approve"}), config=cfg)
 ```python
 HumanInTheLoopMiddleware(
     {
-        "delete_file": True,                      # 全部决策允许
+        "delete_file": True,  # 全部决策允许
         "send_email": {"allowed_decisions": ["approve", "reject"]},
         "rm": {"when": lambda req: req.tool_call["args"].get("path", "").startswith("/etc")},
     },
     description_prefix="Tool execution requires approval",
-    edit_notice="...",                             # None 关闭 edit 提示
+    edit_notice="...",  # None 关闭 edit 提示
 )
 ```
 

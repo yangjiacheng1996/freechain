@@ -15,10 +15,12 @@ adapter = MCPToolAdapter(
 )
 # 或 HTTP：显式 URL / headers（OAuth 等认证请显式传 Bearer header）
 adapter = MCPToolAdapter(
-    transport=HttpMcpTransport("https://mcp.example.com/rpc", headers={"Authorization": "Bearer ..."}),
+    transport=HttpMcpTransport(
+        "https://mcp.example.com/rpc", headers={"Authorization": "Bearer ..."}
+    ),
 )
 
-agent = create_agent(model, adapter.tools())        # 懒拉取工具列表
+agent = create_agent(model, adapter.tools())  # 懒拉取工具列表
 # adapter.refresh() 显式重拉；adapter.close() 关闭传输
 ```
 

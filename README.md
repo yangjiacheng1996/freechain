@@ -5,7 +5,7 @@
 > 可持久化重放」的智能体，写成几十行 Python。
 
 **状态**：M1（主干）/ M2（provider 与结构化输出）/ M3（中间件与 Harness）已完成；
-首个能力版本目标 **0.1.0**（发起者已确认）。
+首个能力版本 **0.1.0**（版本号已提升，待发布）。
 
 > **独立实现声明**：freechain 为**完全独立实现**，非 LangChain Inc. 产品，与 LangChain Inc.
 > 无任何关联、未获其背书。LangChain / LangSmith / LangGraph 等名称仅用于描述性对照
@@ -93,10 +93,12 @@ from freechain.agents import create_agent
 from freechain.chat_models import init_chat_model
 from freechain.tools import tool
 
+
 @tool
 def get_weather(city: str) -> str:
     """Return the weather for a city."""
     return f"{city}: sunny"
+
 
 model = init_chat_model("deepseek:deepseek-flash", api_key="sk-...")
 agent = create_agent(model, [get_weather])

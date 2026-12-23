@@ -5,8 +5,8 @@
 ## 模型层
 
 ```python
-chunks = list(model.stream(messages))          # Iterator[AIMessageChunk]
-full = aggregate_message_chunks(chunks)        # 拼接为单个 AIMessage
+chunks = list(model.stream(messages))  # Iterator[AIMessageChunk]
+full = aggregate_message_chunks(chunks)  # 拼接为单个 AIMessage
 ```
 
 - `AIMessageChunk` 携带 `content` 增量与 `tool_call_chunks`（工具调用参数分片）；

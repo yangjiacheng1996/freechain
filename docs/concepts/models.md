@@ -38,7 +38,7 @@ from freechain.messages import AIMessage
 
 model = FakeChatModel(
     [AIMessage(content="ok"), ValueError("transient"), AIMessage(content="again")],
-    review_response=AIMessage(content="DONE"),   # Goal 评审通道（不占主队列）
+    review_response=AIMessage(content="DONE"),  # Goal 评审通道（不占主队列）
 )
 ```
 

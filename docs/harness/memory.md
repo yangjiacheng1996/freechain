@@ -6,7 +6,7 @@
 ## 用法
 
 ```python
-from freegraph.persistence import InMemoryStore   # 或 SqliteStore 落盘
+from freegraph.persistence import InMemoryStore  # 或 SqliteStore 落盘
 from freechain.agents import create_agent
 from freechain.agents.middleware import MemoryMiddleware
 
@@ -14,7 +14,7 @@ agent = create_agent(
     model,
     tools,
     middleware=[MemoryMiddleware(namespace=("app", "memories"))],
-    store=InMemoryStore(),                        # 必须提供 store
+    store=InMemoryStore(),  # 必须提供 store
 )
 ```
 

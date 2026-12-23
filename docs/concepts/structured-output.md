@@ -8,14 +8,17 @@ provider 原生与 tool-calling 双策略，按模型能力自动选择或显式
 ```python
 from pydantic import BaseModel
 
+
 class Answer(BaseModel):
     """A scored answer."""
+
     score: int
     reason: str
 
+
 structured = model.with_structured_output(Answer, method="json_schema")
 # method: "json_schema" | "json_object" | "tool_calling" | None(自动)
-value = structured.invoke(messages)   # → Answer 实例（校验失败抛 StructuredOutputError）
+value = structured.invoke(messages)  # → Answer 实例（校验失败抛 StructuredOutputError）
 ```
 
 - schema 支持 Pydantic `BaseModel` / `TypedDict` / JSON-schema dict；
@@ -29,7 +32,7 @@ value = structured.invoke(messages)   # → Answer 实例（校验失败抛 Stru
 ```python
 agent = create_agent(model, tools, response_format=Answer)
 result = agent.invoke({"messages": [...]})
-result["structured_response"]   # Answer 实例
+result["structured_response"]  # Answer 实例
 ```
 
 - `tool_calling` 策略：schema 作为额外工具暴露，模型调用后校验并替换为最终

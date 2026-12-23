@@ -34,7 +34,7 @@ continuation 消息回循环，否则收尾到 `after_agent*` → END。
 ```python
 agent = create_agent(model, [get_weather])
 result = agent.invoke({"messages": [HumanMessage("北京天气？")]})
-result["messages"]            # add_messages 归约后的完整历史
+result["messages"]  # add_messages 归约后的完整历史
 ```
 
 - State 只放**可序列化**数据（messages / structured_response / todo / 自定义键）；

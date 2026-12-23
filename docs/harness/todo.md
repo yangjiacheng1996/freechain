@@ -10,7 +10,7 @@ from freechain.agents.middleware import TodoListMiddleware
 
 agent = create_agent(model, tools, middleware=[TodoListMiddleware()])
 result = agent.invoke({"messages": [...]})
-result["todos"]   # [{"content": "...", "status": "pending|in_progress|completed"}, ...]
+result["todos"]  # [{"content": "...", "status": "pending|in_progress|completed"}, ...]
 ```
 
 - 注入 `write_todos` 工具（Pydantic 校验 `content` + 三态 `status`）；
