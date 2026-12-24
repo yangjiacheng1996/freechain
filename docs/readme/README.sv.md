@@ -1,14 +1,17 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **Inga konton · inga license keys · ingen aktiv utgående trafik · ingen
 > LangChain-beroende** — ett agentframework ovanpå freegraphs graf-runtime: skriv
 > agenter som använder verktyg, kan pausas för godkännande samt persisteras &
 > uppspelaras, i några dussin rader Python.
 
+![freechain badges](../assets/badges.svg)
+
 **Svenska** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**Status**: M1 (stam) / M2 (leverantörer & strukturerat utdata) / M3 (middleware &
-harness) klara; första capability-version **0.1.0** (version höjd, release väntar).
+**Status**: M1–M4 och den engelska dok-rundan klara; första capability-version **0.1.1** släppt (ersätter den yankade 0.1.0).
 
 > **Förklaring om oberoende implementering**: freechain är en **helt oberoende
 > implementering**, ingen produkt från LangChain Inc. och utan något samband med
@@ -201,3 +204,7 @@ Välj din väg:
 **Historisk not (Q94)**: PyPI `0.0.1` är en **namnreserverings-placeholder**
 (`import freechain` returnerar endast versionsnumret). Capability finns redan;
 placeholder bevaras som post och main branch ovan är sanningskällan.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

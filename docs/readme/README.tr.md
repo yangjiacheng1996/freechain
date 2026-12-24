@@ -1,15 +1,17 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **Sıfır hesap · sıfır license anahtarı · sıfır aktif dışa çıkış · sıfır LangChain
 > bağımlılığı** — freegraph grafik runtime'ının üstünde bir ajan framework'ü:
 > araçları kullanan, onay için durdurulabilen, kalıcılaştırılabilir ve tekrar
 > oynatılabilan ajanları birkaç onlarca satır Python ile yazın.
 
+![freechain badges](../assets/badges.svg)
+
 **Türkçe** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**Durum**: M1 (çekirdek gövde) / M2 (sağlayıcılar ve yapılandırılmış çıktı) / M3
-(ara katman ve harness) tamamlandı; ilk yetenek sürümü **0.1.0** (sürüm yükseltildi,
-yayın bekleniyor).
+**Durum**: M1–M4 ve İngilizce doküman turu tamamlandı; ilk yetenek sürümü **0.1.1** yayınlandı (yank edilmiş 0.1.0'ın yerini alır).
 
 > **Bağımsız uygulama bildirimi**: freechain **tamamen bağımsız bir uygulamadır**,
 > LangChain Inc. ürünü değildir ve onunla hiçbir ilişkisi yoktur. LangChain /
@@ -202,3 +204,7 @@ seçin:
 **Tarihi not (Q94)**: PyPI `0.0.1` bir **ad ayırma yer tutucudur**
 (`import freechain` yalnızca sürüm numarası döndürür). Yetenek artık mevcut; yer
 tutucu kayıt olarak korunur ve doğruluk kaynağı yukarıdaki ana dallır.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

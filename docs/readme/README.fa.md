@@ -1,15 +1,17 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **صفر حساب · صفر کلید لایسنس · صفر خروج شبکه فعال · صفر وابستگی به LangChain**
 > — یک فریمورک عامل روی runtime گرافی freegraph: عامل‌هایی بنویسید که از ابزارها
 > استفاده می‌کنند، برای تأیید متوقف می‌شوند و ماندگار و پخش‌شدنی هستند، با چند
 > ده خط پایتون.
 
+![freechain badges](../assets/badges.svg)
+
 **فارسی** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
 
-**وضعیت**: M1 (تنه اصلی) / M2 (ارائه‌دهندگان و خروجی ساخت‌یافته) / M3 (میانی‌افزارها
-و harness) کامل شد؛ نخستین نسخه توانمندی **0.1.0** (شماره نسخه بالا رفته، انتشار در
-انتظار).
+**وضعیت**: M1–M4 و دور مستندات انگلیسی کامل شد؛ نخستین نسخه توانمندی **0.1.1** منتشر شد (جایگزین 0.1.0 برداشته‌شده).
 
 > **بیانیه استقلال**: freechain یک **پیاده‌سازی کاملاً مستقل** است، نه محصول LangChain
 > Inc. و هیچ رابطه‌ای با آن ندارد. نام‌های LangChain / LangSmith / LangGraph فقط به
@@ -205,3 +207,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "هوای پکن؟"
 **یادداشت تاریخی (Q94)**: `0.0.1` در PyPI یک **جای‌نگهدار رزرو نام** است
 (`import freechain` فقط شماره نسخه برمی‌گرداند). توانمندی اکنون وجود دارد؛
 جای‌نگهدار به‌عنوان سابقه حفظ می‌شود و شاخه اصلی بالا منبع حقیقت است.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

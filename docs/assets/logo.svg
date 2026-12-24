@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="140" viewBox="0 0 520 140" role="img" aria-label="freechain 飞钱">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141238"/>
+      <stop offset="1" stop-color="#2D2A6E"/>
+    </linearGradient>
+    <radialGradient id="coin" cx="0.35" cy="0.3" r="0.9">
+      <stop offset="0" stop-color="#FDE68A"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#FDE68A"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="520" height="140" rx="18" fill="url(#bg)"/>
+  <!-- wings behind the coin -->
+  <path d="M63 60 C45 40 22 36 8 44 C22 50 30 58 32 68 C44 62 54 62 63 68 Z" fill="url(#wing)" opacity="0.95"/>
+  <path d="M127 60 C145 40 168 36 182 44 C168 50 160 58 158 68 C146 62 136 62 127 68 Z" fill="url(#wing)" opacity="0.95"/>
+  <!-- the round coin with square hole (圆形方孔钱) -->
+  <circle cx="95" cy="70" r="30" fill="url(#coin)"/>
+  <rect x="87" y="62" width="16" height="16" rx="2" fill="#141238"/>
+  <!-- centered U-arc air trails under the coin (not water waves) -->
+  <path d="M71 102 q24 14 48 0" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <path d="M79 113 q16 12 32 0" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  <!-- wordmark -->
+  <text x="210" y="72" font-size="40" font-weight="700" fill="#FFFFFF" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">freechain</text>
+  <text x="212" y="102" font-size="17" fill="#FDE68A" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">飞钱 · zero-account agent framework</text>
+</svg>

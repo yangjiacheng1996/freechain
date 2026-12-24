@@ -1,14 +1,16 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **صفر حسابات · صفر مفاتيح ترخيص · صفر خروج شبكي نشط · صفر اعتماد على LangChain**
 > — إطار وكلاء فوق مشغل freegraph الرسومبي: اكتب وكلاء يستخدمون الأدوات ويمكن
 > إيقافهم للموافقة والتخزين وإعادة التشغيل، بعشرات أسطر بايثون.
 
+![freechain badges](../assets/badges.svg)
+
 **العربية** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [فارسی](README.fa.md)
 
-**الحالة**: M1 (الجذع الأساسي) / M2 (مزودات ومخرجات مهيكلة) / M3 (وسائط وحزمة
-harness) مكتملة؛ أول إصدار قدرات **0.1.0** (رقم الإصدار رُفع، الإصدار العام في
-الانتظار).
+**الحالة**: اكتملت M1–M4 وجولة التوثيق الإنجليزي؛ صدرت أول إصدار قدرات **0.1.1** (يحل محل 0.1.0 المسحوب).
 
 > **بيان الاستقلالية**: freechain **تنفيذ مستقل تمامًا**، وليس منتجًا من LangChain
 > Inc. ولا علاقة له بها. أسماء LangChain / LangSmith / LangGraph تظهر فقط كمقارنة
@@ -198,3 +200,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "طقس بكين؟"
 **ملاحظة تاريخية (Q94)**: `0.0.1` على PyPI هو **عنصر حجز اسم** (`import freechain`
 يعيد رقم الإصدار فقط). القدرة موجودة الآن؛ يُحفظ عنصر الحجز كسجل، والفرع الرئيسي
 أعلاه هو مصدر الحقيقة.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

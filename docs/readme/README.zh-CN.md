@@ -1,13 +1,21 @@
 # freechain
 
-> **零账号 · 零 license key · 零主动出站 · 零 LangChain 依赖**
+![freechain · 飞钱 标志](../assets/logo.svg)
+
+> **freechain（飞钱）· 零账号 · 零 license key · 零主动出站 · 零 LangChain 依赖**
 > —— 构建在 freegraph 图运行内核之上的 Agent 框架：把「会用工具、可被审批中断、
 > 可持久化重放」的智能体，写成几十行 Python。
+>
+> **飞钱**：唐代「飞钱」是最早的汇兑凭证——此地存钱、凭券异地取钱，一条可验证
+> 的凭据链跨越山河。freechain 亦然：智能体的每一步都是可验证、可中断、可回放
+> 链条上的一环，而方向盘始终在人手里。
+
+![freechain badges](../assets/badges.svg)
 
 [English](../../README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**状态**：M1（主干）/ M2（provider 与结构化输出）/ M3（中间件与 Harness）已完成；
-首个能力版本 **0.1.0**（版本号已提升，待发布）。
+**状态**：M1–M4 与英文文档轮已完成；首个能力版本 **0.1.1** 已发布
+（取代被 yank 的 0.1.0）。
 
 > **独立实现声明**：freechain 为**完全独立实现**，非 LangChain Inc. 产品，与 LangChain Inc.
 > 无任何关联、未获其背书。LangChain / LangSmith / LangGraph 等名称仅用于描述性对照
@@ -204,3 +212,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 **历史说明（Q94）**：PyPI 上的 `0.0.1` 是**发行名占位版**（name-reservation
 placeholder，`import freechain` 仅返回版本号）。该能力现已具备；占位发布记录予以保留，
 当前主分支能力以上文为准。
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

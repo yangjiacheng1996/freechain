@@ -1,15 +1,17 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **Keine Konten · keine License-Keys · keine aktive Egress · keine LangChain-Abhängigkeit**
 > — Ein Agenten-Framework auf dem freegraph-Graph-Runtime: Agenten, die Werkzeuge
 > nutzen, für Freigaben pausierbar und persistent & replaybar, in wenigen Dutzend
 > Zeilen Python.
 
+![freechain badges](../assets/badges.svg)
+
 **Deutsch** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**Status**: M1 (Kern-Trunk) / M2 (Provider & strukturierte Ausgabe) / M3 (Middleware &
-Harness) abgeschlossen; erste Capability-Version **0.1.0** (Version erhöht, Release
-steht aus).
+**Status**: M1–M4 und die englische Doku-Runde abgeschlossen; erste Capability-Version **0.1.1** veröffentlicht (ersetzt die yankte 0.1.0).
 
 > **Hinweis zur unabhängigen Implementierung**: freechain ist eine **vollständig
 > unabhängige Implementierung**, kein Produkt von LangChain Inc., und steht in keiner
@@ -205,3 +207,7 @@ Inhaltsverzeichnis). Wähle deinen Pfad:
 Platzhalter** (`import freechain` gibt nur die Versionsnummer zurück). Die
 Capability existiert inzwischen; der Platzhalter bleibt als Record erhalten, die
 wahrheitsgemäße Quelle ist der Main-Branch oben.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

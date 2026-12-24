@@ -1,14 +1,17 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **アカウント不要 · ライセンスキー不要 · 能動的外部通信なし · LangChain 依存なし**
 > — freegraph のグラフランタイム上に構築されたエージェントフレームワーク。
 > ツールを使い、承認のために一時停止でき、永続化・再生可能なエージェントを
 > 数十行の Python で記述します。
 
+![freechain badges](../assets/badges.svg)
+
 **日本語** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**ステータス**：M1（コアトランク）/ M2（プロバイダと構造化出力）/ M3（ミドルウェアと
-Harness）完了；最初の能力バージョン **0.1.0**（バージョンは更新済み、リリース待ち）。
+**状態**：M1–M4 と英語ドキュメントラウンド完了；最初の能力バージョン **0.1.1** を公開（yank 済み 0.1.0 を置き換え）。
 
 > **独立実装宣言**：freechain は**完全な独立実装**であり、LangChain Inc. の製品では
 > なく、同社との関係も推薦もありません。LangChain / LangSmith / LangGraph などの名称は
@@ -198,3 +201,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京の天気は
 **歴史説明（Q94）**：PyPI の `0.0.1` は**名前予約プレースホルダ**です
 （`import freechain` はバージョン番号のみ返す）。能力はすでに存在します；
 プレースホルダ記録は保持され、現在の主ブランチの能力が上記のとおりです。
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

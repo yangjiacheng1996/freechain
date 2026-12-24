@@ -1,15 +1,17 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **Zero contas · zero license keys · zero egress ativo · zero dependência LangChain**
 > — Um framework de agentes sobre o runtime de grafos freegraph: escreva agentes que
 > usam ferramentas, podem ser pausados para aprovação e persistidos & reproduzidos,
 > em poucas dezenas de linhas de Python.
 
+![freechain badges](../assets/badges.svg)
+
 **Português (Brasil)** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**Status**: M1 (tronco central) / M2 (providers & saída estruturada) / M3
-(middleware & harness) concluídos; primeira versão de capacidade **0.1.0** (versão
-incrementada, lançamento pendente).
+**Status**: M1–M4 e a rodada de docs em inglês concluídos; primeira versão de capacidade **0.1.1** publicada (substitui a 0.1.0 yankada).
 
 > **Aviso de implementação independente**: freechain é uma **implementação
 > totalmente independente**, sem afiliação ou endosso da LangChain Inc. Os nomes
@@ -205,3 +207,7 @@ Escolha seu caminho:
 (`import freechain` retorna apenas o número da versão). A capacidade já existe; o
 placeholder é preservado como registro e o branch principal acima é a fonte da
 verdade.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

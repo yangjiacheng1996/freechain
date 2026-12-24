@@ -1,15 +1,17 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **Ноль аккаунтов · ноль license-ключей · ноль активного исходящего трафика · ноль
 > зависимости от LangChain** — фреймворк агентов поверх графового рантайма
 > freegraph: пишите агентов, которые используют инструменты, могут приостанавливаться
 > для одобрения и сохраняться/повторяться, в нескольких десятках строк Python.
 
+![freechain badges](../assets/badges.svg)
+
 **Русский** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**Статус**: M1 (стержень) / M2 (провайдеры и структурированный вывод) / M3
-(middleware и harness) завершены; первая версия возможностей **0.1.0** (версия
-повышена, релиз в ожидании).
+**Статус**: M1–M4 и раунд английской документации завершены; первая версия возможностей **0.1.1** опубликована (заменяет отозванную 0.1.0).
 
 > **Уведомление о независимой реализации**: freechain — **полностью независимая
 > реализация**, не продукт LangChain Inc. и без какой-либо связи с ней. Имена
@@ -204,3 +206,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "Погода в П
 **Историческое примечание (Q94)**: PyPI `0.0.1` — **заглушка резервирования имени**
 (`import freechain` возвращает только номер версии). Возможность уже существует;
 заглушка сохраняется как запись, а истина — главная ветка выше.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

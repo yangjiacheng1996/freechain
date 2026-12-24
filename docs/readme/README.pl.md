@@ -1,15 +1,17 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **Zero kont · zero license keys · zero aktywnego ruchu na zewnątrz · zero zależności
 > od LangChain** — framework agentów nad grafowym runtime freegraph: pisz agentów,
 > którzy używają narzędzi, mogą być wstrzymywani do akceptacji oraz utrwalani i
 > odtwarzani, w kilka dziesiątek linii Pythona.
 
+![freechain badges](../assets/badges.svg)
+
 **Polski** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**Status**: M1 (trzeń) / M2 (providerzy i ustrukturyzowane wyjście) / M3 (middleware
-i harness) zakończone; pierwsza wersja możliwości **0.1.0** (wersja podniesiona,
-publikacja w oczekiwaniu).
+**Status**: M1–M4 i runda dokumentacji angielskiej zakończone; pierwsza wersja możliwości **0.1.1** wydana (zastępuje wycofaną 0.1.0).
 
 > **Załącznik o niezależnej implementacji**: freechain to **w pełni niezależna
 > implementacja**, nie produkt LangChain Inc. i bez powiązań z nią. Nazwy LangChain /
@@ -206,3 +208,7 @@ Wybierz ścieżkę:
 **Nota historyczna (Q94)**: PyPI `0.0.1` to **placeholder rezerwacji nazwy**
 (`import freechain` zwraca tylko numer wersji). Możliwość już istnieje; placeholder
 zachowany jako zapis, a prawdą jest gałąź główna powyżej.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

@@ -1,9 +1,13 @@
 # freechain
 
+![freechain · 飞钱 logo](docs/assets/logo.svg)
+
 > **Zero accounts · zero license keys · zero active egress · zero LangChain dependency**
 > — An agent framework on top of the freegraph graph runtime: write agents that use
 > tools, can be paused for approval, and can be persisted & replayed, in a few dozen
 > lines of Python.
+
+![freechain badges](docs/assets/badges.svg)
 
 **English** · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-TW.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Deutsch](docs/readme/README.de.md) · [Français](docs/readme/README.fr.md) · [Español](docs/readme/README.es.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [Русский](docs/readme/README.ru.md) · [Polski](docs/readme/README.pl.md) · [Nederlands](docs/readme/README.nl.md) · [Svenska](docs/readme/README.sv.md) · [Türkçe](docs/readme/README.tr.md) · [العربية](docs/readme/README.ar.md) · [فارسی](docs/readme/README.fa.md)
 
@@ -204,3 +208,7 @@ Full docs entry: **[`docs/en/index.md`](docs/en/index.md)** (English; Overview +
 **Historical note (Q94)**: PyPI `0.0.1` is a **name-reservation placeholder**
 (`import freechain` returns only the version number). The capability now exists; the
 placeholder record is preserved, and the main branch above is the source of truth.
+
+License: MIT
+
+![freechain star history](docs/assets/star-history.svg)

@@ -1,15 +1,17 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **Nul accounts · nul license keys · nul actieve egress · nul LangChain-afhankelijkheid**
 > — Een agent-framework bovenop de freegraph graph-runtime: schrijf agents die
 > gereedschap gebruiken, voor goedkeuring kunnen pauzeren, persistent en replaybaar
 > zijn, in een paar dozijn regels Python.
 
+![freechain badges](../assets/badges.svg)
+
 **Nederlands** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**Status**: M1 (kerstam) / M2 (providers & gestructureerde output) / M3 (middleware &
-harness) voltooid; eerste capability-versie **0.1.0** (versie verhoogd, release in
-wachting).
+**Status**: M1–M4 en de Engelse docs-ronde afgerond; eerste capability-versie **0.1.1** uitgebracht (vervangt de ge-yankte 0.1.0).
 
 > **Verklaring van onafhankelijke implementatie**: freechain is een **volledig
 > onafhankelijke implementatie**, geen product van LangChain Inc. en zonder enige
@@ -205,3 +207,7 @@ inhoudsopgave). Kies je pad:
 (`import freechain` geeft alleen het versienummer terug). De capaciteit bestaat
 intussen; de placeholder blijft als record staan en de main branch hierboven is de
 bron van waarheid.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

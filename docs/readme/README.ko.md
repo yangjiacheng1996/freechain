@@ -1,13 +1,16 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **계정 없음 · 라이선스 키 없음 · 능동적 외부 통신 없음 · LangChain 의존성 없음**
 > — freegraph 그래프 런타임 위에 구축된 에이전트 프레임워크: 도구를 쓰고, 승인을 위해
 > 일시 정지할 수 있고, 영속화·재생 가능한 에이전트를 수십 줄의 Python 으로 작성합니다.
 
+![freechain badges](../assets/badges.svg)
+
 **한국어** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**상태**: M1(코어 트렁크) / M2(프로바이더와 구조화 출력) / M3(미들웨어와 Harness)
-완료; 첫 기능 버전 **0.1.0**(버전 번호는 반영됨, 릴리스 대기).
+**상태**: M1–M4 및 영어 문서 라운드 완료; 최초 기능 버전 **0.1.1** 릴리스 (yank 된 0.1.0 대체).
 
 > **독립 구현 선언**: freechain 은 **완전한 독립 구현**이며 LangChain Inc. 제품이
 > 아니고, 이 회사와 어떤 관계나 추천도 없습니다. LangChain / LangSmith / LangGraph 등
@@ -196,3 +199,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "베이징 날씨�
 **역사 설명(Q94)**: PyPI 의 `0.0.1` 은 **이름 예약 자리표시자**입니다
 (`import freechain` 은 버전 번호만 반환). 기능은 이미 존재합니다; 자리표시자 기록은
 보존되며, 현재 main 브랜치의 기능이 위와 같습니다.
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)

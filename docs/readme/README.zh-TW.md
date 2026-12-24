@@ -1,13 +1,16 @@
 # freechain
 
+![freechain · 飞钱 logo](../assets/logo.svg)
+
 > **零帳號 · 零 license key · 零主動出站 · 零 LangChain 依賴**
 > —— 構建在 freegraph 圖運行內核之上的 Agent 框架：把「會用工具、可被審批中斷、
 > 可持久化重放」的智能體，寫成幾十行 Python。
 
+![freechain badges](../assets/badges.svg)
+
 **繁體中文** · [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [Svenska](README.sv.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
-**狀態**：M1（主幹）/ M2（provider 與結構化輸出）/ M3（中間件與 Harness）已完成；
-首個能力版本 **0.1.0**（版本號已提升，待發布）。
+**狀態**：M1–M4 與英文文件輪已完成；首個能力版本 **0.1.1** 已發布（取代被 yank 的 0.1.0）。
 
 > **獨立實現聲明**：freechain 為**完全獨立實現**，非 LangChain Inc. 產品，與 LangChain Inc.
 > 無任何關聯、未獲其背書。LangChain / LangSmith / LangGraph 等名稱僅用於描述性對照
@@ -190,3 +193,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天氣？"}]
 **歷史說明（Q94）**：PyPI 上的 `0.0.1` 是**發行名佔位版**（name-reservation
 placeholder，`import freechain` 僅返回版本號）。該能力現已具備；佔位發布記錄予以保留，
 當前主分支能力以上文為準。
+
+License: MIT
+
+![freechain star history](../assets/star-history.svg)
