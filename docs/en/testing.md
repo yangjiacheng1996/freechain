@@ -19,7 +19,7 @@ model = FakeChatModel(
         AIMessage(content="3"),
         ValueError("transient"),  # exceptions can be replayed too
     ],
-    review_response=AIMessage(content="DONE"),  # Goal review channel (does not consume the main queue)
+    review_response=AIMessage(content="DONE"),  # Goal review channel (off main queue)
 )
 model.calls  # record of every call (messages / kwargs / stream), for assertions
 ```

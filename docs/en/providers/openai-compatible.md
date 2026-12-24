@@ -14,7 +14,7 @@ from freechain.chat_models import init_chat_model, register_chat_model
 
 model = init_chat_model("deepseek:deepseek-flash", api_key="sk-...")
 model = init_chat_model("openai:gpt-4o", api_key="sk-...", base_url="https://...")
-model = init_chat_model("openai:gpt-4o", api_key="sk-...", temperature=0)  # default request parameters
+model = init_chat_model("openai:gpt-4o", api_key="sk-...", temperature=0)  # default params
 ```
 
 - Built-in presets: `openai` / `deepseek` / `minimax` (default base_url + known

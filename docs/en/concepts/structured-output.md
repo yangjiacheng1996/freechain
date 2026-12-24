@@ -24,7 +24,7 @@ class Answer(BaseModel):
 
 structured = model.with_structured_output(Answer, method="json_schema")
 # method: "json_schema" | "json_object" | "tool_calling" | None(auto)
-value = structured.invoke(messages)  # → an Answer instance (raises StructuredOutputError on validation failure)
+value = structured.invoke(messages)  # → Answer instance (raises on validation failure)
 ```
 
 - The schema accepts Pydantic `BaseModel` / `TypedDict` / JSON-schema dicts;

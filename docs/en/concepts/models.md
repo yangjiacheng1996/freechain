@@ -46,7 +46,7 @@ from freechain.messages import AIMessage
 
 model = FakeChatModel(
     [AIMessage(content="ok"), ValueError("transient"), AIMessage(content="again")],
-    review_response=AIMessage(content="DONE"),  # Goal review channel (does not consume the main queue)
+    review_response=AIMessage(content="DONE"),  # Goal review channel (off main queue)
 )
 ```
 

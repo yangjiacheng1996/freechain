@@ -26,7 +26,7 @@ up, preventing "false completion".
 from freechain.agents import create_agent, DefaultGoalReviewer, ModelGoalReviewer
 
 agent = create_agent(model, tools)  # default ModelGoalReviewer (model-based review)
-agent = create_agent(model, tools, goal_reviewer=DefaultGoalReviewer())  # zero calls, straight to done
+agent = create_agent(model, tools, goal_reviewer=DefaultGoalReviewer())  # zero calls, done
 agent = create_agent(model, tools, goal_reviewer=MyRuleReviewer())  # any custom judge
 ```
 
