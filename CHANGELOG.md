@@ -7,7 +7,15 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
 `import freechain` 仅返回版本号）；该占位记录予以保留（Q94），实际能力
 以下方条目为准。
 
-## [Unreleased] — 文档体系定稿（docs-only，无代码变更）
+## [0.1.2] — 2026-12-24 — 品牌定稿 + Goal 评审前缀对齐
+
+- **Goal 评审前缀对齐（perf）**：`ModelGoalReviewer` 复用与主循环相同的
+  system 前缀发起评审调用 → 厂商前缀 KV cache 命中，评审边际成本降到
+  后缀 prefill + 评审响应 decode（旧实现前缀第 0 token 分叉、缓存全 miss）；
+  回归测试断言前缀对齐（`FakeChatModel.review_calls`）。
+- **飞钱品牌定稿**：logo（圆形方孔钱 + 双翅 + 居中 U 型气浪线）、badges
+  （Python ≥3.11 / release / license）、star 图；零依赖生成器
+  `docs/assets/gen_brand_svgs.py`；根 README + 15 翻译全量铺开。
 
 - **英文文档轮完成**：新增 `docs/en/` 英文镜像 26 章（入口 5 + concepts 9 +
   harness 10 + providers 2）；术语对齐 COMPAT.md；代码块与中文源结构逐字节

@@ -117,7 +117,7 @@ def _badge(label: str, value: str, color: str) -> tuple[str, float]:
 def gen_badges() -> str:
     badges = [
         ("Python", ">=3.11", CORE),
-        ("release", "0.1.1", HARNESS),
+        ("release", "0.1.2", HARNESS),
         ("license", "MIT", CORE),
     ]
     pieces = []

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "freechain"
-version = "0.1.1"
+version = "0.1.2"
 description = "Zero-account, zero-license-key LangChain replacement — framework layer on top of the FreeGraph runtime kernel."
 readme = "README.md"
 requires-python = ">=3.11"
