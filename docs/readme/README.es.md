@@ -151,7 +151,7 @@ Más ejemplos ejecutables: [`examples/middleware_tour.py`](../../examples/middle
 - **Instalación**: Python ≥ 3.11; dependencias base solo `freegraph` / `pydantic` /
   `httpx` / `anyio` (cero SDK de vendor, cero dependencia de LangChain). PyPI
   aloja actualmente el placeholder `0.0.1`; la versión de capacidad seguirá como
-  `0.1.0`.
+  `0.1.1` (la 0.1.0 fue yankeda).
 - **Ruta**: leer un ejemplo (10 líneas) → cambiar a un modelo real → adjuntar
   middleware según se necesite; posible sin leer el código fuente (README +
   `COMPAT.md` + ejemplos son toda la superficie).
@@ -202,7 +202,7 @@ Elige tu ruta:
 - **M2 ✅**: capa de provider & salida estructurada (incl. smoke live);
 - **M3 ✅**: suite de middleware & harness + E2E en entorno real;
 - **M4 (en curso)**: compatibilidad, docs y preparación de lanzamiento — freeze del
-  contrato público (aprobado), CHANGELOG, madurez 0.1.0 y revisión de gates.
+  contrato público (aprobado), CHANGELOG, lanzamiento 0.1.1 (0.1.0 yankeda) y revisión de gates.
 
 **Nota histórica (Q94)**: PyPI `0.0.1` es un **placeholder de reserva de nombre**
 (`import freechain` solo devuelve el número de versión). La capacidad ya existe; el

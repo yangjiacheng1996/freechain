@@ -150,7 +150,7 @@ Weitere lauffähige Beispiele: [`examples/middleware_tour.py`](../../examples/mi
 
 - **Installation**: Python ≥ 3.11; Basis-Abhängigkeiten nur `freegraph` / `pydantic` /
   `httpx` / `anyio` (kein Vendor-SDK, keine LangChain-Abhängigkeit). PyPI führt
-  derzeit den Platzhalter `0.0.1`; die Capability-Version folgt als `0.1.0`.
+  derzeit den Platzhalter `0.0.1`; die Capability-Version erschien als `0.1.1` (0.1.0 yankt).
 - **Pfad**: ein Beispiel (10 Zeilen) lesen → echtes Modell einsetzen → bei Bedarf
   Middleware anhängen; ohne Quellcode-Lesecompletion möglich (README + `COMPAT.md` +
   Beispiele sind die gesamte Oberfläche).
@@ -201,7 +201,7 @@ Inhaltsverzeichnis). Wähle deinen Pfad:
 - **M2 ✅**: Provider-Schicht & strukturierte Ausgabe (inkl. Live-Smoke-Tests);
 - **M3 ✅**: Middleware- & Harness-Suite + Realumgebungs-E2E;
 - **M4 (laufend)**: Kompatibilität, Doku & Release-Vorbereitung – Freeze des
-  öffentlichen Vertrags (genehmigt), CHANGELOG, 0.1.0-Release-Reife & Gate-Review.
+  öffentlichen Vertrags (genehmigt), CHANGELOG, Release 0.1.1 (0.1.0 yankt) & Gate-Review.
 
 **Historischer Hinweis (Q94)**: PyPI `0.0.1` ist ein **Namensreservierungs-
 Platzhalter** (`import freechain` gibt nur die Versionsnummer zurück). Die

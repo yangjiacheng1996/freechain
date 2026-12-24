@@ -149,7 +149,7 @@ funktionsdemor under [`examples/features/`](../../examples/features).
 
 - **Installation**: Python ≥ 3.11; basberoenden endast `freegraph` / `pydantic` /
   `httpx` / `anyio` (noll leverantörs-SDK, noll LangChain-beroende). PyPI har för
-  närvarande platshållaren `0.0.1`; capability-versionen följer som `0.1.0`.
+  närvarande platshållaren `0.0.1`; capability-versionen kom som `0.1.1` (0.1.0 yankad).
 - **Väg**: läs ett exempel (10 rader) → byt till riktig modell → koppla middleware
   vid behov; möjligt utan att läsa källkoden (README + `COMPAT.md` + exempel är hela
   ytan).
@@ -199,7 +199,7 @@ Välj din väg:
 - **M2 ✅**: provider-lager & strukturerat utdata (inkl. live smoke);
 - **M3 ✅**: middleware- & harness-svit + verklig miljö-E2E;
 - **M4 (pågående)**: kompatibilitet, dokumentation & release-förberedelse — frysning
-  av det offentliga kontraktet (godkänt), CHANGELOG, 0.1.0-mognad & gate-granskning.
+  av det offentliga kontraktet (godkänt), CHANGELOG, release 0.1.1 (0.1.0 yankad) & gate-granskning.
 
 **Historisk not (Q94)**: PyPI `0.0.1` är en **namnreserverings-placeholder**
 (`import freechain` returnerar endast versionsnumret). Capability finns redan;

@@ -142,7 +142,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天氣？"}]
 
 - **安裝**：Python ≥ 3.11；基礎依賴僅 `freegraph` / `pydantic` / `httpx` / `anyio`
   （零廠商 SDK、零 LangChain 依賴）。PyPI 當前為 `0.0.1` 佔位版；能力版本隨
-  `0.1.0` 發布，當前可從倉庫直接安裝使用。
+  `0.1.1` 發布（0.1.0 已 yank），以 `pip install freechain` 直接安裝使用。
 - **上手路徑**：讀一個範例（10 行）→ 換真實模型 → 按需掛中間件；不讀原始碼也能
   完成（本 README + `COMPAT.md` + 範例即全部介面）。
 - **AI 智能體輔助編程友好**：介面命名與 LangChain v1 對齊、單一入口
@@ -187,8 +187,8 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天氣？"}]
 - **M1 ✅**：最小 ReAct 主幹縱向切片；
 - **M2 ✅**：provider 層與結構化輸出（含 live 冒煙）；
 - **M3 ✅**：中間件與 Harness 全套 + 真實環境 E2E；
-- **M4（進行中）**：相容、文件與發布準備——公共契約凍結（已批准）、CHANGELOG、
-  0.1.0 發布準備與門禁複核。
+- **M4 ✅**：相容、文件與發布準備——公共契約凍結（已批准）、CHANGELOG、
+  0.1.1 發布完成（0.1.0 已 yank）與門禁複核；英文文件輪已完成。
 
 **歷史說明（Q94）**：PyPI 上的 `0.0.1` 是**發行名佔位版**（name-reservation
 placeholder，`import freechain` 僅返回版本號）。該能力現已具備；佔位發布記錄予以保留，

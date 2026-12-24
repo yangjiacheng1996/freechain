@@ -119,9 +119,6 @@ def gen_badges() -> str:
         ("Python", ">=3.11", CORE),
         ("release", "0.1.1", HARNESS),
         ("license", "MIT", CORE),
-        ("deps", "4 · zero vendor SDK", MIDDLEWARE),
-        ("egress", "zero active", HARNESS),
-        ("accounts", "zero", PROVIDER),
     ]
     pieces = []
     x = 0.0

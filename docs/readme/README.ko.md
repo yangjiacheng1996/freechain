@@ -146,7 +146,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "베이징 날씨�
 
 - **설치**: Python ≥ 3.11; 기본 의존성은 `freegraph` / `pydantic` / `httpx` / `anyio`
   뿐(벤더 SDK 제로, LangChain 의존성 제로). PyPI 현정은 `0.0.1` 자리표시자; 기능
-  버전은 `0.1.0` 으로 릴리스 예정.
+  버전은 `0.1.1` 으로 릴리스 완료 (0.1.0 은 yank 됨).
 - **학습 경로**: 예제 하나(10 줄) 읽기 → 실제 모델로 교체 → 필요 시 미들웨어 장착;
   소스를 읽지 않고도 완료 가능(본 README + `COMPAT.md` + 예제가 전체 표면).
 - **AI 보조 코딩에 친화적**: LangChain v1 과 맞춘 명명, 단일入口 `create_agent`,
@@ -194,7 +194,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "베이징 날씨�
 - **M2 ✅**: 프로바이더 계층과 구조화 출력(live 스모크 포함);
 - **M3 ✅**: 미들웨어와 Harness 풀세트 + 실환경 E2E;
 - **M4(진행 중)**: 호환·문서·릴리스 준비——공개 계약 동결(승인됨), CHANGELOG,
-  0.1.0 릴리스 준비와 게이트 재확인.
+  0.1.1 릴리스 완료(0.1.0 yank)와 게이트 재확인.
 
 **역사 설명(Q94)**: PyPI 의 `0.0.1` 은 **이름 예약 자리표시자**입니다
 (`import freechain` 은 버전 번호만 반환). 기능은 이미 존재합니다; 자리표시자 기록은

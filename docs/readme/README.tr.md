@@ -149,7 +149,7 @@ Diğer çalıştırılabilir örnekler: [`examples/middleware_tour.py`](../../ex
 
 - **Kurulum**: Python ≥ 3.11; temel bağımlılıklar yalnızca `freegraph` / `pydantic` /
   `httpx` / `anyio` (sıfır vendor SDK, sıfır LangChain bağımlılığı). PyPI şu an `0.0.1`
-  yer tutucuyu barındırıyor; yetenek sürümü `0.1.0` olarak izleyecek.
+  yer tutucuyu barındırıyor; yetenek sürümü `0.1.1` olarak yayınlandı (0.1.0 yank edildi).
 - **Yol**: bir örneği okuyun (10 satır) → gerçek modele geçin → ihtiyaç duydukça
   middleware ekleyin; kaynak kodu okumadan da mümkün (README + `COMPAT.md` +
   örnekler tüm yüzeydir).
@@ -199,7 +199,7 @@ seçin:
 - **M2 ✅**: sağlayıcı katmanı ve yapılandırılmış çıktı (live smoke dahil);
 - **M3 ✅**: middleware ve harness seti + gerçek ortam E2E;
 - **M4 (sürüyor)**: uyumluluk, belgeler ve yayın hazırlığı — kamu sözleşmesi dondurma
-  (onaylandı), CHANGELOG, 0.1.0 olgunluğu ve geçit incelemesi.
+  (onaylandı), CHANGELOG, 0.1.1 yayını (0.1.0 yank edildi) ve geçit incelemesi.
 
 **Tarihi not (Q94)**: PyPI `0.0.1` bir **ad ayırma yer tutucudur**
 (`import freechain` yalnızca sürüm numarası döndürür). Yetenek artık mevcut; yer

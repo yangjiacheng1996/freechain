@@ -12,7 +12,7 @@
 **English** · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-TW.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Deutsch](docs/readme/README.de.md) · [Français](docs/readme/README.fr.md) · [Español](docs/readme/README.es.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [Русский](docs/readme/README.ru.md) · [Polski](docs/readme/README.pl.md) · [Nederlands](docs/readme/README.nl.md) · [Svenska](docs/readme/README.sv.md) · [Türkçe](docs/readme/README.tr.md) · [العربية](docs/readme/README.ar.md) · [فارسی](docs/readme/README.fa.md)
 
 **Status**: M1 (core trunk) / M2 (providers & structured output) / M3 (middleware &
-harness) complete; first capability version **0.1.0** (version bumped, release pending).
+harness) complete; first capability version **0.1.1** released (supersedes the yanked 0.1.0).
 
 > **Independent implementation notice**: freechain is a **fully independent
 > implementation**, not a LangChain Inc. product, and has no affiliation with or
@@ -152,7 +152,7 @@ the 24 per-feature demos under [`examples/features/`](examples/features).
 
 - **Install**: Python ≥ 3.11; base deps are only `freegraph` / `pydantic` / `httpx` /
   `anyio` (zero vendor SDK, zero LangChain dependency). PyPI currently hosts the
-  `0.0.1` placeholder; the capability release follows as `0.1.0`.
+  `0.0.1` placeholder; the capability release shipped as `0.1.1` (0.1.0 yanked).
 - **Path**: read one example (10 lines) → swap in a real model → attach middleware
   as needed; no source reading required (README + `COMPAT.md` + examples are the
   whole surface).

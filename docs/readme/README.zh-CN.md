@@ -145,7 +145,7 @@ print(agent.invoke({"messages": [{"role": "user", "content": "北京天气？"}]
 
 - **安装**：Python ≥ 3.11；基础依赖仅 `freegraph` / `pydantic` / `httpx` / `anyio`
   （零厂商 SDK、零 LangChain 依赖）。PyPI 当前为 `0.0.1` 占位版；能力版本随
-  `0.1.0` 发布，当前可从仓库直接安装使用。
+  `0.1.1` 发布（0.1.0 已 yank），`pip install freechain` 直接安装使用。
 - **上手路径**：读一个示例（10 行）→ 换真实模型 → 按需挂中间件；不读源码也能
   完成（本 README + `COMPAT.md` + 示例即全部接口面）。
 - **AI 智能体辅助编程友好**：接口命名与 LangChain v1 对齐、单一入口

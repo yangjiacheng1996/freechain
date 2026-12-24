@@ -151,7 +151,7 @@ Meer uitvoerbare voorbeelden: [`examples/middleware_tour.py`](../../examples/mid
 - **Installatie**: Python ≥ 3.11; basisafhankelijkheden alleen `freegraph` /
   `pydantic` / `httpx` / `anyio` (nul vendor-SDK, nul LangChain-afhankelijkheid).
   PyPI herbergt momenteel de placeholder `0.0.1`; de capability-versie volgt als
-  `0.1.0`.
+  `0.1.1` (de 0.1.0 is ge-yankt).
 - **Pad**: één voorbeeld lezen (10 regels) → overschakelen naar een echt model → bij
   behoefte middleware koppelen; mogelijk zonder broncode te lezen (README +
   `COMPAT.md` + voorbeelden zijn het hele oppervlak).
@@ -201,7 +201,7 @@ inhoudsopgave). Kies je pad:
 - **M2 ✅**: provider-laag & gestructureerde output (incl. live smoke);
 - **M3 ✅**: middleware- & harness-suite + real-world E2E;
 - **M4 (lopend)**: compatibiliteit, docs & release-voorbereiding — bevriezing van het
-  openbare contract (goedgekeurd), CHANGELOG, 0.1.0-rijpheid & gate-review.
+  openbare contract (goedgekeurd), CHANGELOG, release 0.1.1 (0.1.0 ge-yankt) & gate-review.
 
 **Historische noot (Q94)**: PyPI `0.0.1` is een **naamreserverings-placeholder**
 (`import freechain` geeft alleen het versienummer terug). De capaciteit bestaat

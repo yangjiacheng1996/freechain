@@ -151,7 +151,7 @@ oraz 24 demo funkcji w [`examples/features/`](../../examples/features).
 
 - **Instalacja**: Python ≥ 3.11; zależności bazowe wyłącznie `freegraph` / `pydantic`
   / `httpx` / `anyio` (zero SDK dostawcy, zero zależności od LangChain). PyPI
-  przechowuje obecnie placeholder `0.0.1`; wersja możliwości nastąpi jako `0.1.0`.
+  przechowuje obecnie placeholder `0.0.1`; wersja możliwości wyszła jako `0.1.1` (0.1.0 wycofana).
 - **Ścieżka**: przeczytać jeden przykład (10 linii) → podmienić na prawdziwy model →
   dołączyć middleware w razie potrzeby; możliwe bez czytania kodu źródłowego (README +
   `COMPAT.md` + przykłady to cała powierzchnia).
@@ -203,7 +203,7 @@ Wybierz ścieżkę:
 - **M2 ✅**: warstwa providerów i ustrukturyzowane wyjście (w tym live smoke);
 - **M3 ✅**: zestaw middleware i harness + E2E w realnym środowisku;
 - **M4 (w toku)**: kompatybilność, dokumentacja i przygotowanie publikacji — zamrożenie
-  publicznego kontraktu (zatwierdzone), CHANGELOG, dojrzałość 0.1.0 i przegląd gate'ów.
+  publicznego kontraktu (zatwierdzone), CHANGELOG, wydanie 0.1.1 (0.1.0 wycofana) i przegląd gate'ów.
 
 **Nota historyczna (Q94)**: PyPI `0.0.1` to **placeholder rezerwacji nazwy**
 (`import freechain` zwraca tylko numer wersji). Możliwość już istnieje; placeholder

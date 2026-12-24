@@ -150,7 +150,7 @@ demos de funções em [`examples/features/`](../../examples/features).
 
 - **Instalação**: Python ≥ 3.11; dependências base apenas `freegraph` / `pydantic` /
   `httpx` / `anyio` (zero SDK de vendor, zero dependência LangChain). O PyPI hospeda
-  atualmente o placeholder `0.0.1`; a versão de capacidade seguirá como `0.1.0`.
+  atualmente o placeholder `0.0.1`; a versão de capacidade saiu como `0.1.1` (a 0.1.0 foi yankada).
 - **Caminho**: ler um exemplo (10 linhas) → trocar por um modelo real → acoplar
   middleware conforme necessário; possível sem ler o código-fonte (README +
   `COMPAT.md` + exemplos são toda a superfície).
@@ -201,7 +201,7 @@ Escolha seu caminho:
 - **M2 ✅**: camada de provider & saída estruturada (incl. smoke live);
 - **M3 ✅**: suite de middleware & harness + E2E em ambiente real;
 - **M4 (em curso)**: compatibilidade, docs e preparação de lançamento — freeze do
-  contrato público (aprovado), CHANGELOG, maturidade 0.1.0 e revisão de gates.
+  contrato público (aprovado), CHANGELOG, lançamento 0.1.1 (0.1.0 yankada) e revisão de gates.
 
 **Nota histórica (Q94)**: o PyPI `0.0.1` é um **placeholder de reserva de nome**
 (`import freechain` retorna apenas o número da versão). A capacidade já existe; o
