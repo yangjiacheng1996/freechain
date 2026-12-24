@@ -81,8 +81,17 @@ class ModelGoalReviewer:
     ``continue`` signal and otherwise treats the objective as met.
     """
 
-    def __init__(self, model: BaseChatModel) -> None:
+    def __init__(
+        self,
+        model: BaseChatModel,
+        system_messages: Sequence[BaseMessage] | None = None,
+    ) -> None:
         self._model = model
+        # Prefix-align the review call with the agent's own model calls
+        # (same leading system messages) so vendor prefix KV caches hit:
+        # the review input then shares the exact prefix of the loop's last
+        # request and only the review suffix is prefilled fresh.
+        self._system = list(system_messages or ())
 
     def review(self, messages: Sequence[BaseMessage], objective: str) -> Verdict:
         prompt = (
@@ -99,7 +108,7 @@ class ModelGoalReviewer:
             content=prompt,
             additional_kwargs={GOAL_REVIEW_MARKER: True},
         )
-        response = self._model.invoke([*messages, review_request])
+        response = self._model.invoke([*self._system, *messages, review_request])
         text = response.text if isinstance(response, AIMessage) else str(response.content)
         if "continue" in text.lower():
             return Verdict(status="continue", reason=text)

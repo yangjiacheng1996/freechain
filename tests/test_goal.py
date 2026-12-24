@@ -19,7 +19,7 @@ from freechain.agents.goal import (
     extract_objective,
 )
 from freechain.chat_models import FakeChatModel
-from freechain.messages import AIMessage, HumanMessage
+from freechain.messages import GOAL_REVIEW_MARKER, AIMessage, HumanMessage, SystemMessage
 
 
 class ScriptedReviewer:
@@ -200,6 +200,19 @@ def test_model_goal_reviewer_done() -> None:
     reviewer = ModelGoalReviewer(model)
     verdict = reviewer.review([HumanMessage("task")], "objective")
     assert verdict.status == "done"
+
+
+def test_model_goal_reviewer_prefix_aligns_with_system() -> None:
+    """Review call shares the agent's leading system messages so vendor
+    prefix KV caches hit (only the review suffix is prefilled fresh)."""
+    model = FakeChatModel(review_response=AIMessage(content="DONE"))
+    system = SystemMessage("be helpful")
+    reviewer = ModelGoalReviewer(model, system_messages=[system])
+    reviewer.review([HumanMessage("task")], "objective")
+    sent = model.review_calls[-1]["messages"]
+    assert sent[0].content == "be helpful"
+    assert sent[0].type == "system"
+    assert sent[-1].additional_kwargs.get(GOAL_REVIEW_MARKER) is True
 
 
 def test_default_goal_reviewer_is_done() -> None:

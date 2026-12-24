@@ -794,7 +794,12 @@ def create_agent(
     builder.add_node(
         GOAL_NODE,
         make_goal_node(
-            goal_reviewer if goal_reviewer is not None else ModelGoalReviewer(model),
+            goal_reviewer
+            if goal_reviewer is not None
+            else ModelGoalReviewer(
+                model,
+                system_messages=[system_message] if system_message is not None else None,
+            ),
             objective=objective,
             max_rounds=max_rounds,
             loop_target=loop_target,
