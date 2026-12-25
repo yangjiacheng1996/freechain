@@ -7,7 +7,7 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
 `import freechain` 仅返回版本号）；该占位记录予以保留（Q94），实际能力
 以下方条目为准。
 
-## [Unreleased] — 文件操作扩展 · 通用交互协议 · 权限策略 · 提问中间件
+## [0.1.3] — 2026-12-25 — 文件操作扩展 · 通用交互协议 · 权限策略 · 提问中间件
 
 - **`FilesystemMiddleware` 扩展**：新增 `delete_file`（仅单个普通文件，拒绝目录与
   symlink）、`move_file`（根内移动/重命名，自动建父目录，`overwrite` 显式开关）、
