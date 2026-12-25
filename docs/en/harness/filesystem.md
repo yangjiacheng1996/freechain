@@ -22,13 +22,33 @@ agent = create_agent(
 
 Injected tools: `ls` / `read_file` (offset / limit) / `write_file` (creates
 parent directories automatically) / `edit_file` (exact replacement;
-`replace_all=True` required for multiple matches). `read_only=True` injects
-only the read-only tools.
+`replace_all=True` required for multiple matches) / `delete_file` (single
+regular files only; directories are refused, never recursive) /
+`move_file(source, destination, overwrite=False)` (move/rename within the
+root; parent directories created; overwriting requires `overwrite=True`) /
+`apply_patch(patch)` (strict unified-diff text patch; all-or-nothing, atomic
+writes). `read_only=True` injects only the read-only tools.
 
 Security: virtual absolute paths (`"/" = root`); `..` / `~` / absolute-path
 escapes are rejected; symlinks resolving outside the root are always rejected;
-invalid UTF-8 / missing files become error ToolMessages. **Write tools are
-recommended to be paired with [HITL](hitl.md) approval** (Q90).
+invalid UTF-8 / missing files become error ToolMessages; `delete_file` /
+`move_file` / `apply_patch` also refuse symlink targets. **Write tools are
+recommended to be paired with [HITL](hitl.md) or a [tool permission
+policy](tool-permission.md) for approval** (Q90).
+
+### `apply_patch` supported subset (strict; nothing ignored silently)
+
+- Supported: `---` / `+++` headers (strip `a/` `b/` prefixes; `diff --git`
+  lines tolerated), `@@ -l,s +l,s @@` hunks (context / remove / add lines);
+  multiple files, multiple hunks; paths relative to the workspace root;
+- Not supported (explicit `ToolException`, zero changes): file creation /
+  deletion (`/dev/null`), renames, insertion-only hunks (`old_count=0`),
+  `\ No newline at end of file` markers, binary patches;
+- Exact matching: hunks must match the declared line numbers and context line
+  by line (no fuzz / offset search); hunks must be ascending and non-overlapping;
+- Atomicity: parse + validate everything first (any failure writes nothing),
+  then per-file "same-directory temp file + `os.replace`" atomic replace;
+  returns a per-file `+N -M` and hunk-count summary.
 
 ## FilesystemFileSearchMiddleware (search)
 

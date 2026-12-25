@@ -18,11 +18,26 @@ agent = create_agent(
 ```
 
 注入工具：`ls` / `read_file`（offset / limit）/ `write_file`（自动建父目录）/
-`edit_file`（精确替换；多处需 `replace_all=True`）。`read_only=True` 只注入只读工具。
+`edit_file`（精确替换；多处需 `replace_all=True`）/ `delete_file`（只删单个普通
+文件，目录拒绝、绝不递归）/ `move_file(source, destination, overwrite=False)`
+（根内移动/重命名，自动建父目录；目标存在需 `overwrite=True`）/ `apply_patch(patch)`
+（严格统一 diff 文本补丁，全有或全无、原子写）。`read_only=True` 只注入只读工具。
 
 安全：虚拟绝对路径（`"/" = root`）；拒绝 `..` / `~` / 绝对逃逸；symlink 解析后
-越界一律拒绝；非法 UTF-8 / 缺失文件转 error ToolMessage。**写工具建议搭配
-[HITL](hitl.md) 审批**（Q90）。
+越界一律拒绝；非法 UTF-8 / 缺失文件转 error ToolMessage；`delete_file` /
+`move_file` / `apply_patch` 还拒绝 symlink 目标。**写工具建议搭配
+[HITL](hitl.md) 或 [权限策略](tool-permission.md) 审批**（Q90）。
+
+### `apply_patch` 支持边界（严格子集，不静默忽略）
+
+- 支持：`---` / `+++` 头（剥 `a/` `b/` 前缀；容忍 `diff --git` 行）、`@@ -l,s +l,s @@`
+  hunk（上下文 / 删 / 增行）；多文件、多 hunk；路径相对根目录；
+- 不支持（明确 `ToolException`，零改动）：新建/删除文件（`/dev/null`）、重命名、
+  插入型 hunk（`old_count=0`）、`\ No newline at end of file` 标记、二进制；
+- 精确匹配：hunk 必须按声明行号与上下文逐行匹配（无 fuzz / 偏移搜索）；hunk 按
+  升序且不重叠；
+- 原子性：先全量解析 + 校验（任何失败 → 整体不写），再逐文件「同目录临时文件 +
+  `os.replace`」原子替换；返回每个文件的 `+N -M` 与 hunk 数摘要。
 
 ## FilesystemFileSearchMiddleware（搜索）
 

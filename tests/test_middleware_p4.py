@@ -357,7 +357,15 @@ def _fs_tools(mw: FilesystemMiddleware) -> dict[str, Tool]:
 def test_filesystem_write_read_edit_ls(tmp_path: Path) -> None:
     mw = FilesystemMiddleware(str(tmp_path))
     tools = _fs_tools(mw)
-    assert list(tools) == ["ls", "read_file", "write_file", "edit_file"]
+    assert list(tools) == [
+        "ls",
+        "read_file",
+        "write_file",
+        "edit_file",
+        "delete_file",
+        "move_file",
+        "apply_patch",
+    ]
     assert tools["write_file"].invoke({"path": "dir/a.txt", "content": "one\ntwo\n"}) == (
         "Wrote 8 characters to /dir/a.txt"
     )
