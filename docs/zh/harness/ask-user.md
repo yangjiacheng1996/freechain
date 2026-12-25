@@ -37,7 +37,10 @@ agent = create_agent(
 
 - `per_call_tools = True`：同一批 tool_calls 逐调用单步执行 → **任何时刻仅一个待答
   交互**；批量里的多次提问严格按顺序先后弹框（先答完第一题才出现第二题）；
-- 每次提问 `interaction_id = ask-<tool_call_id>`，保证唯一。
+- 每次提问 `interaction_id = ask-<tool_call_id>`，保证唯一；
+- 权衡：`per_call_tools=True` 会让该 Agent 的所有工具调用按单调用步骤执行；但
+  freechain 的 tool node 本来就把同一批调用**顺序**执行（无批内并发），所以实际并行度
+  损失可忽略，多出的是每调用一个图步的开销。
 
 ## 边界
 

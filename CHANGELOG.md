@@ -34,6 +34,11 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
   `tests/test_tool_permission.py`、`tests/test_ask_user.py`；文档 docs/zh + docs/en
   新增 `tool-permission` / `ask-user` / `interaction-protocol` 三章，更新
   `filesystem` 与 `harness/index` 选型表。
+- 验收观察跟进：`apply_patch` 升级为两阶段提交（先全部暂存临时文件再逐个
+  `os.replace`；replace 中途 I/O 失败时用内存原文回滚已替换文件并清理临时文件，
+  回滚尽力而为）；协议 `default` 字段在请求校验期按回答规则校验（非 null 时；
+  `default: null` 归一化为无默认值）；文档补充「权限策略 checkpointer 无条件要求」
+  与「`per_call_tools` 权衡（tool node 本就顺序执行批内调用）」说明。
 
 ## [0.1.2] — 2026-12-24 — 品牌定稿 + Goal 评审前缀对齐
 

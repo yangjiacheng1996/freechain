@@ -43,7 +43,11 @@ protocol; an invalid resumed value raises `InteractionValidationError`.
 - `per_call_tools = True`: batched tool calls execute one call per graph step
   → **at most one pending interaction at any time**; multiple asks in one batch
   appear strictly in sequence (the second dialog only after the first answer);
-- each ask derives `interaction_id = ask-<tool_call_id>` for uniqueness.
+- each ask derives `interaction_id = ask-<tool_call_id>` for uniqueness;
+- trade-off: `per_call_tools=True` makes every tool call in this agent run as
+  its own graph step; freechain's tool node executes a batch **sequentially**
+  anyway (no in-batch parallelism), so the actual parallelism loss is
+  negligible — the only extra cost is one graph step per call.
 
 ## Edge behaviour
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -259,3 +260,31 @@ def test_apply_patch_rejects_unsupported_and_unsafe(tmp_path: Path) -> None:
 def test_read_only_omits_new_tools(tmp_path: Path) -> None:
     read_only = FilesystemMiddleware(str(tmp_path), read_only=True)
     assert [tool.name for tool in read_only.tools] == ["ls", "read_file"]
+
+
+def test_apply_patch_rolls_back_on_replace_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+
+    (tmp_path / "a.txt").write_text("one\ntwo\n", encoding="utf-8")
+    (tmp_path / "b.txt").write_text("alpha\nbeta\n", encoding="utf-8")
+    patch = _unified("one\ntwo\n", "one\nTWO\n", "a.txt") + _unified(
+        "alpha\nbeta\n", "alpha\nBETA\n", "b.txt"
+    )
+    real_replace = os.replace
+
+    def flaky_replace(src: Any, dst: Any) -> None:
+        if Path(str(dst)).name == "b.txt" and str(src).endswith(".tmp"):
+            raise OSError("simulated disk error")
+        real_replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", flaky_replace)
+    tools = _tools(FilesystemMiddleware(str(tmp_path)))
+    with pytest.raises(OSError, match="simulated"):
+        tools["apply_patch"].invoke({"patch": patch})
+    # a.txt had been replaced first; the failed commit restores its original
+    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "one\ntwo\n"
+    assert (tmp_path / "b.txt").read_text(encoding="utf-8") == "alpha\nbeta\n"
+    leftovers = [p.name for p in tmp_path.iterdir() if p.name.startswith(".freechain-")]
+    assert leftovers == []

@@ -99,7 +99,9 @@ emits a custom stream event when a stream writer is available:
 ## Pitfalls
 
 - Requires a checkpointer (`requires_checkpointer=True`), otherwise
-  `create_agent` raises;
+  `create_agent` raises; the requirement is unconditional (including `loose`
+  mode) so misconfiguration fails at construction time rather than at the
+  first interrupt;
 - unconfigured tools default to `high` → strict asks for everything; mark
   read-only tools as `read` explicitly;
 - `smart` mode requires `decision_model` or `decision_callback`, else

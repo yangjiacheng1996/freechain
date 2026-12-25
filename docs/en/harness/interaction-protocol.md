@@ -53,7 +53,9 @@ Module: `freechain.agents.middleware.interaction` (exported via
   non-empty `questions` with unique ids; `type ∈ {single_select, multi_select,
   text, boolean}`; select questions need at least one option with unique
   values; `text` / `boolean` take no options; `allow_custom` / `required` are
-  booleans;
+  booleans; `default` (when provided and non-null) must pass the question's
+  answer rules (option value / `allow_custom` / type / non-empty for required
+  text), and `default: null` is normalized to "no default";
 - response: `id` must match the request; when `cancelled=True`, `answers` may
   be absent; otherwise `answers` is a mapping — missing required answers,
   unknown question ids and invalid types / option values are rejected

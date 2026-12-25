@@ -37,6 +37,7 @@ from __future__ import annotations
 import os
 import re
 import tempfile
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -316,16 +317,15 @@ class FilesystemMiddleware(AgentMiddleware):
                 """Apply a unified-diff text patch within the workspace (strict, all-or-nothing)."""
                 if not patch.strip():
                     raise ToolException("Patch is empty: nothing to apply")
-                planned: list[tuple[Path, str]] = []
+                planned: list[tuple[Path, str, str]] = []
                 summaries: list[str] = []
                 for file_patch in _parse_unified_patch(patch):
-                    virtual, hunks, added, removed, updated, target = self._prepare_patch(
+                    virtual, hunks, added, removed, updated, target, original = self._prepare_patch(
                         file_patch
                     )
-                    planned.append((target, updated))
+                    planned.append((target, updated, original))
                     summaries.append(f"{virtual} (+{added} -{removed}, {hunks} hunk(s))")
-                for target, updated in planned:
-                    self._write_atomic(target, updated)
+                self._commit_patch(planned)
                 return f"Patched {len(planned)} file(s): " + "; ".join(summaries)
 
             tools.extend([write_file, edit_file, delete_file, move_file, apply_patch])
@@ -360,8 +360,11 @@ class FilesystemMiddleware(AgentMiddleware):
     def _virtual(self, path: Path) -> str:
         return "/" + path.relative_to(self.root_path).as_posix()
 
-    def _prepare_patch(self, file_patch: _FilePatch) -> tuple[str, int, int, int, str, Path]:
-        """Validate one file's hunks in memory; return the updated content."""
+    def _prepare_patch(self, file_patch: _FilePatch) -> tuple[str, int, int, int, str, Path, str]:
+        """Validate one file's hunks in memory.
+
+        Returns ``(virtual, hunks, added, removed, updated, target, original)``.
+        """
         virtual = "/" + file_patch.path
         candidate, target = self._check_target(virtual)
         if candidate.is_symlink():
@@ -397,20 +400,59 @@ class FilesystemMiddleware(AgentMiddleware):
             added += sum(1 for tag, _ in hunk.lines if tag == "+")
             removed += sum(1 for tag, _ in hunk.lines if tag == "-")
         updated = "\n".join(lines) + ("\n" if had_newline else "")
-        return virtual, len(file_patch.hunks), added, removed, updated, target
+        return virtual, len(file_patch.hunks), added, removed, updated, target, original
 
     @staticmethod
-    def _write_atomic(target: Path, content: str) -> None:
-        """Write via a same-directory temp file + ``os.replace``."""
+    def _stage_file(target: Path, content: str) -> Path:
+        """Write ``content`` to a same-directory temp file; return its path."""
         fd, tmp_name = tempfile.mkstemp(dir=str(target.parent), prefix=".freechain-", suffix=".tmp")
         tmp_path = Path(tmp_name)
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
                 handle.write(content)
-            os.replace(tmp_path, target)
         except BaseException:
             try:
                 tmp_path.unlink()
             except OSError:
                 pass
+            raise
+        return tmp_path
+
+    def _commit_patch(self, planned: Sequence[tuple[Path, str, str]]) -> None:
+        """Two-phase commit for apply_patch.
+
+        Phase 1 stages every updated content in a same-directory temp file; any
+        staging failure removes all temp files and touches no target.  Phase 2
+        runs ``os.replace`` per file; if one replace fails (rare I/O error),
+        files already replaced are best-effort restored from their in-memory
+        originals and the remaining temp files are removed.
+        """
+        staged: list[tuple[Path, Path, str]] = []
+        try:
+            for target, updated, original in planned:
+                staged.append((self._stage_file(target, updated), target, original))
+        except BaseException:
+            for tmp_path, _target, _original in staged:
+                try:
+                    tmp_path.unlink()
+                except OSError:
+                    pass
+            raise
+        replaced: list[tuple[Path, str]] = []
+        try:
+            for tmp_path, target, original in staged:
+                os.replace(tmp_path, target)
+                replaced.append((target, original))
+        except BaseException:
+            for tmp_path, _target, _original in staged[len(replaced) :]:
+                try:
+                    tmp_path.unlink()
+                except OSError:
+                    pass
+            for target, original in reversed(replaced):
+                try:
+                    restore_tmp = self._stage_file(target, original)
+                    os.replace(restore_tmp, target)
+                except OSError:
+                    pass
             raise

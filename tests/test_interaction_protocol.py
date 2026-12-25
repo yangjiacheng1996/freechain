@@ -277,3 +277,59 @@ def test_request_interaction_pause_and_resume_async() -> None:
 
     answer = anyio.run(run)
     assert answer["answers"] == {"note": "hello"}
+
+
+def test_default_values_are_validated() -> None:
+    request = make_interaction_request(
+        kind="question",
+        questions=[
+            {
+                "id": "color",
+                "label": "C",
+                "type": "single_select",
+                "options": [{"value": "a", "label": "A"}, {"value": "b", "label": "B"}],
+                "default": "a",
+            },
+            {
+                "id": "tags",
+                "label": "T",
+                "type": "multi_select",
+                "options": [{"value": "x", "label": "X"}],
+                "allow_custom": True,
+                "default": ["x", "custom"],
+            },
+            {"id": "note", "label": "N", "type": "text", "required": False, "default": ""},
+            {"id": "flag", "label": "F?", "type": "boolean", "default": True},
+        ],
+        title="T",
+    )
+    assert request["questions"][0]["default"] == "a"
+    assert request["questions"][1]["default"] == ["x", "custom"]
+    # a None default is normalized away (no default recorded)
+    none_default = make_interaction_request(
+        kind="question",
+        questions=[{"id": "n", "label": "N", "type": "text", "required": False, "default": None}],
+        title="T",
+    )
+    assert "default" not in none_default["questions"][0]
+    bad_defaults: list[dict[str, Any]] = [
+        {
+            "id": "q",
+            "label": "Q",
+            "type": "single_select",
+            "options": [{"value": "a", "label": "A"}],
+            "default": "z",
+        },
+        {
+            "id": "q",
+            "label": "Q",
+            "type": "multi_select",
+            "options": [{"value": "a", "label": "A"}],
+            "default": ["a", "a"],
+        },
+        {"id": "q", "label": "Q", "type": "text", "default": ""},
+        {"id": "q", "label": "Q", "type": "boolean", "default": "yes"},
+    ]
+    for question in bad_defaults:
+        with pytest.raises(InteractionValidationError, match="default"):
+            make_interaction_request(kind="question", questions=[question], title="T")

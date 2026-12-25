@@ -87,6 +87,8 @@ agent = create_agent(
 ## 坑
 
 - 需要 checkpointer（`requires_checkpointer=True`），否则 `create_agent` 报错；
+  该要求是无条件的（含 `loose` 模式）——保证配置期即明确报错，而不是运行到中断点
+  才失败；
 - 未配置工具默认 `high` → strict 下全部要审批；只读工具请显式标 `read`；
 - smart 模式必须有 `decision_model` 或 `decision_callback`，否则构造报错；
 - sync / async Agent 均支持（async 路径用 `ainvoke` 问决策模型）。

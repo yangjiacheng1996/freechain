@@ -145,8 +145,19 @@ def _validate_question(question: Any) -> dict[str, Any]:
         "allow_custom": allow_custom,
         "required": required,
     }
-    if "default" in question:
-        validated["default"] = question["default"]
+    if "default" in question and question["default"] is not None:
+        default_value = question["default"]
+        if not _answer_allowed(validated, default_value):
+            raise _fail(
+                f"interaction question {qid!r}: default {default_value!r} is not a valid "
+                f"answer for type {qtype!r}"
+            )
+        if qtype == "text" and required and not default_value:
+            raise _fail(
+                f"interaction question {qid!r}: default for a required text question "
+                "must not be empty"
+            )
+        validated["default"] = default_value
     return validated
 
 
@@ -234,13 +245,15 @@ def make_interaction_request(
 ) -> dict[str, Any]:
     """Build and validate an interaction request dict."""
     meta = dict(metadata or {})
+    normalized_questions = [_validate_question(question) for question in questions]
     request: dict[str, Any] = {
         "version": INTERACTION_PROTOCOL_VERSION,
         "kind": kind,
-        "id": interaction_id or _default_interaction_id(kind, title, description, questions, meta),
+        "id": interaction_id
+        or _default_interaction_id(kind, title, description, normalized_questions, meta),
         "title": title,
         "description": description,
-        "questions": [dict(question) for question in questions],
+        "questions": normalized_questions,
         "metadata": meta,
     }
     validate_interaction_request(request)
@@ -336,7 +349,7 @@ def answer_values(request: Mapping[str, Any], response: Mapping[str, Any]) -> di
         return {}
     answers = dict(response.get("answers", {}))
     for question in request["questions"]:
-        if question["id"] not in answers and "default" in question:
+        if question["id"] not in answers and question.get("default") is not None:
             answers[question["id"]] = question["default"]
     return answers
 

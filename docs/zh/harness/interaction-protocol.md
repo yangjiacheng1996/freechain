@@ -46,7 +46,8 @@
 - 请求：`kind ∈ {tool_approval, question}`；`id` / `title` 非空；`questions` 非空且题
   id 唯一；`type ∈ {single_select, multi_select, text, boolean}`；select 题至少一个
   选项且 value 唯一；`text` / `boolean` 不带 options；`allow_custom` / `required` 为
-  bool；
+  bool；`default`（提供且非 null 时）必须通过该题的回答规则校验（选项值 /
+  `allow_custom` / 类型 / 必填文本非空），`default: null` 归一化为无默认值；
 - 回答：`id` 与请求一致；`cancelled=True` 时允许无 `answers`；否则 `answers` 为映射：
   缺必填题报错、未知题 id 报错、类型/选项不合法报错（`allow_custom=True` 允许选项外
   自定义值；多选不重复；必填文本非空）；
