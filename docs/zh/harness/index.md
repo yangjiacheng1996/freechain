@@ -17,6 +17,9 @@ agent = create_agent(model, tools, middleware=[TodoListMiddleware()])
 | 我要… | 用 | 章节 |
 |---|---|---|
 | 敏感操作执行前人工审批 | `HumanInTheLoopMiddleware` | [hitl](hitl.md) |
+| 工具调用按风险分级审批（strict / smart / loose + 会话记忆） | `ToolPermissionPolicyMiddleware` | [tool-permission](tool-permission.md) |
+| 智能体主动向用户提问（单选 / 多选 / 文本 / 布尔） | `AskUserQuestionMiddleware` | [ask-user](ask-user.md) |
+| 自定义交互弹框（版本化 schema + 中断/恢复） | `interaction` 协议族 | [interaction-protocol](interaction-protocol.md) |
 | 输入 / 输出 / 工具结果脱敏 | `PIIMiddleware` | [pii](pii.md) |
 | 让模型做任务规划 / 跟踪 | `TodoListMiddleware` | [todo](todo.md) |
 | 主 Agent 委派隔离子 Agent | `SubAgentMiddleware` | [subagent](subagent.md) |

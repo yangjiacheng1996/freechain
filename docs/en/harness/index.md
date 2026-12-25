@@ -20,6 +20,9 @@ agent = create_agent(model, tools, middleware=[TodoListMiddleware()])
 | I want to… | Use | Chapter |
 |---|---|---|
 | Human approval before sensitive operations run | `HumanInTheLoopMiddleware` | [hitl](hitl.md) |
+| Tool approval by risk tier (strict / smart / loose + session memory) | `ToolPermissionPolicyMiddleware` | [tool-permission](tool-permission.md) |
+| Agent-initiated questions to the user (single / multi select, text, boolean) | `AskUserQuestionMiddleware` | [ask-user](ask-user.md) |
+| Custom interaction dialogs (versioned schema + interrupt/resume) | `interaction` protocol family | [interaction-protocol](interaction-protocol.md) |
 | Redaction of input / output / tool results | `PIIMiddleware` | [pii](pii.md) |
 | Let the model plan / track tasks | `TodoListMiddleware` | [todo](todo.md) |
 | Main agent delegating to isolated subagents | `SubAgentMiddleware` | [subagent](subagent.md) |

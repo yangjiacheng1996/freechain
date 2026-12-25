@@ -56,6 +56,23 @@ def test_middleware_tour_example_runs_offline() -> None:
     assert result.stderr == ""
 
 
+def test_interaction_demo_example_runs_offline() -> None:
+    result = subprocess.run(
+        [sys.executable, str(_PROJECT_ROOT / "examples" / "interaction_demo.py")],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
+        cwd=_PROJECT_ROOT,
+        timeout=120,
+    )
+    assert result.returncode == 0, f"example failed:\n{result.stderr}"
+    assert "INTERACTION DEMO OK" in result.stdout
+    assert "question interrupt" in result.stdout
+    assert "approval interrupt" in result.stdout
+    assert result.stderr == ""
+
+
 def test_feature_demos_run_all() -> None:
     result = subprocess.run(
         [sys.executable, str(_PROJECT_ROOT / "examples" / "features" / "run_all.py")],

@@ -7,6 +7,34 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
 `import freechain` 仅返回版本号）；该占位记录予以保留（Q94），实际能力
 以下方条目为准。
 
+## [Unreleased] — 文件操作扩展 · 通用交互协议 · 权限策略 · 提问中间件
+
+- **`FilesystemMiddleware` 扩展**：新增 `delete_file`（仅单个普通文件，拒绝目录与
+  symlink）、`move_file`（根内移动/重命名，自动建父目录，`overwrite` 显式开关）、
+  `apply_patch`（严格统一 diff 子集：`---`/`+++` + `@@` hunk、按声明行号精确匹配、
+  不支持项明确报错；先全量校验后逐文件临时文件 + `os.replace` 原子替换）；
+  `read_only=True` 仍只注入 `ls` / `read_file`。
+- **通用用户交互协议**（`freechain.agents.middleware.interaction`，经
+  `freechain.agents.middleware` 导出）：版本化 InteractionRequest/Response
+  （`version` / `kind` / `id` / `title` / `description` / `questions`[单选/多选/
+  文本/布尔/allow_custom/required/default] / `metadata`）；`request_interaction` +
+  `resume_with_interaction` 共享中断恢复；默认 id 为内容确定性哈希（跨恢复重跑稳定，
+  可显式覆盖）；完整校验 + `InteractionError` / `InteractionValidationError`。
+- **`ToolPermissionPolicyMiddleware`**：风险分级（`read`/`write`/`high`，精确名 +
+  fnmatch 通配，未配置默认 `high` fail-closed）；三模式（`strict` 每次审批 / `smart`
+  决策模型或回调、解析失败与异常 fail-closed 转人工 / `loose` 全放行）；会话记忆
+  （state 字段 `tool_permission_memory`，按线程隔离、可持久化、`reset_session_memory`
+  清理）；决策自定义流事件；与 HITL 同工具重叠在 `create_agent` 阶段 fail-fast。
+- **`AskUserQuestionMiddleware`**：`ask_user_question` 工具（单选/多选/文本/布尔、
+  多题、allow_custom）；经通用协议中断/恢复并回传 JSON 答案；同批多提问串行
+  （`per_call_tools`）；非法问题转 error ToolMessage；离线示例
+  `examples/interaction_demo.py`。
+- **`HumanInTheLoopMiddleware` 保持冻结**：API / 载荷 / 行为 / 既有测试零改动。
+- 测试：新增 `tests/test_filesystem_ops.py`、`tests/test_interaction_protocol.py`、
+  `tests/test_tool_permission.py`、`tests/test_ask_user.py`；文档 docs/zh + docs/en
+  新增 `tool-permission` / `ask-user` / `interaction-protocol` 三章，更新
+  `filesystem` 与 `harness/index` 选型表。
+
 ## [0.1.2] — 2026-12-24 — 品牌定稿 + Goal 评审前缀对齐
 
 - **Goal 评审前缀对齐（perf）**：`ModelGoalReviewer` 复用与主循环相同的
