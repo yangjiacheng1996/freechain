@@ -482,6 +482,9 @@ def test_harness_factory_defaults_and_root_path(tmp_path: Path) -> None:
         "read_file",
         "write_file",
         "edit_file",
+        "delete_file",
+        "move_file",
+        "apply_patch",
     }
 
     model3 = FakeChatModel([AIMessage(content="done")])

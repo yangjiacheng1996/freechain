@@ -145,7 +145,7 @@ def test_response_validation_all_question_types() -> None:
 
 def test_response_validation_errors() -> None:
     request = _request()
-    cases = [
+    cases: list[tuple[dict[str, Any], str]] = [
         ({"color": "red", "tags": ["a"], "confirm": True, "note": "ok", "extra": 1}, "unknown"),
         ({"tags": ["a"], "confirm": True}, "missing required answer 'color'"),
         ({"color": "green", "tags": ["a"], "confirm": True}, "invalid"),
@@ -268,6 +268,7 @@ def test_request_interaction_pause_and_resume_async() -> None:
         cfg = {"configurable": {"thread_id": "a1"}}
         await graph.ainvoke({}, config=cfg)
         state = await graph.aget_state(cfg)
+        assert state is not None
         assert len(state.interrupts) == 1
         payload = state.interrupts[0].value
         response = make_interaction_response(payload, answers={"note": "hello"})

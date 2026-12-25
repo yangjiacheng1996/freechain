@@ -65,7 +65,12 @@ from freechain.tools.node import (
 )
 
 from .goal import GoalReviewer, ModelGoalReviewer, make_goal_node
-from .middleware import AgentMiddleware, ModelRequest
+from .middleware import (
+    AgentMiddleware,
+    HumanInTheLoopMiddleware,
+    ModelRequest,
+    ToolPermissionPolicyMiddleware,
+)
 from .state import AgentState
 
 __all__ = ["create_agent"]
@@ -421,6 +426,32 @@ _HOOK_NODES: dict[str, tuple[str, bool]] = {
 }
 
 
+def _validate_permission_conflicts(
+    middleware: Sequence[AgentMiddleware], tools: Sequence[Tool]
+) -> None:
+    """Fail fast when HITL and the permission policy both gate the same tools."""
+    hitl = [mw for mw in middleware if isinstance(mw, HumanInTheLoopMiddleware)]
+    policy = [mw for mw in middleware if isinstance(mw, ToolPermissionPolicyMiddleware)]
+    if not hitl or not policy:
+        return
+    hitl_gated: set[str] = set()
+    for hitl_mw in hitl:
+        for name, config in hitl_mw.interrupt_on.items():
+            if config is False:
+                continue
+            hitl_gated.add(name)
+    if not hitl_gated:
+        return
+    for policy_mw in policy:
+        overlap = sorted(name for name in policy_mw.gated_tool_names(tools) if name in hitl_gated)
+        if overlap:
+            raise ValueError(
+                "HumanInTheLoopMiddleware and ToolPermissionPolicyMiddleware both gate "
+                f"the same tool(s): {overlap}; disable one side for them "
+                "(set interrupt_on[name]=False or adjust risk_levels/mode)"
+            )
+
+
 def _has_hook(middleware: Sequence[AgentMiddleware], hook_name: str) -> bool:
     """True when any middleware overrides the sync or async hook."""
     for mw in middleware:
@@ -651,6 +682,7 @@ def create_agent(
 
     if tool_list:
         build_tools_by_name(tool_list)
+    _validate_permission_conflicts(middleware_list, tool_list)
 
     system_message: SystemMessage | None
     if system_prompt is None:

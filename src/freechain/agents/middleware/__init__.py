@@ -8,6 +8,12 @@ MCP / Skills adapters.
 
 from __future__ import annotations
 
+from .ask_user import (
+    AskUserQuestionInput,
+    AskUserQuestionMiddleware,
+    QuestionOption,
+    QuestionSpec,
+)
 from .base import AgentMiddleware, ModelRequest, Runtime, ToolCallRequest
 from .call_limit import (
     ModelCallLimitExceededError,
@@ -94,6 +100,13 @@ from .todo import (
     TodoListMiddleware,
 )
 from .tokens import TokenCounter, count_tokens_approximately
+from .tool_permission import (
+    DecisionCallback,
+    PermissionMode,
+    RiskLevel,
+    ToolPermissionPolicyMiddleware,
+    ToolPermissionState,
+)
 from .tool_search import (
     BM25ToolRetriever,
     SearchHit,
@@ -109,11 +122,14 @@ from .tool_selection import (
 
 __all__ = [
     "AgentMiddleware",
+    "AskUserQuestionInput",
+    "AskUserQuestionMiddleware",
     "BM25ToolRetriever",
     "ClearToolUsesEdit",
     "ContextEdit",
     "ContextEditingMiddleware",
     "ContextSize",
+    "DecisionCallback",
     "DEFAULT_SUMMARY_PROMPT",
     "DEFAULT_SYSTEM_PROMPT",
     "DEFAULT_TOOL_PLACEHOLDER",
@@ -147,8 +163,12 @@ __all__ = [
     "PIIDetectionError",
     "PIIMatch",
     "PIIMiddleware",
+    "PermissionMode",
     "PlanningState",
+    "QuestionOption",
+    "QuestionSpec",
     "RetryOn",
+    "RiskLevel",
     "Runtime",
     "SearchHit",
     "ShellToolMiddleware",
@@ -164,6 +184,8 @@ __all__ = [
     "TodoItem",
     "TodoListMiddleware",
     "TokenCounter",
+    "ToolPermissionPolicyMiddleware",
+    "ToolPermissionState",
     "ToolRetriever",
     "ToolSearchMiddleware",
     "ToolSearchState",
