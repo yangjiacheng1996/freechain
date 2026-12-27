@@ -110,8 +110,9 @@ assert decision.effect == "allow"
    且 `can_save=False`；
 4. 多资源聚合：任一 `deny` → 整调用 `deny`；否则任一 `ask` → `ask`；否则 `allow`；
    `matched_resources` 记录导致最终效果的那些资源；
-5. `known=False` 没有额外分支：无匹配即默认 `ask`，只有显式 `allow` 规则放行，
-   `deny` 规则直接拒绝。
+5. `known=False`（未知/不可解析）fail-closed：无显式规则匹配时至少为 `ask`
+   （即使 `default_effect="allow"` 也不放行；`default_effect="deny"` 仍为 `deny`）；
+   只有显式 `allow` 规则可放行，`deny` 规则直接拒绝；且未知调用永不提供 `always`。
 
 `PermissionDecision` 含：`effect` / `reason` / `action` / `resources` /
 `matched_resources` / `source`（`rule` `guardrail` `default` `irreversible`）/
@@ -124,8 +125,8 @@ assert decision.effect == "allow"
   **任一资源为 `*`（未知调用）时不派生**，避免整工具放行；
 - analyzer 可用显式 `save_rules` 覆盖（`[]` 表示禁止保存）；保存规则必须是
   `effect="allow"` 且 `resource != "*"`，否则 `evaluate` 抛 `ValueError`；
-- `can_save = 最终效果非 deny ∧ 非 irreversible ∧ 无 guardrail 命中 ∧
-  save_rules 非空`；
+- `can_save = 最终效果非 deny ∧ known=True ∧ 非 irreversible ∧ 无 guardrail 命中 ∧
+  save_rules 非空`（未知 / 硬红线 / 不可逆调用不提供 `always`）；
 - 只有 `allow_always=True` 且 `can_save=True` 时，审批选项才出现 `always`；
 - 人类选择 `always`：把窄规则追加进该中间件的内存引擎（**后续同 action+resource
   调用自动放行**），随后调用 `on_save_rules(rules, assessment)`；回调异常包装为
@@ -265,8 +266,9 @@ PermissionPolicyMiddleware(
 ## 坑
 
 - 需要 checkpointer（`requires_checkpointer=True`），否则 `create_agent` 报错；
-- 未配置 analyzer 的工具默认 `known=False` → 默认 `ask`；要自动放行必须为它
-  提供 analyzer（或 `fallback_analyzer`）并命中显式 `allow` 规则；
+- 未配置 analyzer 的工具默认 `known=False` → 默认 `ask`（`default_effect="allow"`
+  也**不会**放行未知调用）；要自动放行必须为它提供 analyzer（或
+  `fallback_analyzer`）并命中显式 `allow` 规则；未知调用也不提供 `always`；
 - `shell_analyzer` 不配置时 shell 调用永远 `known=False`（只有显式 allow 规则
   或人工审批才能执行）；不要在 analyzer 里读取环境变量或发起网络请求；
 - `apply_patch` 解析失败会变为 `known=False`、资源 `["*"]`（不会误放行）；

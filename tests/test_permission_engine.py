@@ -230,15 +230,54 @@ def test_known_false_is_fail_closed_and_boundary_has_no_special_branch() -> None
     )
     assert unknown.effect == "ask"
     assert unknown.source == "default"
+    assert unknown.can_save is False
+    assert unknown.save_rules == ()
 
-    # explicit allow rule may allow an unknown assessment; explicit deny denies
-    allow_engine = PermissionEngine(["allow mystery *"])
+    # known=True still honors default_effect="allow" (and offers always for narrow resources)
+    default_allow = PermissionEngine(default_effect="allow")
+    known_allow = default_allow.evaluate(PermissionAssessment("read", ["/some/path"]))
+    assert known_allow.effect == "allow"
+    assert known_allow.can_save is True
+
+    # default_effect="allow" never auto-allows an unknown call with no explicit rule
+    forced_ask = default_allow.evaluate(PermissionAssessment("read", ["/some/path"], known=False))
+    assert forced_ask.effect == "ask"
+    assert forced_ask.source == "default"
+    assert "unknown" in forced_ask.reason
+    assert "default effect 'allow' does not apply" in forced_ask.reason
+    assert forced_ask.can_save is False
+    assert forced_ask.save_rules == ()
+
+    # default_effect="deny" stays deny for unknown calls
+    default_deny = PermissionEngine(default_effect="deny")
     assert (
-        allow_engine.evaluate(PermissionAssessment("mystery", ["*"], known=False)).effect == "allow"
+        default_deny.evaluate(PermissionAssessment("read", ["/some/path"], known=False)).effect
+        == "deny"
     )
+
+    # explicit allow rule may allow an unknown assessment; explicit deny denies;
+    # unknown calls still never offer "always allow" (can_save=False, even with narrow resources)
+    allow_engine = PermissionEngine(["allow mystery *"])
+    allowed = allow_engine.evaluate(PermissionAssessment("mystery", ["*"], known=False))
+    assert allowed.effect == "allow"
+    assert allowed.can_save is False
+    assert allowed.save_rules == ()
+    narrow_allow = PermissionEngine(["allow read /some/path"]).evaluate(
+        PermissionAssessment("read", ["/some/path"], known=False)
+    )
+    assert narrow_allow.effect == "allow"
+    assert narrow_allow.can_save is False
+    assert narrow_allow.save_rules == ()
     deny_engine = PermissionEngine(["deny mystery *"])
     assert (
         deny_engine.evaluate(PermissionAssessment("mystery", ["*"], known=False)).effect == "deny"
+    )
+
+    # explicit guardrails still tighten unknown calls; a guardrail deny stays deny
+    guard_engine = PermissionEngine(default_effect="allow", guardrails=["deny read /some/path"])
+    assert (
+        guard_engine.evaluate(PermissionAssessment("read", ["/some/path"], known=False)).effect
+        == "deny"
     )
 
     # boundary is metadata only: rules/default decide

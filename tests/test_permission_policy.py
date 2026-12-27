@@ -508,6 +508,32 @@ def test_known_false_needs_explicit_allow_rule_and_boundary_is_reported() -> Non
     assert payload["metadata"]["allowed_decisions"] == ["approve", "always", "reject"]
 
 
+def test_unknown_narrow_resource_with_default_allow_interrupts_without_always() -> None:
+    def unknown_narrow(request: ToolCallRequest) -> PermissionAssessment:
+        return PermissionAssessment(action="read", resources=("/some/path",), known=False)
+
+    mw = PermissionPolicyMiddleware(
+        default_effect="allow",
+        analyzers={"read_doc": unknown_narrow},
+    )
+    cfg = _cfg("unknown-narrow")
+    agent = _agent(_model(_call("read_doc", {"path": "a.md"}), AIMessage("done")), [mw])
+    agent.invoke({"messages": [HumanMessage("go")]}, config=cfg)
+    state = agent.get_state(cfg)
+    assert len(state.interrupts) == 1  # default_effect="allow" must not auto-allow unknown
+    payload = state.interrupts[0].value
+    metadata = payload["metadata"]
+    assert metadata["known"] is False
+    assert metadata["resources"] == ["/some/path"]
+    assert metadata["allowed_decisions"] == ["approve", "reject"]
+    assert metadata["save_rules"] == []
+    assert "default effect 'allow' does not apply" in metadata["reason"]
+    response = make_interaction_response(payload, answers={"decision": "approve"})
+    result = agent.invoke(resume_with_interaction(response), config=cfg)
+    assert _tool_messages(result)[-1].content == "read a.md"
+    assert result["messages"][-1].content == "done"
+
+
 def test_fallback_analyzer_used_for_unmapped_tools() -> None:
     def fallback(request: ToolCallRequest) -> PermissionAssessment:
         return PermissionAssessment(action="read", resources=("/fallback.txt",), known=True)

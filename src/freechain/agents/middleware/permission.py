@@ -26,9 +26,11 @@ Semantics (see ``docs/zh/harness/tool-permission.md``):
   them;
 * ``irreversible=True`` can never be auto-allowed: an allow becomes ``ask``
   (or stays ``deny``); it never offers "always allow" rules;
-* ``known=False`` (unknown / unparseable) relies on the same fail-closed
-  default: only an explicit ``allow`` rule (or guardrails permitting it)
-  lets it through.
+* ``known=False`` (unknown / unparseable) is fail-closed: when no explicit
+  rule matches, ``default_effect="allow"`` does **not** apply (it becomes
+  ``ask``; ``default_effect="deny"`` stays ``deny``); only an explicit
+  ``allow`` rule lets it through, and unknown calls never offer "always
+  allow" rules (``can_save=False``).
 """
 
 from __future__ import annotations
@@ -235,6 +237,9 @@ class PermissionEngine:
                     rule_effect = candidate.effect
                     rule_source = "rule"
                     matched_rule = candidate
+            if matched_rule is None and not assessment.known and rule_effect == "allow":
+                # unknown / unparseable calls are fail-closed: default allow never applies
+                rule_effect = "ask"
             guardrail_effect: str | None = None
             guardrail_rule: PermissionRule | None = None
             for guardrail in self.guardrails:
@@ -271,10 +276,18 @@ class PermissionEngine:
         matched_resources = tuple(dict.fromkeys(item[0] for item in decisive_items))
         lead_resource, _, lead_source, lead_rule = decisive_items[0]
         source_literal = cast(EvaluationSource, lead_source)
-        reason = self._describe(final, source_literal, lead_rule, assessment.action, lead_resource)
+        reason = self._describe(
+            final,
+            source_literal,
+            lead_rule,
+            assessment.action,
+            lead_resource,
+            known=assessment.known,
+        )
         save_rules = self._resolve_save_rules(assessment, resources)
         can_save = (
             final != "deny"
+            and assessment.known
             and not assessment.irreversible
             and not guardrail_hit
             and bool(save_rules)
@@ -300,6 +313,8 @@ class PermissionEngine:
         rule: PermissionRule | None,
         action: str,
         resource: str,
+        *,
+        known: bool,
     ) -> str:
         if source == "rule" and rule is not None:
             return f"rule {rule.effect}: {rule.action} {rule.resource} matched {resource}"
@@ -311,6 +326,11 @@ class PermissionEngine:
             return f"denied: {action} -> {resource}"
         if effect == "allow":
             return f"allowed by default: {action} -> {resource}"
+        if not known and self.default_effect == "allow":
+            return (
+                f"unknown call {action} -> {resource}: no explicit rule matched; "
+                "default effect 'allow' does not apply to unknown calls"
+            )
         return f"no rule matched {action} -> {resource}; default effect is {self.default_effect}"
 
     @staticmethod

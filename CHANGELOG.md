@@ -24,7 +24,9 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
   语义：规则声明顺序评估、**后匹配者胜出**；通配 `*`/`?` 整值字号敏感（其余字面）；
   多资源 `deny > ask > allow`；无匹配默认 `ask`；`guardrails` 仅 `ask`/`deny`、
   最后执行、只能收紧、不可被 allow 规则 / 保存规则 / 审批绕过；`irreversible=True`
-  只能 `ask`/`deny` 且不可保存；`known=False` 默认 `ask`，仅显式 allow 规则可放行；
+  只能 `ask`/`deny` 且不可保存；`known=False` fail-closed：无显式规则匹配时至少
+  `ask`（`default_effect="allow"` 不适用于未知调用，`default_effect="deny"` 仍为
+  `deny`），仅显式 allow 规则可放行且不可保存（永不提供 `always`）；
   `boundary=True` 由规则/默认决定。
 - **插件化 analyzer**（`permission_analyzers.py`）：`ToolAnalyzer` / `ShellAnalyzer`
   协议（sync / async；async 在 async agent 路径 await，sync agent 显式
@@ -42,8 +44,8 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
   `requires_checkpointer=True`（无条件配置期 fail-fast）、`per_call_tools=True`、
   无 state 字段。`allow` 直接执行；`deny` 返回 error `ToolMessage`（不执行工具）；
   `ask` 经通用交互协议 `kind="tool_approval"` 中断（`interaction_id="perm-<tool_call_id>"`）：
-  选项 `approve` / `reject` + `always`（仅 `allow_always and can_save`：非不可逆、
-  无 guardrail 命中、窄规则非空）；`always` 把窄 `allow` 规则追加进内存引擎（后置
+  选项 `approve` / `reject` + `always`（仅 `allow_always and can_save`：known=True、
+  非不可逆、无 guardrail 命中、窄规则非空）；`always` 把窄 `allow` 规则追加进内存引擎（后置
   生效）并调用 `on_save_rules(rules, assessment)`（异常包装为 `ToolMiddlewareError`
   传播）；保存规则不写 State；`cancelled=True` 视为拒绝；非法回答
   `InteractionValidationError`。载荷 `metadata` 含 `tool_name/tool_call_id/action/

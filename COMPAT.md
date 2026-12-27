@@ -233,8 +233,12 @@ AGENTS.md §0.3 流程登记于此与 `CHANGELOG.md`，并配有完整回归测�
 含 `/` 与换行）与 `?`（单字符），其余字面、大小写敏感、整值匹配；多资源聚合
 `deny > ask > allow`；无匹配默认 `ask`（fail-closed）；guardrails 仅允许
 `ask` / `deny`，最后执行且只能收紧、不可被 allow 规则 / 保存规则 / 审批绕过；
-`irreversible=True` 只能 `ask` / `deny`；`known=False` 默认 `ask`，仅显式 allow
-规则可放行；`boundary=True` 由规则 / 默认决定（无特殊分支）。
+`irreversible=True` 只能 `ask` / `deny`；`known=False` fail-closed：无显式规则
+匹配时至少 `ask`（`default_effect="allow"` 不适用于未知调用，`default_effect="deny"`
+仍为 `deny`），仅显式 allow 规则可放行且不可保存（`can_save=False`，永不提供
+`always`）；`boundary=True` 由规则 / 默认决定（无特殊分支）。`can_save` 条件为
+`最终效果非 deny ∧ known=True ∧ 非 irreversible ∧ 无 guardrail 命中 ∧
+save_rules 非空`。
 
 ---
 

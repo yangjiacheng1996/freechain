@@ -116,8 +116,10 @@ Middleware and engine `rules` / `guardrails` accept all three forms.
 4. multi-resource aggregation: any `deny` → the whole call is `deny`; else any
    `ask` → `ask`; else `allow`; `matched_resources` lists the resources that
    determined the final effect;
-5. `known=False` has no extra branch: no match defaults to `ask`, only an
-   explicit `allow` rule lets it through, a `deny` rule denies it.
+5. `known=False` (unknown / unparseable) is fail-closed: when no explicit rule
+   matches, even `default_effect="allow"` does not apply (it becomes `ask`;
+   `default_effect="deny"` stays `deny`); only an explicit `allow` rule lets it
+   through, a `deny` rule denies it, and unknown calls never offer `always`.
 
 `PermissionDecision` carries `effect` / `reason` / `action` / `resources` /
 `matched_resources` / `source` (`rule` `guardrail` `default` `irreversible`) /
@@ -131,8 +133,9 @@ returns a new engine with appended rules (later rules win), safely immutable.
 - an analyzer may override with explicit `save_rules` (`[]` disables saving);
   save rules must have `effect="allow"` and `resource != "*"`, else `evaluate`
   raises `ValueError`;
-- `can_save = final effect is not deny ∧ not irreversible ∧ no guardrail hit ∧
-  save_rules non-empty`;
+- `can_save = final effect is not deny ∧ known=True ∧ not irreversible ∧ no
+  guardrail hit ∧ save_rules non-empty` (unknown / guardrail / irreversible calls
+  never offer `always`);
 - the `always` option is offered only when `allow_always=True` and `can_save=True`;
 - choosing `always` appends the narrow rules to the middleware's in-memory
   engine (later calls with the same action+resource auto-allow), then calls
@@ -287,8 +290,10 @@ available:
 
 - Requires a checkpointer (`requires_checkpointer=True`), otherwise
   `create_agent` raises;
-- tools without an analyzer default to `known=False` → `ask`; auto-allow needs
-  an analyzer (or `fallback_analyzer`) matching an explicit `allow` rule;
+- tools without an analyzer default to `known=False` → `ask` (even
+  `default_effect="allow"` never auto-allows unknown calls); auto-allow needs an
+  analyzer (or `fallback_analyzer`) matching an explicit `allow` rule; unknown
+  calls never offer `always`;
 - without `shell_analyzer` shell calls are always `known=False` (only an
   explicit allow rule or human approval lets them run); analyzers must not read
   environment variables or make network requests;
