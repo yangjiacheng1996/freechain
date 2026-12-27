@@ -1,12 +1,13 @@
-"""Offline interaction demo: AskUserQuestionMiddleware + ToolPermissionPolicyMiddleware.
+"""Offline interaction demo: AskUserQuestionMiddleware + PermissionPolicyMiddleware.
 
 Runs with FakeChatModel + MemorySaver — zero network, zero keys.  Shows:
 
 1. the agent asks the user a structured question (single select + text);
    the run pauses at the interrupt, resumes with an answer, and the answers
    come back to the model as JSON;
-2. a high-risk tool call is gated by ToolPermissionPolicyMiddleware; the
-   human approves it through the same generic interaction protocol.
+2. a tool call is assessed by an analyzer and gated by the rule engine
+   (``PermissionPolicyMiddleware``); the human approves it through the same
+   generic interaction protocol.
 """
 
 from __future__ import annotations
@@ -16,7 +17,9 @@ from freegraph.persistence import MemorySaver
 from freechain.agents import create_agent
 from freechain.agents.middleware import (
     AskUserQuestionMiddleware,
-    ToolPermissionPolicyMiddleware,
+    PermissionAssessment,
+    PermissionPolicyMiddleware,
+    ToolCallRequest,
     make_interaction_response,
     resume_with_interaction,
 )
@@ -27,8 +30,22 @@ from freechain.tools import tool
 
 @tool
 def deploy(service: str) -> str:
-    """Deploy a service (high-risk side effect)."""
+    """Deploy a service (high-impact side effect)."""
     return f"deployed {service}"
+
+
+def deploy_analyzer(request: ToolCallRequest) -> PermissionAssessment:
+    """Assess the deploy tool call by its actual target service."""
+    args = request.tool_call.get("args")
+    service = args.get("service") if isinstance(args, dict) else None
+    if not isinstance(service, str) or not service:
+        return PermissionAssessment(action="deploy", resources=("*",), known=False)
+    return PermissionAssessment(
+        action="deploy",
+        resources=(service,),
+        known=True,
+        reason=f"deploying service {service}",
+    )
 
 
 def main() -> None:
@@ -59,7 +76,7 @@ def main() -> None:
                 ],
             ),
             AIMessage(content="thanks, got your answers"),
-            # turn 2: the agent tries a high-risk tool call
+            # turn 2: the agent tries a deploy tool call
             AIMessage(
                 content="",
                 tool_calls=[{"id": "d1", "name": "deploy", "args": {"service": "api"}}],
@@ -72,10 +89,10 @@ def main() -> None:
         [deploy],
         middleware=[
             AskUserQuestionMiddleware(),
-            ToolPermissionPolicyMiddleware(
-                mode="strict",
-                risk_levels={"deploy": "high"},
-                default_risk="read",
+            PermissionPolicyMiddleware(
+                # allow the question tool explicitly; deploy falls back to default ask
+                rules=["allow ask_user_question *"],
+                analyzers={"deploy": deploy_analyzer},
             ),
         ],
         checkpointer=MemorySaver(),
@@ -94,13 +111,20 @@ def main() -> None:
     result = agent.invoke(resume_with_interaction(answer), config=cfg)
     print("   resumed; last message:", result["messages"][-1].content)
 
-    # --- 2. tool permission: strict approval for the high-risk deploy --------
+    # --- 2. permission policy: default ask for the deploy call ----------------
     agent.invoke({"messages": [HumanMessage("now deploy")]}, config=cfg)
     payload = agent.get_state(cfg).interrupts[0].value
     print("2) approval interrupt:", payload["kind"], "-", payload["title"])
     meta = payload["metadata"]
     print(
-        "   metadata:", {"tool_name": meta["tool_name"], "risk": meta["risk"], "mode": meta["mode"]}
+        "   metadata:",
+        {
+            "tool_name": meta["tool_name"],
+            "action": meta["action"],
+            "resources": meta["resources"],
+            "known": meta["known"],
+            "allowed_decisions": meta["allowed_decisions"],
+        },
     )
     approve = make_interaction_response(payload, answers={"decision": "approve"})
     result = agent.invoke(resume_with_interaction(approve), config=cfg)

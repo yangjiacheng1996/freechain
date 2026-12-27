@@ -69,7 +69,7 @@ from .middleware import (
     AgentMiddleware,
     HumanInTheLoopMiddleware,
     ModelRequest,
-    ToolPermissionPolicyMiddleware,
+    PermissionPolicyMiddleware,
 )
 from .state import AgentState
 
@@ -431,7 +431,7 @@ def _validate_permission_conflicts(
 ) -> None:
     """Fail fast when HITL and the permission policy both gate the same tools."""
     hitl = [mw for mw in middleware if isinstance(mw, HumanInTheLoopMiddleware)]
-    policy = [mw for mw in middleware if isinstance(mw, ToolPermissionPolicyMiddleware)]
+    policy = [mw for mw in middleware if isinstance(mw, PermissionPolicyMiddleware)]
     if not hitl or not policy:
         return
     hitl_gated: set[str] = set()
@@ -443,12 +443,17 @@ def _validate_permission_conflicts(
     if not hitl_gated:
         return
     for policy_mw in policy:
-        overlap = sorted(name for name in policy_mw.gated_tool_names(tools) if name in hitl_gated)
+        overlap = sorted(
+            tool.name
+            for tool in tools
+            if tool.name in hitl_gated and policy_mw.probe_gates_tool(tool.name)
+        )
         if overlap:
             raise ValueError(
-                "HumanInTheLoopMiddleware and ToolPermissionPolicyMiddleware both gate "
+                "HumanInTheLoopMiddleware and PermissionPolicyMiddleware both gate "
                 f"the same tool(s): {overlap}; disable one side for them "
-                "(set interrupt_on[name]=False or adjust risk_levels/mode)"
+                "(set interrupt_on[name]=False, add an explicit allow rule for the "
+                "tool's action/resource, or remove one middleware)"
             )
 
 

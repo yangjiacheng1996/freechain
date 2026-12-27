@@ -200,6 +200,42 @@ SDK 适配器，无同一契约面）、统一错误族、`response_format` agen
    （`pyproject.toml` overrides）：锚点行为由本套件断言，不由 mypy 把关；隔离环境（未装上游）
    经 `importorskip` 走 skip 路径。
 
+## 8. 0.1.4 破坏性变更登记：权限策略重构（发起者已批准 breaking）
+
+**冻结面变更说明**：Middleware 属冻结契约面（§0）；本次移除并替换 0.1.3 新增的
+`ToolPermissionPolicyMiddleware` 及其导出（无废弃兼容层），经发起者批准，按
+AGENTS.md §0.3 流程登记于此与 `CHANGELOG.md`，并配有完整回归测试
+（`tests/test_permission_engine.py` / `tests/test_permission_analyzers.py` /
+`tests/test_permission_policy.py`）。`HumanInTheLoopMiddleware` 冻结契约零改动；
+通用交互协议 `interaction` 的 schema 与版本（`INTERACTION_PROTOCOL_VERSION = 1`）
+不变（仅 `kind="tool_approval"` 的载荷 `metadata` 字段由新策略产生）。
+
+| 0.1.3（已移除） | 0.1.4（新增 / 替代） | 说明 |
+|---|---|---|
+| `ToolPermissionPolicyMiddleware` | `PermissionPolicyMiddleware` | 新中间件：`analyzer → PermissionAssessment → PermissionEngine(rules + guardrails) → allow/ask/deny`；`requires_checkpointer=True`、`per_call_tools=True`，无 `state_schema`。LangChain 无直接同名对等物（自研规则引擎，DIFF/自研）。 |
+| 导出 `DecisionCallback` / `RiskLevel` / `PermissionMode` / `ToolPermissionState` | 移除 | 无兼容空壳；改用 `PermissionAssessment` / `PermissionRule` / `Effect` / `EvaluationSource` 等。 |
+| `risk_levels` / `default_risk`（按工具名静态分级） | `PermissionRule(action, resource, effect)` + `PermissionAssessment` 标志 + analyzer | 风险由调用实际行为决定（跨界 / 不可逆 / 未知），不再按工具名静态分级。 |
+| `mode="strict"/"smart"/"loose"`、`decision_model` / `decision_callback` | `default_effect` + `rules` / `guardrails` | **禁止 LLM 自动审批**（旧 `smart` 语义废除）；仅规则或人工审批。 |
+| `tool_permission_memory` state 字段、`reset_session_memory()`、`approve_session` / `reject_session`、按工具名整工具会话记忆 | `always`（仅当 `allow_always` 且 `can_save`）+ `on_save_rules` 回调 + 内存引擎追加窄 `allow` 规则 | **禁止按工具名整工具记忆**；只保存窄规则（每资源，resource≠`*`）；持久化归应用（不写 State）；不可逆 / 硬红线 / 未知调用不提供 `always`。 |
+| 审批选项 `approve` / `approve_session` / `reject` / `reject_session` | `approve` / `always`（条件）/ `reject` | `cancelled=True` 仍视为拒绝。 |
+| 载荷 `metadata.risk` / `metadata.mode` / `metadata.args` | `metadata.tool_name/tool_call_id/action/resources/boundary/irreversible/known/reason/allowed_decisions/save_rules` | 经通用协议 `kind="tool_approval"`；`interaction_id = f"perm-{tool_call_id}"`。 |
+| 流事件 `tool_permission.decision` 字段 `risk` / `decision` | 字段 `action/resources/known/boundary/irreversible/engine_effect/effect/source/reason/saved`（+ `saved_rules`） | `source ∈ {rule, guardrail, default, irreversible, human}`；保留事件 `type` 不变。 |
+| HITL 冲突检测：交集 `HITL interrupt_on` ∩ `policy.gated_tool_names(tools)` | 交集 `HITL interrupt_on` ∩ `{name: policy.probe_gates_tool(name)}` | 空参数合成探测；async analyzer 保守视为拦截；规则显式放行则不冲突。 |
+
+**新增公开符号**（经 `freechain.agents.middleware` 导出）：
+
+- `permission`：`Effect`、`EvaluationSource`、`PermissionRule`、`PermissionAssessment`、
+  `PermissionDecision`、`PermissionEngine`、`evaluate_permission`、`match_pattern`；
+- `permission_analyzers`：`ToolAnalyzer`、`ShellAnalyzer`、`default_analyzers`；
+- `permission_policy`：`PermissionPolicyMiddleware`。
+
+**规则语义摘要**：规则按声明顺序评估、**后匹配者胜出**；通配 `*`（任意字符序列，
+含 `/` 与换行）与 `?`（单字符），其余字面、大小写敏感、整值匹配；多资源聚合
+`deny > ask > allow`；无匹配默认 `ask`（fail-closed）；guardrails 仅允许
+`ask` / `deny`，最后执行且只能收紧、不可被 allow 规则 / 保存规则 / 审批绕过；
+`irreversible=True` 只能 `ask` / `deny`；`known=False` 默认 `ask`，仅显式 allow
+规则可放行；`boundary=True` 由规则 / 默认决定（无特殊分支）。
+
 ---
 
 > 维护规则：新增 / 修改公开契约时同步本表；差异必须登记 `DIFF` / `STRICTER` 与理由；

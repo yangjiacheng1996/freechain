@@ -4,7 +4,7 @@ A small, versioned, JSON-native request/response protocol for "pause the run,
 ask the user to answer choice/form questions, resume with structured
 answers".  It is **not** an ``AgentMiddleware`` and does not depend on the
 frozen :class:`~freechain.agents.middleware.HumanInTheLoopMiddleware` — the
-two new middleware (``ToolPermissionPolicyMiddleware`` and
+two new middleware (``PermissionPolicyMiddleware`` and
 ``AskUserQuestionMiddleware``) reuse these primitives, while HITL keeps its
 own LangChain-compatible payload untouched.
 
@@ -27,7 +27,7 @@ Request payload (stored in the interrupt checkpoint as plain JSON)::
           "default": null
         }
       ],
-      "metadata": {"tool_name": "...", "risk": "high", "...": "..."}
+      "metadata": {"tool_name": "...", "action": "...", "...": "..."}
     }
 
 Response payload::

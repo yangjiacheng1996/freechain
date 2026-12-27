@@ -34,7 +34,7 @@ Module: `freechain.agents.middleware.interaction` (exported via
       "default": null
     }
   ],
-  "metadata": {"tool_name": "...", "risk": "high"}
+  "metadata": {"tool_name": "...", "action": "write", "resources": ["/a.md"]}
 }
 ```
 

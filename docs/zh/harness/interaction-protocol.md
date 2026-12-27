@@ -29,7 +29,7 @@
       "default": null
     }
   ],
-  "metadata": {"tool_name": "...", "risk": "high"}
+  "metadata": {"tool_name": "...", "action": "write", "resources": ["/a.md"]}
 }
 ```
 

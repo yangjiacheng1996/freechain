@@ -61,6 +61,22 @@ from .mcp import (
     StdioTransport,
 )
 from .memory import MemoryMiddleware
+from .permission import (
+    Effect,
+    EvaluationSource,
+    PermissionAssessment,
+    PermissionDecision,
+    PermissionEngine,
+    PermissionRule,
+    evaluate_permission,
+    match_pattern,
+)
+from .permission_analyzers import (
+    ShellAnalyzer,
+    ToolAnalyzer,
+    default_analyzers,
+)
+from .permission_policy import PermissionPolicyMiddleware
 from .pii import (
     PIIDetectionError,
     PIIMatch,
@@ -100,13 +116,6 @@ from .todo import (
     TodoListMiddleware,
 )
 from .tokens import TokenCounter, count_tokens_approximately
-from .tool_permission import (
-    DecisionCallback,
-    PermissionMode,
-    RiskLevel,
-    ToolPermissionPolicyMiddleware,
-    ToolPermissionState,
-)
 from .tool_search import (
     BM25ToolRetriever,
     SearchHit,
@@ -129,11 +138,12 @@ __all__ = [
     "ContextEdit",
     "ContextEditingMiddleware",
     "ContextSize",
-    "DecisionCallback",
     "DEFAULT_SUMMARY_PROMPT",
     "DEFAULT_SYSTEM_PROMPT",
     "DEFAULT_TOOL_PLACEHOLDER",
     "DecisionType",
+    "Effect",
+    "EvaluationSource",
     "FallbackOn",
     "FilesystemFileSearchMiddleware",
     "FilesystemMiddleware",
@@ -163,14 +173,18 @@ __all__ = [
     "PIIDetectionError",
     "PIIMatch",
     "PIIMiddleware",
-    "PermissionMode",
+    "PermissionAssessment",
+    "PermissionDecision",
+    "PermissionEngine",
+    "PermissionPolicyMiddleware",
+    "PermissionRule",
     "PlanningState",
     "QuestionOption",
     "QuestionSpec",
     "RetryOn",
-    "RiskLevel",
     "Runtime",
     "SearchHit",
+    "ShellAnalyzer",
     "ShellToolMiddleware",
     "Skill",
     "SkillsAdapter",
@@ -184,8 +198,7 @@ __all__ = [
     "TodoItem",
     "TodoListMiddleware",
     "TokenCounter",
-    "ToolPermissionPolicyMiddleware",
-    "ToolPermissionState",
+    "ToolAnalyzer",
     "ToolRetriever",
     "ToolSearchMiddleware",
     "ToolSearchState",
@@ -199,7 +212,10 @@ __all__ = [
     "WRITE_TODOS_TOOL_DESCRIPTION",
     "calculate_delay",
     "count_tokens_approximately",
+    "default_analyzers",
     "default_retry_on",
+    "evaluate_permission",
+    "match_pattern",
     "detect_credit_card",
     "detect_email",
     "detect_ip",

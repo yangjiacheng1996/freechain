@@ -7,6 +7,64 @@ PyPI 上的 `0.0.1` 为**发行名占位版**（name-reservation placeholder，
 `import freechain` 仅返回版本号）；该占位记录予以保留（Q94），实际能力
 以下方条目为准。
 
+## [0.1.4] — 2026-12-27 — 工具权限策略重构：规则引擎 + analyzer + 硬红线（breaking）
+
+- **破坏性变更：移除旧 `ToolPermissionPolicyMiddleware`**（无兼容层）：删除
+  `freechain.agents.middleware.tool_permission` 模块与导出 `ToolPermissionPolicyMiddleware` /
+  `DecisionCallback` / `RiskLevel` / `PermissionMode` / `ToolPermissionState`；
+  删除 `tool_permission_memory` state 字段、`reset_session_memory()`、
+  `approve_session` / `reject_session` 选项、`strict/smart/loose` 模式、
+  `decision_model` / `decision_callback`（**禁止 LLM 自动审批**）与按工具名整工具会话记忆。
+  完整旧→新对照与迁移说明见 `docs/zh/harness/tool-permission.md` /
+  `docs/en/harness/tool-permission.md` 与 `COMPAT.md` §8。
+- **新规则引擎**（`permission.py`）：`PermissionRule(action, resource, effect)`（构造 /
+  `from_mapping` / `from_string("effect action resource")` / `to_mapping`）、
+  `PermissionAssessment(action, resources, boundary, irreversible, known, reason, save_rules)`、
+  `PermissionDecision`、`PermissionEngine`、`evaluate_permission`、`match_pattern`。
+  语义：规则声明顺序评估、**后匹配者胜出**；通配 `*`/`?` 整值字号敏感（其余字面）；
+  多资源 `deny > ask > allow`；无匹配默认 `ask`；`guardrails` 仅 `ask`/`deny`、
+  最后执行、只能收紧、不可被 allow 规则 / 保存规则 / 审批绕过；`irreversible=True`
+  只能 `ask`/`deny` 且不可保存；`known=False` 默认 `ask`，仅显式 allow 规则可放行；
+  `boundary=True` 由规则/默认决定。
+- **插件化 analyzer**（`permission_analyzers.py`）：`ToolAnalyzer` / `ShellAnalyzer`
+  协议（sync / async；async 在 async agent 路径 await，sync agent 显式
+  `ToolMiddlewareError`）；`default_analyzers(shell_analyzer=None)` 内置
+  Filesystem（`ls`/`read_file`/`glob_search`/`grep_search`/`write_file`/`edit_file`/
+  `apply_patch`/`delete_file`/`move_file`）与 Shell（`run_command`/
+  `run_background_command`/`wait_background_command`）适配器。`delete_file` /
+  `move_file` 标记 `irreversible=True`；路径/模式遍历 `boundary=True`；
+  `apply_patch` 解析失败与缺失参数 `known=False`；无 `shell_analyzer` 时 shell 调用
+  `known=False`（无静态高危标签）；analyzer 异常/非法返回 fail-closed 为未知评估
+  （reason 仅记录异常类型，不记录参数值）。支持 `fallback_analyzer`。
+- **新中间件**（`permission_policy.py`）：`PermissionPolicyMiddleware(rules=(), *,
+  guardrails=(), default_effect="ask", analyzers=None, fallback_analyzer=None,
+  shell_analyzer=None, allow_always=True, on_save_rules=None)`；
+  `requires_checkpointer=True`（无条件配置期 fail-fast）、`per_call_tools=True`、
+  无 state 字段。`allow` 直接执行；`deny` 返回 error `ToolMessage`（不执行工具）；
+  `ask` 经通用交互协议 `kind="tool_approval"` 中断（`interaction_id="perm-<tool_call_id>"`）：
+  选项 `approve` / `reject` + `always`（仅 `allow_always and can_save`：非不可逆、
+  无 guardrail 命中、窄规则非空）；`always` 把窄 `allow` 规则追加进内存引擎（后置
+  生效）并调用 `on_save_rules(rules, assessment)`（异常包装为 `ToolMiddlewareError`
+  传播）；保存规则不写 State；`cancelled=True` 视为拒绝；非法回答
+  `InteractionValidationError`。载荷 `metadata` 含 `tool_name/tool_call_id/action/
+  resources/boundary/irreversible/known/reason/allowed_decisions/save_rules`。
+- **可观测事件**：`tool_permission.decision` 自定义流事件更新为
+  `tool/action/resources/known/boundary/irreversible/engine_effect/effect/source/
+  reason/saved`（`saved_rules` 仅在保存时出现）；writer 异常被吞掉不影响运行。
+- **HITL 冲突检测适配**：`create_agent` 用 `probe_gates_tool(name)`（空参数合成
+  analyzer + 引擎，async analyzer 保守视为拦截）与 HITL `interrupt_on`（非 `False`）
+  求交集 → fail-fast `ValueError` 列出冲突工具名；规则显式 allow / HITL 豁免 /
+  不重叠时允许共存。`HumanInTheLoopMiddleware` 保持冻结零改动；通用交互协议
+  schema（`INTERACTION_PROTOCOL_VERSION=1`）不变（仅 `metadata` 示例更新）。
+- **示例与文档**：`examples/interaction_demo.py` 改用新中间件 + analyzer；重写
+  `docs/zh|en/harness/tool-permission.md`（含 0.1.3→0.1.4 迁移对照表），更新
+  `docs/zh|en/harness/index.md` 选型表与 `interaction-protocol` 载荷示例；
+  `COMPAT.md` 新增 §8 破坏性变更登记（移出符号 / 旧→新映射 / 冻结面说明）；
+  README 16 语无权限策略引用，无需改动。
+- 测试：新增 `tests/test_permission_engine.py`、`tests/test_permission_analyzers.py`、
+  `tests/test_permission_policy.py`；删除旧 `tests/test_tool_permission.py`；
+  既有 HITL / interaction / ask_user 测试全量回归。
+
 ## [0.1.3] — 2026-12-25 — 文件操作扩展 · 通用交互协议 · 权限策略 · 提问中间件
 
 - **`FilesystemMiddleware` 扩展**：新增 `delete_file`（仅单个普通文件，拒绝目录与

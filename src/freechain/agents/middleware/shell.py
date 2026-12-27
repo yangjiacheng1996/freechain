@@ -17,8 +17,9 @@ background command finishes.
 Safety (Q90): shell execution is a dangerous capability.  Adding this
 middleware is the explicit authorization; ``allowed_prefixes`` optionally
 restricts commands to an allowlist.  Pair with
-:class:`~freechain.agents.middleware.HumanInTheLoopMiddleware` for approval
-gating when needed.
+:class:`~freechain.agents.middleware.HumanInTheLoopMiddleware` or
+:class:`~freechain.agents.middleware.PermissionPolicyMiddleware` for approval
+gating when needed (the policy's ``shell_analyzer`` hook classifies commands).
 """
 
 from __future__ import annotations

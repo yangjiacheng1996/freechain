@@ -17,7 +17,7 @@ Injects file operation tools scoped strictly to an explicit ``root_path``:
 Paths are virtual absolute paths rooted at ``root_path``.  Traversal patterns
 (``..`` / ``~``), absolute escape and symlinks resolving outside the root are
 rejected.  ``read_only=True`` omits the write tools.  Pair write tools with
-``HumanInTheLoopMiddleware`` / ``ToolPermissionPolicyMiddleware`` for
+``HumanInTheLoopMiddleware`` / ``PermissionPolicyMiddleware`` for
 approval-gated access when needed (Q90).
 
 ``apply_patch`` supports the following unified-diff subset only, and fails
